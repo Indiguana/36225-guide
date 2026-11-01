@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisson · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="poisson">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 8 · Lectures 17–18</div>
+  <h1>The Poisson distribution: counting events in continuous time or space</h1>
+  <p class="subtitle">Goals in a match, accidents at an intersection, bacteria in a water sample. This chapter derives the Poisson p.m.f. as a limit of binomials (every step, including the one the slide calls a "fact"),
+  then covers the two properties HO4 Q5–Q6 rely on, scaling and thinning, and proves the independence result the lecture postponed.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="setting">1. What the Poisson counts</h2>
+
+  <p>Every distribution so far counted something among a <em>discrete</em> set of trials. Many real counts aren't like that: they count occurrences of an event over a <strong>continuous domain</strong>, a stretch of time, a length of road, a volume of water. The lecture's examples:</p>
+  <ul>
+    <li>number of goals in a 90-minute soccer game;</li>
+    <li>number of car accidents on a road segment in a day (or a month);</li>
+    <li>number of bacteria in 1000 ml of tap water.</li>
+  </ul>
+  <p>There's no "$n$ trials" here. A goal can happen at any instant. So where would a p.m.f. come from?</p>
+
+  <!-- ============================================================ -->
+  <h2 id="derivation">2. The idea: chop the domain into tiny pieces</h2>
+
+  <div class="box intuition"><span class="label">The lecture's idea</span>
+    <p>Divide the 90 minutes into $n$ tiny sub-intervals, say 5-second periods. Make $n$ so large that the chance of <strong>two</strong> goals in one sub-interval is negligible. Then each sub-interval is a Bernoulli trial (goal or no goal) with some small probability $p$, and the total count is approximately $\text{Bin}(n, p)$.</p>
+    <p>Now refine: $n\uparrow$, $p\downarrow$, while $np = \lambda$ stays constant. $\lambda$ is the overall <strong>rate</strong> of the counting process, the expected number of events in the whole domain (e.g. the number of goals in a typical game). The Poisson distribution is what the binomial becomes in this limit.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Derivation: the limit of Bin(n, λ/n)</span>
+    <p>Put $p = \lambda/n$ into the binomial p.m.f. and split it into four factors:</p>
+    $$ \binom nx\Big(\frac\lambda n\Big)^x\Big(1-\frac\lambda n\Big)^{n-x} = \underbrace{\frac{n(n-1)\cdots(n-x+1)}{n^x}}_{(1)}\cdot\underbrace{\frac{\lambda^x}{x!}}_{(2)}\cdot\underbrace{\Big(1-\frac\lambda n\Big)^n}_{(3)}\cdot\underbrace{\Big(1-\frac\lambda n\Big)^{-x}}_{(4)}. $$
+    <p>Here we used $\binom nx = \frac{n(n-1)\cdots(n-x+1)}{x!}$. Now send $n\to\infty$ with $x$ fixed:</p>
+    <ul>
+      <li>(1) $= \frac nn\cdot\frac{n-1}n\cdots\frac{n-x+1}n$: a fixed number $x$ of factors, each $\to1$. So $(1)\to1$.</li>
+      <li>(2) doesn't involve $n$.</li>
+      <li>(3) $\to e^{-\lambda}$. This is the slide's "fact": $(1 + \frac an)^n\to e^a$, the definition of $e$, here with $a = -\lambda$.</li>
+      <li>(4) has a fixed exponent and a base $\to1$, so $(4)\to1$.</li>
+    </ul>
+    $$ \lim_{n\to\infty}\binom nx\Big(\frac\lambda n\Big)^x\Big(1-\frac\lambda n\Big)^{n-x} = \frac{\lambda^xe^{-\lambda}}{x!}. $$
+  </div>
+
+  <div class="box defn"><span class="label">Poisson: X ~ Pois(λ), λ &gt; 0</span>
+    $$ p_X(x) = \frac{e^{-\lambda}\lambda^x}{x!},\qquad \operatorname{ran}(X) = \{0, 1, 2, \dots\}\ \text{(non-negative integers)}. $$
+    <p>It sums to 1 because $\sum_{x\ge0}\frac{\lambda^x}{x!} = e^\lambda$ (the Taylor series of $e^\lambda$), and $e^{-\lambda}e^\lambda = 1$. There's no upper limit on the range: any number of events is possible, just increasingly unlikely.</p>
+  </div>
+  <p class="tiny muted">Named after Siméon Denis Poisson (1781–1840), whose 1837 book <em>Recherches sur la probabilité des jugements en matière criminelle et en matière civile</em> introduced it.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: Bin(n, λ/n) converging to Pois(λ)</div>
+    <svg id="lmSvg" viewBox="0 0 640 300" role="img" aria-label="Paired bars of a binomial with p equals lambda over n and a Poisson"></svg>
+    <div class="controls">
+      <label>λ <input type="range" id="lmL" min="0.5" max="10" step="0.5" value="3" data-out="lmLv" data-dp="1"><span class="val" id="lmLv"></span></label>
+      <label>n (sub-intervals) <input type="range" id="lmN" min="1" max="200" step="1" value="5" data-out="lmNv" data-fmt="int"><span class="val" id="lmNv"></span></label>
+    </div>
+    <div class="caption" id="lmOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left bars: $\text{Bin}(n, \lambda/n)$; right bars: $\text{Pois}(\lambda)$. What to notice: with $\lambda = 3$ and only $n = 5$ pieces, the binomial is noticeably off (TV distance about 0.22), and it can't exceed 5 at all. At $n = 50$ the TV is about 0.015, and by $n = 200$ the bars are almost indistinguishable.
+    Try $n &lt; \lambda$: then $p = \lambda/n &gt; 1$ isn't a probability, which is the figure's way of saying the chopping idea needs $n$ large.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Using the p.m.f.</div>
+    <div class="g-body"><p>$X\sim\text{Pois}(3)$. Find $P(X = 2)$ and $P(X\ge1)$.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$P(X = 2) = e^{-3}\frac{3^2}{2!} = 4.5e^{-3}\approx0.224$. $P(X\ge1) = 1 - P(X = 0) = 1 - e^{-3}\approx0.950$. As with every count, "at least one" goes through the complement.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="properties">3. Two key properties: scaling and thinning (HO4 Q5–Q6)</h2>
+
+  <div class="box key"><span class="label">Domain-size scaling</span>
+    <p>If the number of events in <strong>one</strong> unit of the domain is $\text{Pois}(\lambda)$, then the number in <strong>$t$</strong> units is $\text{Pois}(t\lambda)$.</p>
+    <p>Why: chop $t$ units into $tn$ pieces, each with probability $\lambda/n$; the expected total is $tn\cdot\lambda/n = t\lambda$. The rate scales with the size of the window.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q5</span>Which are Poisson? And two months of accidents</div>
+    <div class="g-body"><p>The handout lists counts that are often modelled as Poisson: (a) customers arriving in an hour, (b) car or industrial accidents in a year, (c) earthquakes or floods in a year, (d) insurance claims in a month, (e) fumbles in a football game, (f) bacteria in 10 ml of water, (g) typing mistakes in a book. Then: accidents at an intersection are $\text{Pois}(5)$ per month. What's the probability of at least one accident in two consecutive months?</p></div>
+    <details class="step"><summary>The list</summary><div><p>All seven are reasonable Poisson models (the lecture ticked every one). (g) is the interesting one: a book isn't a continuous domain, but it has a <strong>huge number</strong> of characters, each with a <strong>tiny</strong> chance of being a typo. That's exactly the $n$ large, $p$ small, $np = \lambda$ regime the Poisson approximates.</p></div></details>
+    <details class="step"><summary>Two months</summary><div><p>By scaling, 2 months ⇒ $\text{Pois}(2\times5) = \text{Pois}(10)$. $P(X\ge1) = 1 - P(X = 0) = 1 - e^{-10}\approx0.99995$.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">Thinning (subsampling)</span>
+    <p>Suppose each event independently is type I with probability $p$ and type II with probability $1-p$. Let $X$, $X_1$, $X_2$ count all events, type-I events and type-II events. If $X\sim\text{Pois}(\lambda)$, then</p>
+    $$ X_1\sim\text{Pois}(p\lambda),\qquad X_2\sim\text{Pois}\big((1-p)\lambda\big),\qquad\text{and}\quad X_1\perp\!\!\!\perp X_2, $$
+    <p>meaning $P(X_1 = x_1\cap X_2 = x_2) = p_{X_1}(x_1)\,p_{X_2}(x_2)$ for all $x_1, x_2$. Thought experiment from lecture: for each event, toss a $p$-coin to decide its type.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof of thinning (the lecture's "later exercise") <span class="pill">going deeper</span></span>
+    <p>$\{X_1 = a\}\cap\{X_2 = b\}$ happens exactly when $X = a + b$ <em>and</em> exactly $a$ of those $a+b$ events are type I. Given $X = a+b$, the number of type I is $\text{Bin}(a+b, p)$, by the independent coins. So</p>
+    $$ \begin{aligned} P(X_1 = a, X_2 = b) &amp;= \underbrace{\frac{e^{-\lambda}\lambda^{a+b}}{(a+b)!}}_{P(X = a+b)}\cdot\underbrace{\frac{(a+b)!}{a!\,b!}p^a(1-p)^b}_{\text{Bin}(a+b,\,p)\text{ at } a}\\
+    &amp;= \frac{e^{-\lambda}\,(\lambda p)^a\,(\lambda(1-p))^b}{a!\,b!}\qquad(\lambda^{a+b} = \lambda^a\lambda^b,\ (a+b)!\text{ cancels})\\
+    &amp;= \underbrace{\frac{e^{-\lambda p}(\lambda p)^a}{a!}}_{\text{Pois}(\lambda p)\text{ at } a}\cdot\underbrace{\frac{e^{-\lambda(1-p)}(\lambda(1-p))^b}{b!}}_{\text{Pois}(\lambda(1-p))\text{ at } b}\qquad(e^{-\lambda} = e^{-\lambda p}e^{-\lambda(1-p)}). \end{aligned} $$
+    <p>The joint probability factors into a $\text{Pois}(\lambda p)$ p.m.f. times a $\text{Pois}(\lambda(1-p))$ p.m.f. Summing over $b$ gives $X_1$'s p.m.f., summing over $a$ gives $X_2$'s, and the factorisation is exactly the independence statement. $\blacksquare$</p>
+  </div>
+
+  <div class="box warn"><span class="label">Why the independence is surprising</span>
+    <p>$X_1 + X_2 = X$, so you might expect "many type I ⇒ fewer type II". That's what happens if $X$ is <em>fixed</em> (then $X_1\sim\text{Bin}(X, p)$ and $X_2 = X - X_1$ are perfectly negatively related). With a Poisson total, a large $X_1$ hints that $X$ was large, which exactly cancels the crowding-out effect. This is special to the Poisson.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: thinning a Poisson stream, simulated</div>
+    <svg id="thSvg" viewBox="0 0 640 320" role="img" aria-label="A timeline of events coloured by type, and histograms of type I and type II counts against Poisson pmfs"></svg>
+    <div class="controls">
+      <label>λ <input type="range" id="thL" min="1" max="12" step="0.5" value="5" data-out="thLv" data-dp="1"><span class="val" id="thLv"></span></label>
+      <label>p (type I) <input type="range" id="thP" min="0.05" max="0.95" step="0.05" value="0.2" data-out="thPv" data-dp="2"><span class="val" id="thPv"></span></label>
+      <button class="btn primary" id="thGo">Simulate 2,000 months</button>
+    </div>
+    <div class="caption" id="thOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: one simulated month: each event lands at a uniform random time and is type I (filled) with probability $p$, type II (hollow) otherwise. Bottom: histograms of $X_1$ and $X_2$ over 2,000 simulated months; the dots are the $\text{Pois}(p\lambda)$ and $\text{Pois}((1-p)\lambda)$ p.m.f.s. The readout reports the sample correlation of $X_1$ and $X_2$.
+    What to notice: the histograms match the thinned Poisson p.m.f.s, and the correlation stays close to 0 (it wobbles by a few hundredths from run to run), as independence predicts.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q6</span>Accidents with casualties</div>
+    <div class="g-body"><p>Accidents per month: $X\sim\text{Pois}(5)$. About 20% involve casualties. What's the probability of no accidents with casualties in a given month?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Thinning with $p = 0.2$: casualty accidents $X_1\sim\text{Pois}(5\times0.2) = \text{Pois}(1)$. $P(X_1 = 0) = e^{-1}\approx0.368$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>No conditioning or summing over $X$ needed: thinning hands you the distribution of the sub-count directly. The slow way (sum over $x$ of $P(X = x)(0.8)^x$) gives the same $e^{-5}e^{4} = e^{-1}$.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Calls arrive at 12 per hour on average, as a Poisson process. What's the distribution of the number of calls in 15 minutes?</div>
+    <button class="opt">Pois(12)</button>
+    <button class="opt">Pois(12/60)</button>
+    <button class="opt">Pois(3)</button>
+    <button class="opt">Bin(15, 12/60)</button>
+    <div class="why"><strong>Why:</strong> scaling: 15 minutes is $t = 1/4$ hour, so $\lambda t = 12\times\frac14 = 3$. B is the rate per <em>minute</em> (correct for a 1-minute window, not 15). D chops the 15 minutes into 15 one-minute "trials". It has the right mean (3), but it's the binomial approximation with $n$ far too small (a minute can contain two calls), not the Poisson model itself.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>Pois(λ) counts events over a continuous domain; it's the limit of $\text{Bin}(n, \lambda/n)$ as $n\to\infty$.</li>
+    <li>$p_X(x) = e^{-\lambda}\lambda^x/x!$ on $\{0, 1, 2, \dots\}$; sums to 1 via $\sum\lambda^x/x! = e^\lambda$.</li>
+    <li>Scaling: rate $\lambda$ per unit ⇒ $\text{Pois}(t\lambda)$ over $t$ units.</li>
+    <li>Thinning: type I with probability $p$ ⇒ $X_1\sim\text{Pois}(p\lambda)$, $X_2\sim\text{Pois}((1-p)\lambda)$, independent.</li>
+    <li>Also a good approximation for "many trials, each rare" counts (typos in a book).</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+  const pois = (l, x) => Math.exp(-l + x * Math.log(l) - lf(x));
+  const bin = (n, p, x) => { if (x > n) return 0; if (p >= 1) return x === n ? 1 : 0; return Math.exp(lf(n) - lf(x) - lf(n - x) + x * Math.log(p) + (n - x) * Math.log(1 - p)); };
+
+  // ---------- Figure 1 ----------
+  (() => {
+    const svg = document.getElementById("lmSvg"), L = document.getElementById("lmL"), N = document.getElementById("lmN"), out = document.getElementById("lmOut");
+    function draw() {
+      svg.innerHTML = ""; const l = +L.value, n = +N.value, p = l / n;
+      const M = Math.max(8, Math.ceil(l + 4 * Math.sqrt(l)));
+      const x0 = 50, x1 = 620, y0 = 250, H = 210, bw = (x1 - x0) / (M + 1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      if (p > 1) { T(svg, 330, 140, `n = ${n} < λ: p = λ/n = ${p.toFixed(2)} > 1 is not a probability`, {"font-size":14, fill:"var(--rose)", "font-weight":700}); out.textContent = "increase n"; return; }
+      const B = [...Array(M + 1)].map((_, x) => bin(n, p, x)), P = [...Array(M + 1)].map((_, x) => pois(l, x)), mx = Math.max(...B, ...P);
+      for (let x = 0; x <= M; x++) { const X = x0 + x * bw;
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.1, y:y0 - B[x] / mx * H, width:bw * 0.38, height:B[x] / mx * H, fill:"var(--accent)", opacity:0.75, rx:2}));
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.52, y:y0 - P[x] / mx * H, width:bw * 0.38, height:P[x] / mx * H, fill:"var(--accent-2)", opacity:0.85, rx:2}));
+        if (M <= 20 || x % 2 === 0) T(svg, X + bw / 2, y0 + 15, String(x), {"font-size":10.5, fill:"var(--ink-mute)"}); }
+      T(svg, 470, 20, "■ Bin(n, λ/n)", {"font-size":12, fill:"var(--accent)", "text-anchor":"start"}); T(svg, 470, 38, "■ Pois(λ)", {"font-size":12, fill:"var(--accent-2)", "text-anchor":"start"});
+      let tv = 0; for (let x = 0; x <= Math.max(M, n) + 40; x++) tv += Math.abs(bin(n, p, x) - pois(l, x)); tv /= 2;
+      out.textContent = `λ = ${l}, n = ${n}, p = ${p.toFixed(4)} · TV distance = ${tv.toFixed(4)} · P(X=0): Bin ${bin(n, p, 0).toFixed(4)} vs Pois e^−λ = ${Math.exp(-l).toFixed(4)}`;
+    }
+    [L, N].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 2: thinning ----------
+  (() => {
+    const svg = document.getElementById("thSvg"), L = document.getElementById("thL"), P = document.getElementById("thP"), out = document.getElementById("thOut");
+    const poisSample = l => { let k = 0, t = Math.random(); const e = Math.exp(-l); while (t > e) { t *= Math.random(); k++; } return k; };
+    let X1 = [], X2 = [], one = null;
+    function sim() {
+      const l = +L.value, p = +P.value; X1 = []; X2 = [];
+      for (let m = 0; m < 2000; m++) { const n = poisSample(l); let a = 0; const ev = []; for (let i = 0; i < n; i++) { const t1 = Math.random() < p; if (t1) a++; ev.push([Math.random(), t1]); } X1.push(a); X2.push(n - a); if (m === 0) one = ev; }
+      draw();
+    }
+    function draw() {
+      svg.innerHTML = ""; const l = +L.value, p = +P.value;
+      T(svg, 20, 22, "one month:", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      svg.appendChild(SG.el("line", {x1:100, y1:32, x2:620, y2:32, stroke:"var(--line-2)"}));
+      (one || []).forEach(([t, t1]) => svg.appendChild(SG.el("circle", {cx:100 + t * 520, cy:32, r:6, fill: t1 ? "var(--rose)" : "var(--panel)", stroke: t1 ? "var(--rose)" : "var(--accent)", "stroke-width":2})));
+      const panel = (ox, data, lam, col, label) => {
+        const M = Math.max(6, Math.ceil(lam + 4 * Math.sqrt(lam) + 1)), cnt = Array(M + 1).fill(0); data.forEach(v => { if (v <= M) cnt[v]++; });
+        const fr = cnt.map(c => c / data.length), pm = [...Array(M + 1)].map((_, x) => pois(lam, x)), mx = Math.max(...fr, ...pm, 1e-9);
+        const w = 270, bw = w / (M + 1), y0 = 290, H = 200;
+        svg.appendChild(SG.el("line", {x1:ox, y1:y0, x2:ox + w, y2:y0, stroke:"var(--line-2)"}));
+        for (let x = 0; x <= M; x++) { svg.appendChild(SG.el("rect", {x:ox + x * bw + bw * 0.12, y:y0 - fr[x] / mx * H, width:bw * 0.76, height:fr[x] / mx * H, fill:col, opacity:0.6}));
+          svg.appendChild(SG.el("circle", {cx:ox + x * bw + bw / 2, cy:y0 - pm[x] / mx * H, r:3.5, fill:"var(--ink)"}));
+          if (M <= 14 || x % 2 === 0) T(svg, ox + x * bw + bw / 2, y0 + 13, String(x), {"font-size":10, fill:"var(--ink-mute)"}); }
+        T(svg, ox + w / 2, 72, label, {"font-size":12.5, fill:col, "font-weight":700});
+      };
+      if (X1.length) { panel(30, X1, l * p, "var(--rose)", `X₁ (type I) vs Pois(${(l * p).toFixed(2)})`); panel(340, X2, l * (1 - p), "var(--accent)", `X₂ (type II) vs Pois(${(l * (1 - p)).toFixed(2)})`);
+        const m1 = X1.reduce((a, b) => a + b) / X1.length, m2 = X2.reduce((a, b) => a + b) / X2.length;
+        let c = 0, v1 = 0, v2 = 0; for (let i = 0; i < X1.length; i++) { c += (X1[i] - m1) * (X2[i] - m2); v1 += (X1[i] - m1) ** 2; v2 += (X2[i] - m2) ** 2; }
+        out.textContent = `2,000 months · mean X₁ = ${m1.toFixed(2)} (λp = ${(l * p).toFixed(2)}) · mean X₂ = ${m2.toFixed(2)} (λ(1−p) = ${(l * (1 - p)).toFixed(2)}) · corr(X₁, X₂) = ${(c / Math.sqrt(v1 * v2 || 1)).toFixed(3)}`; }
+    }
+    [L, P].forEach(e => e.addEventListener("input", sim)); document.getElementById("thGo").addEventListener("click", sim); sim();
+  })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Variables &amp; p.m.f.s · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="random-variables">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 4 · Lectures 13–14, 18</div>
+  <h1>Random variables, ranges, p.m.f.s, and functions of a random variable</h1>
+  <p class="subtitle">The switch from "events" to "numbers". What a random variable actually is (a function, and not random), why "X = x" is an event, how a p.m.f. packages everything you need,
+  what "induced probability" means, and how to find the p.m.f. of Y = f(X). Every distribution chapter after this builds on these definitions.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="why">1. Why random variables?</h2>
+
+  <p>So far every problem has started from scratch: write down a sample space $\Omega$, describe events as subsets, count. That works, but each problem has its own vocabulary of coins, cards and machines. The lecture asks what's missing,
+  and the answer written on the slide is a <strong>coherent, simple math framework without explicit context</strong>.</p>
+  <p>The fix is to <strong>map $\Omega$ to numbers</strong>. Usually the number is what we care about anyway (the number of heads, the waiting time, the winnings), and the real line $\R$ is a common space where every problem looks the same.
+  Three coin tosses and three defective items become the same object once both are reduced to "a count between 0 and 3".</p>
+
+  <div class="box defn"><span class="label">Random variable</span>
+    <p>Given a sample space $\Omega$ and a probability $P$, a <strong>random variable</strong> is a function</p>
+    $$ X:\Omega\to\R, \qquad \omega\mapsto X(\omega). $$
+    <p>It takes an outcome $\omega$ (one complete result of the experiment) and returns a number $X(\omega)$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Two naming traps</span>
+    <p><strong>A random variable is neither random nor a variable.</strong> It's a fixed, deterministic function. The randomness is all in which $\omega$ the experiment produces.</p>
+    <p><strong>Capital vs lower case.</strong> In this class $X, Y, Z, W$ are random variables (functions $\Omega\to\R$), and $x, y$ are ordinary numbers, specific possible values. $X$ is "the number of heads"; $x = 2$ is one value it can take. Mixing them up in an answer ("$p_X(X)$", "$P(x = 2)$") is a common exam deduction.</p>
+  </div>
+
+  <h3>Probability vs random variable (the lecture's table)</h3>
+  <div class="scroll-x"><table class="tight">
+    <tr><th></th><th>probability $P(\cdot)$</th><th>random variable $X(\cdot)$</th></tr>
+    <tr><td>what it is</td><td>a function</td><td>a function</td></tr>
+    <tr><td>input (domain)</td><td>events (subsets of $\Omega$)</td><td>outcomes $\omega\in\Omega$</td></tr>
+    <tr><td>output</td><td>$[0, 1]$</td><td>$\R$, real numbers</td></tr>
+    <tr><td>constraints</td><td>the axioms</td><td><em>nearly</em> none!</td></tr>
+    <tr><td>notation</td><td>$P(\cdot)$</td><td>$X(\cdot)$, $Y(\cdot)$, $Z(\cdot)$, …</td></tr>
+  </table></div>
+  <p class="tiny">The dot in $P(\cdot)$ means "this is a function, put an input here".</p>
+
+  <!-- ============================================================ -->
+  <h2 id="examples">2. Three examples, and the range</h2>
+
+  <div class="grid3">
+    <div class="card"><div class="kicker">Example 1</div><h3>Toss a coin 3 times</h3><p>$\Omega = \{H,T\}^3$ (8 outcomes). $X(\omega)$ = number of H: $X(TTT) = 0$; $X = 1$ on $\{HTT, THT, TTH\}$; $X = 2$ on $\{HHT, HTH, THH\}$; $X(HHH) = 3$.<br><strong>ran(X) = {0, 1, 2, 3}</strong>.</p></div>
+    <div class="card"><div class="kicker">Example 2</div><h3>Toss until the first H</h3><p>$\Omega = \{H, TH, TTH, \dots\}\cup\{TTT\cdots\}$. $X(\omega)$ = number of tosses: $X(H) = 1$, $X(TH) = 2$, …, and $X(TTT\cdots) = \infty$.<br><strong>ran(X) = ℕ ∪ {∞}</strong>, the extended real line.</p></div>
+    <div class="card"><div class="kicker">Example 3</div><h3>Wait at a bus stop</h3><p>$\Omega$ = possible bus arrival times $= [0,\infty)$. You wait at most an hour: $X(\omega) = \min(\omega, 1)$ hours.<br><strong>ran(X) = [0, 1]</strong>, a continuous r.v. (The lecture-13 version used a 30-minute cap: $\Omega = [0, 30]$, $X(\omega) = \omega$.)</p></div>
+  </div>
+
+  <div class="box defn"><span class="label">Range (support), discrete and continuous</span>
+    <ul>
+      <li>The <strong>range</strong> $\operatorname{ran}(X)$ is the set of possible values $X$ can take. It's also called the <strong>support</strong>, $\operatorname{supp}(X)$.</li>
+      <li>$X$ is <strong>discrete</strong> if $\operatorname{ran}(X)$ is finite or countably infinite (you can list its values $x_1, x_2, \dots$). Examples 1 and 2.</li>
+      <li>$X$ is <strong>continuous</strong> if $\operatorname{ran}(X)$ is an interval or a union of intervals. Example 3. (The lecture avoids saying "uncountably infinite" as too vague.)</li>
+    </ul>
+  </div>
+  <p>Everything on Exam 2 is about <strong>discrete</strong> random variables.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="events">3. "X = x" is an event</h2>
+
+  <p>This is the idea that connects random variables back to everything in Part I. Writing "$X = 2$" isn't an equation to solve. It's shorthand for <strong>the set of outcomes where $X$ takes the value 2</strong>:</p>
+  $$ \{X = x\} = \{\omega\in\Omega : X(\omega) = x\}. $$
+  <p>In maths language that's the <em>inverse image</em> of $x$ under $X$. In example 1, $\{X = 1\} = \{HTT, THT, TTH\}$, an ordinary event, so $P(X = 1)$ makes sense. More generally, the lecture's summary:</p>
+  <div class="box key"><span class="label">Rule</span>
+    <p>Any mathematical expression involving random variables (an equation, an inequality) is an <strong>event</strong>: the set of $\omega$'s whose random-variable values satisfy it. $\{X\le 2\}$, $\{X \text{ is even}\}$, $\{X + Y = 7\}$ are all subsets of $\Omega$, and you can take their probabilities, intersections, complements and conditionals.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: a random variable maps outcomes to numbers; {X = x} pulls a value back to a set of outcomes</div>
+    <svg id="rvSvg" viewBox="0 0 640 300" role="img" aria-label="Eight outcomes of three coin tosses on the left mapped by arrows to values on a number line"></svg>
+    <div class="controls">
+      <label>Random variable
+        <select id="rvF">
+          <option value="heads" selected>X = number of heads</option>
+          <option value="first">X = toss of the first H (0 if none)</option>
+          <option value="run">X = longest run of H</option>
+          <option value="diff">X = #H − #T</option>
+        </select></label>
+      <label>Highlight value x <input type="range" id="rvX" min="0" max="3" step="1" value="1" data-out="rvXv" data-fmt="int"><span class="val" id="rvXv"></span></label>
+    </div>
+    <div class="caption" id="rvOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: the 8 equally likely outcomes of three fair tosses. Right: the values of $X$. The highlighted outcomes are the event $\{X = x\}$, and the bar heights on the right are the p.m.f. $p_X(x) = P(X = x)$. What to notice: different random variables carve the same $\Omega$ into different events, and once you have the bars you never need the left side again.</div>
+  </div>
+
+  <h3>"Almost surely"</h3>
+  <p>What if $X$ is always the same number, so that $X(\omega) = x$ for every $\omega$? Then $\{X = x\} = \Omega$. The more common way to say this is $P(X = x) = 1$, or "$X = x$ <strong>almost surely</strong>" (a.s.). "Almost" because $P(X = x) = 1$ still allows $X\ne x$ on a set of outcomes with probability zero.
+  You met one already: in example 2 with a fair coin, $P(X = \infty) = 0$ (HO3 Q14), so $X$ is finite a.s.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="pmf">4. The probability mass function</h2>
+
+  <div class="box defn"><span class="label">p.m.f.</span>
+    <p>The <strong>probability mass function</strong> of a discrete r.v. $X$ is the function $p_X:\operatorname{ran}(X)\to[0,1]$ with</p>
+    $$ p_X(x) = P(X = x) = P\big(\{\omega: X(\omega) = x\}\big) \quad\text{for } x\in\operatorname{ran}(X). $$
+  </div>
+
+  <p>Example 1 with a fair coin: $p_X(0) = \frac18$, $p_X(1) = \frac38$, $p_X(2) = \frac38$, $p_X(3) = \frac18$. The lecture's point: <strong>as far as $X$ is concerned, there's no need to think about $\Omega$</strong>. $p_X$ is all you need to know about $X$.</p>
+
+  <div class="box warn"><span class="label">Always state the range</span>
+    <p>A complete p.m.f. has two parts: <strong>① the function form</strong> (e.g. $\binom nx p^x(1-p)^{n-x}$) and <strong>② the range</strong> (e.g. $x\in\{0, 1, \dots, n\}$). The typical way to write it:</p>
+    $$ p_X(x) = \begin{cases} f(x) &amp; x\in\operatorname{ran}(X)\\ 0 &amp; \text{otherwise}.\end{cases} $$
+    <p>A formula with no range is an incomplete answer. The same formula on a different range is a different distribution, and may not even sum to 1.</p>
+  </div>
+
+  <h3>Induced probability</h3>
+  <p>Why can we forget $\Omega$? Because $p_X$ defines a perfectly good probability on the new, simpler sample space $\operatorname{ran}(X)$. For any set $A$ of values,</p>
+  $$ P_X(A) = P(X\in A) = \sum_{x\in A}p_X(x). $$
+  <p>$P_X$ is called the <strong>induced probability</strong> from $P$ by $X$. It keeps only the parts of $P$ that are relevant to $X$; in example 1, the order of the H's and T's is irrelevant and has been discarded. And $p_X$ and $P_X$ determine each other uniquely: $p_X(x) = P_X(\{x\})$ one way, and the sum above the other.</p>
+
+  <div class="box proof"><span class="label">P_X really is a probability: the axioms</span>
+    <p><strong>1. Non-negativity:</strong> by construction, each $p_X(x) = P(\cdots)\ge0$.</p>
+    <p><strong>2. Total mass 1</strong> (the lecture's proof):</p>
+    $$ P_X(\operatorname{ran}(X)) \overset{\text{def of }P_X}{=} P(X\in\operatorname{ran}(X)) = P\big(\{\omega: X(\omega)\in\operatorname{ran}(X)\}\big) = P(\Omega) = 1, $$
+    <p>where the third equality holds because every $\omega$ is mapped somewhere in the range, by the definition of range.</p>
+    <p><strong>3. Additivity</strong> (left as an exercise): if $A, B\subseteq\operatorname{ran}(X)$ are disjoint, then the events $\{X\in A\}$ and $\{X\in B\}$ are disjoint subsets of $\Omega$, since no $\omega$ can map into both. So $P_X(A\cup B) = P(\{X\in A\}\cup\{X\in B\}) = P(X\in A) + P(X\in B)$ by additivity of $P$. The same argument works for countably many disjoint sets.</p>
+  </div>
+  <p>The payoff, in the lecture's words: <strong>all the good things about probability carry over to random variables</strong>, including inclusion–exclusion, conditioning and independence, because $P_X$ <em>is</em> a probability.</p>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Which of these is a valid p.m.f.?</div>
+    <button class="opt">$p_X(x) = x/6$ for $x\in\{1, 2, 3, 4\}$</button>
+    <button class="opt">$p_X(x) = \frac12$ for $x\in\{1, 2, 3\}$</button>
+    <button class="opt">$p_X(x) = x/10$ for $x\in\{1, 2, 3, 4\}$</button>
+    <button class="opt">$p_X(x) = (x-2)/2$ for $x\in\{1, 2, 3, 4\}$</button>
+    <div class="why"><strong>Why:</strong> a p.m.f. must be $\ge0$ and sum to 1 over its range. C: $(1+2+3+4)/10 = 1$ ✓. A sums to $10/6$. B sums to $3/2$. D gives $p_X(1) = -\frac12 &lt; 0$. This is why the range matters: $x/10$ on $\{1, 2, 3\}$ would sum to only $0.6$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="functions">5. Functions of a random variable (lecture 18)</h2>
+
+  <p>Often you know the distribution of $X$ but care about something computed from it: your winnings $Y = 10X - 5$, the distance from the target $Y = |X - 7|$, the squared error. If $f:\R\to\R$ is any function, $Y = f(X)$ is a new random variable:</p>
+  $$ Y(\omega) = f\big(X(\omega)\big) = (f\circ X)(\omega). $$
+  <ul>
+    <li><strong>Range:</strong> $\operatorname{ran}(Y) = \{y\in\R: y = f(x)\text{ for some }x\in\operatorname{ran}(X)\} = f(\operatorname{ran}(X))$.</li>
+    <li><strong>Size:</strong> $|\operatorname{ran}(Y)|\le|\operatorname{ran}(X)|$, because $f$ can merge values but never split one. So <strong>if $X$ is discrete, $Y$ is discrete</strong>.</li>
+  </ul>
+
+  <div class="box defn"><span class="label">p.m.f. of Y = f(X)</span>
+    $$ p_Y(y) = P(Y = y) = P(f(X) = y) = \sum_{\substack{x\in\operatorname{ran}(X)\\ f(x) = y}} p_X(x). $$
+    <p>In words: to get the probability of a $y$, <strong>add up the probabilities of every $x$ that $f$ sends to $y$</strong>.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 18</span>Y = |X| for X uniform on {−4, …, 3}</div>
+    <div class="g-body"><p>$X\sim\text{Unif}(\{-4, -3, -2, -1, 0, 1, 2, 3\})$, so each value has probability $\frac18$. Find the p.m.f. of $Y = |X|$.</p></div>
+    <details class="step"><summary>Step 1: Range of Y</summary><div><p>$|\cdot|$ of those values gives $\{0, 1, 2, 3, 4\}$.</p></div></details>
+    <details class="step"><summary>Step 2: Which x's land on each y?</summary><div><p>$y = 0$: only $x = 0$. $y = 4$: only $x = -4$ (there's no $+4$). $y = 1, 2, 3$: two each, $\pm y$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$p_Y(0) = p_X(0) = \frac18$, $p_Y(4) = p_X(-4) = \frac18$, $p_Y(1) = p_Y(2) = p_Y(3) = \frac14$. Check: $\frac18 + \frac18 + 3\cdot\frac14 = 1$ ✓. The asymmetric range is the trap: assuming every $y \ge 1$ has two preimages would give $p_Y(4) = \frac14$ and a total of $\frac98$.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: how f merges the bars of p_X into the bars of p_Y</div>
+    <svg id="fnSvg" viewBox="0 0 640 320" role="img" aria-label="Bars of the pmf of X on top, arrows to merged bars of the pmf of Y below"></svg>
+    <div class="controls">
+      <label>X ~
+        <select id="fnX">
+          <option value="unif" selected>Unif{−4,…,3} (lecture)</option>
+          <option value="dice">sum of two dice</option>
+        </select></label>
+      <label>f(x) =
+        <select id="fnF">
+          <option value="abs" selected>|x|</option>
+          <option value="sq">x²</option>
+          <option value="abs7">|x − 7|</option>
+          <option value="mod2">x mod 2</option>
+          <option value="id">x (identity)</option>
+        </select></label>
+    </div>
+    <div class="caption" id="fnOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: $p_X$. Bottom: $p_Y$ for $Y = f(X)$. Each arrow carries one $x$'s probability to $f(x)$, and arrows landing on the same $y$ add up. What to notice: a one-to-one $f$ (like the identity) just relabels the bars, while a many-to-one $f$ (like $x \bmod 2$) merges them. The number of bars can only go down.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Distance of a dice sum from 7</div>
+    <div class="g-body"><p>$S$ is the sum of two fair dice. Find the p.m.f. of $Y = |S - 7|$, including its range.</p></div>
+    <details class="step"><summary>Step 1: p.m.f. of S</summary><div><p>$p_S(s) = \frac{6 - |s - 7|}{36}$ for $s\in\{2, \dots, 12\}$: $\frac1{36}, \frac2{36}, \dots, \frac6{36}, \dots, \frac1{36}$.</p></div></details>
+    <details class="step"><summary>Step 2: Group by y</summary><div><p>$y = 0$: $s = 7$, giving $\frac6{36}$. For $y\ge1$, two sums map to $y$ ($7\pm y$), each with $\frac{6-y}{36}$: $y = 1$: $\frac{10}{36}$; $2$: $\frac8{36}$; $3$: $\frac6{36}$; $4$: $\frac4{36}$; $5$: $\frac2{36}$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$p_Y(0) = \frac16$, and $p_Y(y) = \frac{2(6-y)}{36}$ for $y\in\{1, \dots, 5\}$; 0 otherwise. Check: $6 + 10 + 8 + 6 + 4 + 2 = 36$ ✓. Try it in Figure 2 with "sum of two dice" and $|x-7|$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>A random variable is a function $X:\Omega\to\R$. Capital $X$ is the function; lower-case $x$ is a value.</li>
+    <li>$\operatorname{ran}(X)$ = possible values. Discrete: finite or countable. Continuous: interval(s). It can include $\infty$ (the first-head example).</li>
+    <li>$\{X = x\} = \{\omega: X(\omega) = x\}$ is an event. So is any expression involving random variables. $P(X = x) = 1$ means $X = x$ almost surely.</li>
+    <li>p.m.f. $p_X(x) = P(X = x)$; always state the range. It induces a probability $P_X(A) = \sum_{x\in A}p_X(x)$ on $\operatorname{ran}(X)$, so all the probability rules apply to random variables.</li>
+    <li>$Y = f(X)$: $\operatorname{ran}(Y) = f(\operatorname{ran}X)$ and $p_Y(y) = \sum_{x: f(x) = y}p_X(x)$.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const fr = (num, den) => { const g = (a, b) => b ? g(b, a % b) : a; const d = g(num, den); return den / d === 1 ? String(num / d) : `${num / d}/${den / d}`; };
+
+  // ---------- Figure 1 ----------
+  (() => {
+    const svg = document.getElementById("rvSvg"), F = document.getElementById("rvF"), Xs = document.getElementById("rvX"), out = document.getElementById("rvOut");
+    const om = ["HHH", "HHT", "HTH", "HTT", "THH", "THT", "TTH", "TTT"];
+    const fns = {
+      heads: w => [...w].filter(c => c === "H").length,
+      first: w => { const i = w.indexOf("H"); return i < 0 ? 0 : i + 1; },
+      run: w => Math.max(...w.split("T").map(s => s.length)),
+      diff: w => [...w].filter(c => c === "H").length * 2 - 3,
+    };
+    function draw() {
+      svg.innerHTML = "";
+      const f = fns[F.value], vals = om.map(f), uniq = [...new Set(vals)].sort((a, b) => a - b);
+      Xs.min = 0; Xs.max = uniq.length - 1; if (+Xs.value > uniq.length - 1) Xs.value = uniq.length - 1;
+      const xv = uniq[+Xs.value]; document.getElementById("rvXv").textContent = xv;
+      const lx = 60, ty = 30, rh = 30;
+      T(svg, lx + 30, 18, "Ω (8 outcomes)", {"font-size":12, fill:"var(--ink-mute)"});
+      const nx = v => 330 + (uniq.indexOf(v)) * (260 / Math.max(1, uniq.length - 1));
+      svg.appendChild(SG.el("line", {x1:310, y1:250, x2:610, y2:250, stroke:"var(--line-2)"}));
+      uniq.forEach(v => { const c = vals.filter(u => u === v).length;
+        svg.appendChild(SG.el("rect", {x:nx(v) - 14, y:250 - c * 26, width:28, height:c * 26, fill: v === xv ? "var(--accent)" : "var(--line-2)", opacity: v === xv ? 0.85 : 0.6, rx:3}));
+        T(svg, nx(v), 268, String(v), {"font-size":13, "font-weight":700}); T(svg, nx(v), 250 - c * 26 - 6, fr(c, 8), {"font-size":11, "font-family":"var(--mono)"}); });
+      T(svg, 460, 290, "ℝ: values of X, bars = p_X(x)", {"font-size":11.5, fill:"var(--ink-mute)"});
+      om.forEach((w, i) => { const y = ty + i * rh, hit = vals[i] === xv;
+        svg.appendChild(SG.el("rect", {x:lx, y, width:60, height:22, rx:4, fill: hit ? "var(--accent)" : "var(--panel)", "fill-opacity": hit ? 0.3 : 1, stroke: hit ? "var(--accent)" : "var(--line-2)"}));
+        T(svg, lx + 30, y + 16, w, {"font-size":12, "font-family":"var(--mono)"});
+        svg.appendChild(SG.el("path", {d:`M${lx + 62},${y + 11} C 220,${y + 11} 260,236 ${nx(vals[i])},244`, fill:"none", stroke: hit ? "var(--accent)" : "var(--line)", "stroke-width": hit ? 1.8 : 1}));
+      });
+      const ev = om.filter((w, i) => vals[i] === xv);
+      out.textContent = `{X = ${xv}} = {${ev.join(", ")}} → p_X(${xv}) = ${fr(ev.length, 8)}`;
+    }
+    F.addEventListener("change", draw); Xs.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 2 ----------
+  (() => {
+    const svg = document.getElementById("fnSvg"), Xs = document.getElementById("fnX"), Fs = document.getElementById("fnF"), out = document.getElementById("fnOut");
+    const dists = { unif: [...Array(8)].map((_, i) => [i - 4, 1, 8]), dice: [...Array(11)].map((_, i) => [i + 2, 6 - Math.abs(i + 2 - 7), 36]) };
+    const fs = { abs: x => Math.abs(x), sq: x => x * x, abs7: x => Math.abs(x - 7), mod2: x => ((x % 2) + 2) % 2, id: x => x };
+    function draw() {
+      svg.innerHTML = "";
+      const d = dists[Xs.value], f = fs[Fs.value], den = d[0][2];
+      const ys = {}; d.forEach(([x, c]) => { const y = f(x); ys[y] = (ys[y] || 0) + c; });
+      const yv = Object.keys(ys).map(Number).sort((a, b) => a - b);
+      const maxc = Math.max(...d.map(r => r[1]), ...Object.values(ys));
+      const sc = 70 / maxc;
+      const xpos = i => 50 + i * (540 / Math.max(1, d.length - 1)), ypos = i => 50 + i * (540 / Math.max(1, yv.length - 1));
+      T(svg, 20, 30, "p_X", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"}); T(svg, 20, 210, "p_Y", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      d.forEach(([x, c], i) => { const X = xpos(i);
+        svg.appendChild(SG.el("rect", {x:X - 10, y:100 - c * sc, width:20, height:c * sc, fill:"var(--accent)", opacity:0.75, rx:2}));
+        T(svg, X, 116, String(x), {"font-size":11.5});
+        const Y = ypos(yv.indexOf(f(x)));
+        svg.appendChild(SG.el("line", {x1:X, y1:122, x2:Y, y2:196, stroke:"var(--ink-mute)", "stroke-width":1, opacity:0.7}));
+      });
+      yv.forEach((y, j) => { const Y = ypos(j), c = ys[y];
+        svg.appendChild(SG.el("rect", {x:Y - 13, y:290 - c * sc, width:26, height:c * sc, fill:"var(--accent-2)", opacity:0.8, rx:2}));
+        T(svg, Y, 306, String(y), {"font-size":11.5, "font-weight":700}); T(svg, Y, 290 - c * sc - 5, fr(c, den), {"font-size":10, "font-family":"var(--mono)"});
+      });
+      out.textContent = "p_Y: " + yv.map(y => `${y}→${fr(ys[y], den)}`).join("  ") + `   (|ran X| = ${d.length}, |ran Y| = ${yv.length})`;
+    }
+    Xs.addEventListener("change", draw); Fs.addEventListener("change", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variance &amp; Standard Deviation · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="variance">
+<main>
+
+  <div class="eyebrow">Part III · Chapter 12 · Lecture 21 (end of Exam 2 material)</div>
+  <h1>Variance and standard deviation</h1>
+  <p class="subtitle">Two bets can have the same expected value and completely different risk. Variance measures the spread. This chapter covers the definition, the three properties (with the short-cut formula's proof, a lecture exercise),
+  the Jensen's-inequality consequence from the lecture's margin, and the variances of the Bernoulli, binomial and Poisson, all proved. Lecture 21's note marks this as where Exam 2's coverage ends.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="motivation">1. Same mean, very different bets</h2>
+
+  <p>The lecture's example. Two gambles:</p>
+  $$ X = \begin{cases}\$101 &amp; \text{w.p. } \frac12\\ -\$1 &amp; \text{w.p. } \frac12\end{cases}\qquad Y = \begin{cases}\$1001 &amp; \text{w.p. } \frac12\\ -\$901 &amp; \text{w.p. } \frac12\end{cases} $$
+  <p>$\E X = \E Y = \$50$. By expectation alone they're identical, but nobody would call them equally risky: with $Y$ you can lose <span>$</span>901. We need a number for "how far from the mean does this typically land?"</p>
+
+  <div class="box defn"><span class="label">Variance and standard deviation</span>
+    $$ V(X) = \E\big[(X - \E X)^2\big],\qquad \text{SD}(X) = \sqrt{V(X)}. $$
+    <p>$V(X)$ is the average <strong>squared</strong> distance from the mean. Squaring makes every deviation count positively, so deviations above and below the mean can't cancel. The SD undoes the square, so it has <strong>the same units as $X$</strong> (dollars, not dollars²).</p>
+    <p>The lecture's annotation: SD is the "typical level of fluctuation of $X$ around its mean value". So it makes sense to talk about quantities like $\E X\pm\text{SD}(X)$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 21</span>X vs Y</div>
+    <div class="g-body"><p>Compute $V$ and SD for both gambles.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$V(X) = \frac12(101-50)^2 + \frac12(-1-50)^2 = 51^2 = 2601$ (dollars²), so $\text{SD}(X) = \$51$.<br>
+      $V(Y) = \frac12(1001-50)^2 + \frac12(-901-50)^2 = 951^2 = 904{,}401$, so $\text{SD}(Y) = \$951$.</p>
+      <p>A small SD means the values are concentrated near the mean: less risky. Here each outcome sits exactly one SD from the mean, which is what SD measures for a two-point, 50/50 variable.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="properties">2. Three properties</h2>
+
+  <div class="box key"><span class="label">① V(X) ≥ 0</span>
+    <p>It's the average of the non-negative numbers $(X - \E X)^2$. Equality is the special case below.</p>
+  </div>
+
+  <div class="box key"><span class="label">② V(aX + b) = a² V(X), for non-random constants a, b</span>
+    <p><strong>A constant shift doesn't matter</strong>, and scaling by $a$ scales spread by $a^2$ (SD by $|a|$).</p>
+    <p><strong>Proof.</strong> By linearity, $\E(aX + b) = a\E X + b$, so $aX + b - \E(aX + b) = a(X - \E X)$: the $b$ cancels. Then</p>
+    $$ V(aX + b) = \E\big[a^2(X - \E X)^2\big] = a^2\,\E\big[(X - \E X)^2\big] = a^2V(X). $$
+  </div>
+
+  <div class="box key"><span class="label">③ The short-cut formula: V(X) = E(X²) − (E X)²</span>
+    <p><strong>Proof</strong> (the lecture's "exercise!": expand the square, use linearity). Write $\mu = \E X$, a constant:</p>
+    $$ V(X) = \E\big[X^2 - 2\mu X + \mu^2\big] = \E X^2 - 2\mu\,\E X + \mu^2 = \E X^2 - 2\mu^2 + \mu^2 = \E X^2 - \mu^2. $$
+    <p>The middle step uses the theorem for $\E f(X)$ with $f(x) = x^2 - 2\mu x + \mu^2$, splitting the sum into three, which is linearity applied to a sum of functions of $X$. This form is usually much quicker by hand than the definition.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes with property ②</span>
+    <ul>
+      <li>$V(aX + b) = aV(X) + b$: no. The shift disappears and $a$ is squared.</li>
+      <li>$V(-X) = -V(X)$: no. $V(-X) = (-1)^2V(X) = V(X)$, and a variance is never negative.</li>
+      <li>$\text{SD}(aX) = a\,\text{SD}(X)$: only for $a\ge0$. In general it's $|a|\,\text{SD}(X)$.</li>
+    </ul>
+  </div>
+
+  <h3>A consequence: E(X²) ≥ (E X)²</h3>
+  <p>By ① and ③, $\E X^2 - (\E X)^2 = V(X)\ge0$. The lecture's margin note:</p>
+  $$ \E(X^2) = (\E X)^2 \iff V(X) = 0 \iff P(X = \E X) = 1. $$
+  <p><strong>Why the last equivalence:</strong> $V(X) = \sum_x(x - \mu)^2p_X(x)$ is a sum of non-negative terms, so it's 0 only if every term is 0. That means $p_X(x) = 0$ for every $x\ne\mu$. So zero variance means $X$ is a constant, almost surely.</p>
+
+  <div class="box intuition"><span class="label">Jensen's inequality, which the margin note points to <span class="pill">going deeper</span></span>
+    <p>For any <strong>convex</strong> function $f$ (one that curves upward, like $x^2$), $\E f(X)\ge f(\E X)$. With $f(x) = x^2$ this is exactly $\E X^2\ge(\E X)^2$. Figure 1 shows why: the average of points <em>on</em> a convex curve sits <em>above</em> the curve, on the chord.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: Jensen's inequality for f(x) = x²: the gap is the variance</div>
+    <svg id="jSvg" viewBox="0 0 640 300" role="img" aria-label="Parabola with two points of a two-valued random variable, the chord between them, and the gap between E f(X) and f(E X)"></svg>
+    <div class="controls">
+      <label>value x₁ <input type="range" id="jA" min="-3" max="3" step="0.1" value="-1" data-out="jAv" data-dp="1"><span class="val" id="jAv"></span></label>
+      <label>value x₂ <input type="range" id="jB" min="-3" max="3" step="0.1" value="2" data-out="jBv" data-dp="1"><span class="val" id="jBv"></span></label>
+      <label>P(X = x₂) <input type="range" id="jP" min="0" max="1" step="0.05" value="0.4" data-out="jPv" data-dp="2"><span class="val" id="jPv"></span></label>
+    </div>
+    <div class="caption" id="jOut" style="font-family:var(--mono)"></div>
+    <div class="caption">$X$ takes two values with the chosen probabilities. The point $(\E X, \E X^2)$ lies on the chord between $(x_1, x_1^2)$ and $(x_2, x_2^2)$; the point $(\E X, (\E X)^2)$ lies on the curve below it. The vertical gap between them is $V(X)$.
+    What to notice: drag the two values together, or move $P(X = x_2)$ to 0 or 1, and the gap closes. Zero variance means no randomness.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="known">3. Variances of the named distributions</h2>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Distribution</th><th>$\E X$</th><th>$V(X)$</th></tr>
+    <tr><td>Bern($p$)</td><td>$p$</td><td>$p(1-p)$</td></tr>
+    <tr><td>Bin($n, p$)</td><td>$np$</td><td>$np(1-p)$</td></tr>
+    <tr><td>Pois($\lambda$)</td><td>$\lambda$</td><td>$\lambda$</td></tr>
+    <tr class="muted"><td>Geom($p$) <span class="pill">not on the slide</span></td><td>$1/p$</td><td>$(1-p)/p^2$</td></tr>
+  </table></div>
+
+  <div class="box proof"><span class="label">Bernoulli: p(1 − p) (exercise)</span>
+    <p>$X^2 = X$ when $X\in\{0, 1\}$, so $\E X^2 = \E X = p$. Short-cut: $V(X) = p - p^2 = p(1-p)$. Largest at $p = \frac12$ (a fair coin is the most unpredictable); zero at $p = 0$ or $1$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Binomial: np(1 − p) (short-cut + p.m.f. matching)</span>
+    <p>$\E X^2$ directly is awkward because $x^2$ doesn't cancel against $x!$. Instead compute $\E[X(X-1)]$, where $x(x-1)$ cancels against $x!$ to leave $(x-2)!$:</p>
+    $$ \E[X(X-1)] = \sum_{x=2}^n\frac{n!}{(x-2)!\,(n-x)!}p^x(1-p)^{n-x} = n(n-1)p^2\sum_{z=0}^{n-2}\underbrace{\binom{n-2}{z}p^z(1-p)^{n-2-z}}_{\text{Bin}(n-2,\,p)} = n(n-1)p^2. $$
+    <p>Then $\E X^2 = \E[X(X-1)] + \E X = n(n-1)p^2 + np$, and</p>
+    $$ V(X) = n(n-1)p^2 + np - (np)^2 = np - np^2 = np(1-p). $$
+    <p>(The lecture promises a "clean &amp; simple proof later": $n$ independent Bernoullis, each with variance $p(1-p)$, once you know variances of independent sums add.)</p>
+  </div>
+
+  <div class="box proof"><span class="label">Poisson: λ (exercise; "need to show E X² = λ² + λ")</span>
+    $$ \E[X(X-1)] = \sum_{x=2}^\infty x(x-1)\frac{e^{-\lambda}\lambda^x}{x!} = \lambda^2\sum_{x=2}^\infty\frac{e^{-\lambda}\lambda^{x-2}}{(x-2)!} = \lambda^2\sum_{z=0}^\infty\frac{e^{-\lambda}\lambda^z}{z!} = \lambda^2. $$
+    <p>So $\E X^2 = \lambda^2 + \lambda$ and $V(X) = \lambda^2 + \lambda - \lambda^2 = \lambda$. Intuition: it's the limit of $np(1-p)$ with $np = \lambda$ and $p\to0$.</p>
+  </div>
+
+  <div class="box key"><span class="label">The trick to remember</span>
+    <p>When $p_X(x)$ has an $x!$ in it, compute the <strong>factorial moment</strong> $\E[X(X-1)]$ instead of $\E X^2$, then use $\E X^2 = \E[X(X-1)] + \E X$.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: the mean ± one SD band, and what aX + b does to it</div>
+    <svg id="sdSvg" viewBox="0 0 640 300" role="img" aria-label="Bar chart of a pmf with a shaded band from mean minus SD to mean plus SD"></svg>
+    <div class="controls">
+      <label>X ~
+        <select id="sdD">
+          <option value="bin" selected>Bin(10, 0.3)</option>
+          <option value="pois">Pois(4)</option>
+          <option value="die">fair die</option>
+          <option value="gam">lecture's gamble X</option>
+        </select></label>
+      <label>a <input type="range" id="sdA" min="-3" max="3" step="0.5" value="1" data-out="sdAv" data-dp="1"><span class="val" id="sdAv"></span></label>
+      <label>b <input type="range" id="sdB" min="-10" max="10" step="1" value="0" data-out="sdBv" data-fmt="int"><span class="val" id="sdBv"></span></label>
+    </div>
+    <div class="caption" id="sdOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Bars: the p.m.f. of $aX + b$. Shaded: $[\E - \text{SD}, \E + \text{SD}]$. The readout computes $V(aX+b)$ by brute force and compares it with $a^2V(X)$. What to notice: changing $b$ slides everything without changing the band's width; changing $a$ stretches the width by $|a|$ (variance by $a^2$); $a &lt; 0$ mirrors the picture but leaves the width alone; $a = 0$ collapses $X$ to a constant with zero variance.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="practice">4. Practice</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>A fair die</div>
+    <div class="g-body"><p>$X$ uniform on $\{1, \dots, 6\}$. Find $V(X)$ by the short-cut formula.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\E X = 3.5$; $\E X^2 = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}6$. $V(X) = \frac{91}6 - \frac{49}4 = \frac{35}{12}\approx2.917$, so $\text{SD}\approx1.71$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Extends HO5 Q4</span>How variable is the installation time?</div>
+    <div class="g-body"><p>From chapter 10: $X\sim\text{HG}(18, 2, 5)$ with $p_X(3) = \frac1{19}$, $p_X(4) = \frac{15}{38}$, $p_X(5) = \frac{21}{38}$, $\E X = 4.5$, and time $Y = 50 - 9X$. Find $\text{SD}(Y)$.</p></div>
+    <details class="step"><summary>Step 1: V(X)</summary><div><p>$V(X) = \sum(x - 4.5)^2p_X(x) = 2.25\cdot\frac1{19} + 0.25\cdot\frac{15}{38} + 0.25\cdot\frac{21}{38} = \frac{27}{76}\approx0.355$.</p></div></details>
+    <details class="step"><summary>Step 2: V(Y) and SD(Y)</summary><div><p>Property ②: $V(Y) = (-9)^2V(X) = 81\cdot\frac{27}{76} = \frac{2187}{76}\approx28.78$ min². $\text{SD}(Y)\approx5.36$ minutes.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Expected time 9.5 minutes, give or take about 5.4. The 50 disappears and the $-9$ is squared. Writing $V(Y) = -9V(X)$ would give a negative variance, an immediate red flag.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">$V(X) = 4$. What is $\text{SD}(5 - 3X)$?</div>
+    <button class="opt">$-6$</button>
+    <button class="opt">$36$</button>
+    <button class="opt">$-7$</button>
+    <button class="opt">$6$</button>
+    <div class="why"><strong>Why:</strong> $V(5 - 3X) = (-3)^2\cdot4 = 36$, so $\text{SD} = \sqrt{36} = 6$. A SD is never negative (A). 36 is the variance (B). C applies the rule as $5 - 3\cdot4$, treating variance like expectation.</div>
+  </div>
+
+  <div class="box warn"><span class="label">Coverage note</span>
+    <p>Lecture 21's annotation: "<strong>coverage of Exam 2 ends here.</strong>" The joint distributions that follow in lecture 21, and Handout 6, are in chapter 13 for completeness, but they are after the Exam 2 cutoff.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">5. Recap</h2>
+  <ol>
+    <li>$V(X) = \E[(X - \E X)^2]$, $\text{SD} = \sqrt V$ (same units as $X$), the typical fluctuation around the mean.</li>
+    <li>$V\ge0$; $V(aX + b) = a^2V(X)$; $V(X) = \E X^2 - (\E X)^2$.</li>
+    <li>$\E X^2\ge(\E X)^2$, with equality iff $X$ is constant a.s. (Jensen with $f = x^2$.)</li>
+    <li>Bern $p(1-p)$; Bin $np(1-p)$; Pois $\lambda$. Use $\E[X(X-1)]$ when there's an $x!$.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+
+  // ---------- Figure 1: Jensen ----------
+  (() => {
+    const svg = document.getElementById("jSvg"), A = document.getElementById("jA"), B = document.getElementById("jB"), P = document.getElementById("jP"), out = document.getElementById("jOut");
+    function draw() {
+      svg.innerHTML = ""; const a = +A.value, b = +B.value, p = +P.value;
+      const X = x => 320 + x * 85, Y = y => 270 - y * 26;
+      svg.appendChild(SG.el("line", {x1:40, y1:Y(0), x2:600, y2:Y(0), stroke:"var(--line-2)"})); svg.appendChild(SG.el("line", {x1:X(0), y1:Y(0), x2:X(0), y2:15, stroke:"var(--line-2)"}));
+      let d = ""; for (let k = 0; k <= 120; k++) { const x = -3.2 + 6.4 * k / 120; d += (k ? "L" : "M") + X(x).toFixed(1) + "," + Y(x * x).toFixed(1); }
+      svg.appendChild(SG.el("path", {d, fill:"none", stroke:"var(--ink-soft)", "stroke-width":2}));
+      T(svg, X(3.1), Y(9.6) + 4, "f(x) = x²", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"end"});
+      svg.appendChild(SG.el("line", {x1:X(a), y1:Y(a * a), x2:X(b), y2:Y(b * b), stroke:"var(--accent)", "stroke-width":1.8, "stroke-dasharray":"5 3"}));
+      const m = (1 - p) * a + p * b, m2 = (1 - p) * a * a + p * b * b;
+      [[a, 1 - p], [b, p]].forEach(([x, w]) => { svg.appendChild(SG.el("circle", {cx:X(x), cy:Y(x * x), r:4 + 8 * w, fill:"var(--accent)", opacity:0.8})); });
+      svg.appendChild(SG.el("line", {x1:X(m), y1:Y(m * m), x2:X(m), y2:Y(m2), stroke:"var(--rose)", "stroke-width":3}));
+      svg.appendChild(SG.el("circle", {cx:X(m), cy:Y(m2), r:5, fill:"var(--gold)"})); svg.appendChild(SG.el("circle", {cx:X(m), cy:Y(m * m), r:5, fill:"var(--accent-2)"}));
+      T(svg, X(m) - 10, Y(m2) - 8, "E f(X) = E X²", {"font-size":12, fill:"var(--gold)", "text-anchor":"end"});
+      T(svg, X(m) + 10, Y(m * m) + 16, "f(E X) = (E X)²", {"font-size":12, fill:"var(--accent-2)", "text-anchor":"start"});
+      T(svg, X(m) + 8, (Y(m2) + Y(m * m)) / 2 + 4, "V(X)", {"font-size":12, fill:"var(--rose)", "text-anchor":"start", "font-weight":700});
+      out.textContent = `E X = ${m.toFixed(3)} · E X² = ${m2.toFixed(3)} · (E X)² = ${(m * m).toFixed(3)} · gap V(X) = ${(m2 - m * m).toFixed(3)}`;
+    }
+    [A, B, P].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 2: mean ± SD under aX+b ----------
+  (() => {
+    const svg = document.getElementById("sdSvg"), D = document.getElementById("sdD"), A = document.getElementById("sdA"), B = document.getElementById("sdB"), out = document.getElementById("sdOut");
+    const dists = {
+      bin: () => [...Array(11)].map((_, x) => [x, Math.exp(lf(10) - lf(x) - lf(10 - x) + x * Math.log(0.3) + (10 - x) * Math.log(0.7))]),
+      pois: () => [...Array(16)].map((_, x) => [x, Math.exp(-4 + x * Math.log(4) - lf(x))]),
+      die: () => [1, 2, 3, 4, 5, 6].map(x => [x, 1 / 6]),
+      gam: () => [[-1, 0.5], [101, 0.5]],
+    };
+    function draw() {
+      svg.innerHTML = ""; const a = +A.value, b = +B.value, base = dists[D.value]();
+      const mom = d => { const m = d.reduce((s, [x, p]) => s + x * p, 0); return [m, d.reduce((s, [x, p]) => s + (x - m) ** 2 * p, 0)]; };
+      const [m0, v0] = mom(base); const tr = base.map(([x, p]) => [a * x + b, p]); const [m, v] = mom(tr), sd = Math.sqrt(v);
+      const xs = tr.map(r => r[0]); let lo = Math.min(...xs, m - sd), hi = Math.max(...xs, m + sd);
+      if (hi - lo < 1) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+      const X = x => 40 + (x - lo) / (hi - lo) * 580, y0 = 240, mx = Math.max(...tr.map(r => r[1]));
+      svg.appendChild(SG.el("rect", {x:X(m - sd), y:30, width:Math.max(1, X(m + sd) - X(m - sd)), height:y0 - 30, fill:"var(--gold)", opacity:0.15}));
+      svg.appendChild(SG.el("line", {x1:40, y1:y0, x2:620, y2:y0, stroke:"var(--line-2)"}));
+      const bw = Math.max(3, Math.min(30, 400 / tr.length));
+      tr.forEach(([x, p]) => svg.appendChild(SG.el("rect", {x:X(x) - bw / 2, y:y0 - p / mx * 190, width:bw, height:p / mx * 190, fill:"var(--accent)", opacity:0.8, rx:2})));
+      svg.appendChild(SG.el("line", {x1:X(m), y1:24, x2:X(m), y2:y0, stroke:"var(--gold)", "stroke-width":2}));
+      T(svg, X(m), 18, "E", {"font-size":12, fill:"var(--gold)", "font-weight":700});
+      for (let k = 0; k <= 4; k++) { const v2 = lo + (hi - lo) * k / 4; T(svg, X(v2), y0 + 18, v2.toFixed(1), {"font-size":10.5, fill:"var(--ink-mute)"}); }
+      T(svg, 330, y0 + 40, "values of aX + b", {"font-size":11.5, fill:"var(--ink-mute)"});
+      out.textContent = `E(aX+b) = ${m.toFixed(3)} (a·E X + b = ${(a * m0 + b).toFixed(3)}) · V(aX+b) = ${v.toFixed(3)} (a²·V(X) = ${(a * a * v0).toFixed(3)}) · SD = ${sd.toFixed(3)}`;
+    }
+    [A, B].forEach(e => e.addEventListener("input", draw)); D.addEventListener("change", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

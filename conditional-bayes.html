@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Probability &amp; Bayes · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="conditional-bayes">
+<main>
+
+  <div class="eyebrow">Part I · Chapter 1</div>
+  <h1>Conditional probability, the law of total probability, and Bayes' rule</h1>
+  <p class="subtitle">The toolkit every later chapter leans on. Lecture 12 opens with a recap of Bayes' rule, and Handout 3's first eleven problems drill it.
+  By the end you should be able to set up any "given that…" question, split a hard probability into easy cases, and flip a conditional around without falling for the base-rate trap.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="conditioning">1. Conditioning: shrinking the sample space</h2>
+
+  <p>Two dice are rolled and someone tells you the sum is odd. Before you heard that, 36 outcomes were possible. Now only the 18 with an odd sum are. Every probability you compute from here
+  should live inside those 18. That's all conditioning is: <strong>new information throws away the outcomes it rules out, and you rescale what's left so it adds to 1</strong>.</p>
+
+  <div class="box defn"><span class="label">Conditional probability</span>
+    <p>For events $A, B$ with $P(B) &gt; 0$,</p>
+    $$ P(A \mid B) = \frac{P(A\cap B)}{P(B)}. $$
+    <p>Read $P(A\mid B)$ as "the probability of $A$ given $B$". The vertical bar means "given", not division. The numerator keeps only the part of $A$ that's still possible once $B$ has happened; dividing by $P(B)$ rescales so that $P(B\mid B) = 1$.</p>
+  </div>
+
+  <div class="box intuition"><span class="label">Equally likely outcomes: just count inside B</span>
+    <p>When every outcome is equally likely, $P(A\mid B) = \dfrac{\#(A\cap B)}{\#B}$. You don't need $P$ at all. List the outcomes in $B$ and count how many are also in $A$.</p>
+  </div>
+
+  <p>Rearranging the definition gives the <strong>multiplication rule</strong>, which is how you compute probabilities of things that happen in stages:</p>
+  $$ P(A\cap B) = P(B)\,P(A\mid B) = P(A)\,P(B\mid A), \qquad P(A_1\cap A_2\cap\cdots\cap A_n) = P(A_1)\,P(A_2\mid A_1)\,P(A_3\mid A_1\cap A_2)\cdots $$
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q1</span>Odd sum: was it less than 8?</div>
+    <div class="g-body"><p>Two fair dice are rolled and the sum $T$ is odd. What is the probability that $T &lt; 8$?</p></div>
+    <details class="step"><summary>Step 1: What's actually being asked?</summary><div><p>$P(T &lt; 8 \mid T \text{ odd})$. All 36 outcomes are equally likely, so count inside the conditioning event.</p></div></details>
+    <details class="step"><summary>Step 2: Count the conditioning event</summary><div><p>Odd sums and how many ways each happens: $3{:}\,2$, $5{:}\,4$, $7{:}\,6$, $9{:}\,4$, $11{:}\,2$. Total $18$.</p></div></details>
+    <details class="step"><summary>Step 3: Count the overlap</summary><div><p>Odd and less than 8: sums 3, 5, 7, so $2 + 4 + 6 = 12$ outcomes.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$12/18 = 2/3$. Compare with the unconditional $P(T&lt;8) = 21/36 \approx 0.583$: knowing "odd" changed the answer. The trap is dividing by 36 instead of 18, i.e. computing $P(T&lt;8 \cap T\text{ odd})$ and stopping.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q2</span>Celine's coin flip</div>
+    <div class="g-body"><p>Celine flips a fair coin to choose French or Chemistry. $P(\text{A}\mid\text{French}) = 1/2$, $P(\text{A}\mid\text{Chem}) = 2/3$. What is the probability she gets an A <em>in chemistry</em>?</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>"An A in chemistry" means she took chemistry <em>and</em> got an A: $P(\text{Chem}\cap\text{A})$. It is not $P(\text{A}\mid\text{Chem})$, which would just be the given $2/3$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>Multiplication rule: $P(\text{Chem})\,P(\text{A}\mid\text{Chem}) = \tfrac12\cdot\tfrac23 = \tfrac13$. Decide whether the wording describes an intersection or a conditional <em>before</em> computing anything.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q3</span>Red, blue, red, blue</div>
+    <div class="g-body"><p>A box has $r$ red and $b$ blue balls ($r, b \ge 2$). Draw 4 one at a time without replacement. Find $P(\text{R, B, R, B in that order})$.</p></div>
+    <details class="step"><summary>Step 1: Chain the multiplication rule</summary><div><p>Each factor conditions on everything drawn so far, so the box shrinks by one each time:</p>
+      $$ \frac{r}{r+b}\cdot\frac{b}{r+b-1}\cdot\frac{r-1}{r+b-2}\cdot\frac{b-1}{r+b-3}. $$</div></details>
+    <details class="step"><summary>Answer &amp; a sanity check</summary><div><p>That product is the answer. Check with $r = b = 3$: $\frac36\cdot\frac35\cdot\frac24\cdot\frac23 = \frac1{10}$. Notice the answer is the same for the order R, R, B, B, because the numerators are the same four numbers in a different order. Without replacement, every specific ordering with two reds and two blues has the same probability.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q4</span>The make-up exam</div>
+    <div class="g-body"><p>The probability a student finishes in less than $x$ hours is $x/2$ for $0\le x\le1$. Given the student is still working after 45 minutes, what's the probability they use the full hour?</p></div>
+    <details class="step"><summary>Step 1: Translate the events</summary><div><p>$B$ = "still working at 0.75 h" = not finished before 0.75 h, so $P(B) = 1 - 0.75/2 = 0.625$. $A$ = "uses the full hour" = not finished before 1 h, so $P(A) = 1 - 1/2 = 0.5$.</p></div></details>
+    <details class="step"><summary>Step 2: The overlap</summary><div><p>If you're still working at 1 hour, you were certainly still working at 45 minutes: $A\subseteq B$, so $A\cap B = A$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(A\mid B) = 0.5/0.625 = 0.8$. When one event implies the other, the intersection is just the smaller event. Spotting $A \subseteq B$ saves a lot of algebra.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q5</span>One graduate student per group</div>
+    <div class="g-body"><p>4 graduate and 12 undergraduate students are split at random into 4 groups of 4. What's the probability each group gets exactly one graduate student?</p></div>
+    <details class="step"><summary>Step 1: Place the graduate students one at a time</summary><div><p>Think of 16 seats, 4 per group. Graduate 1 sits anywhere. Graduate 2 must avoid graduate 1's group: 12 of the 15 remaining seats. Graduate 3 must avoid both those groups: 8 of 14. Graduate 4: 4 of 13.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$\dfrac{12}{15}\cdot\dfrac{8}{14}\cdot\dfrac{4}{13} = \dfrac{384}{2730} = \dfrac{64}{455} \approx 0.1407$. Sequential conditioning turns an ugly counting problem into three easy fractions.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q6</span>No hearts in three cards</div>
+    <div class="g-body"><p>Three cards are drawn without replacement from a standard 52-card deck. Find the probability that none is a heart.</p></div>
+    <details class="step"><summary>Answer, two ways</summary><div><p>Sequentially: $\frac{39}{52}\cdot\frac{38}{51}\cdot\frac{37}{50} = \frac{703}{1700} \approx 0.4135$. By counting: $\binom{39}{3}/\binom{52}{3} = 9139/22100$, the same fraction. (Chapter 7 will recognise this as a hypergeometric probability.)</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="monty-hall">2. The Monty Hall problem (HO3 Q7)</h2>
+
+  <p>Three doors, one prize. You pick a door. Monty, who knows where the prize is, opens one of the other two that has nothing behind it, and offers to let you switch. Stick or switch?</p>
+  <p>The tempting answer is "two doors left, so 50–50". That's wrong, because Monty's choice isn't random: he is <em>forced</em> to avoid the prize.</p>
+
+  <div class="box intuition"><span class="label">The argument in one line</span>
+    <p>Sticking wins exactly when your first pick was right: probability $1/3$. Switching wins exactly when your first pick was wrong. In that case the prize is behind one of the other two doors, Monty has to open the empty one, and switching lands you on the prize. So switching wins with probability $2/3$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">The same answer by Bayes' rule</span>
+    <p>Say you pick door 1 and Monty opens door 3. Let $D_i$ = "prize behind door $i$", each with prior probability $1/3$, and $M_3$ = "Monty opens door 3". Monty's behaviour gives the likelihoods:</p>
+    <ul>
+      <li>$P(M_3\mid D_1) = 1/2$: the prize is behind your door, so he picks door 2 or 3 at random.</li>
+      <li>$P(M_3\mid D_2) = 1$: he can't open your door, and he can't open door 2, so it must be door 3.</li>
+      <li>$P(M_3\mid D_3) = 0$: he never reveals the prize.</li>
+    </ul>
+    $$ P(D_2\mid M_3) = \frac{1\cdot\frac13}{\frac12\cdot\frac13 + 1\cdot\frac13 + 0\cdot\frac13} = \frac{1/3}{1/2} = \frac23. $$
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: Monty Hall simulator, with more doors</div>
+    <svg id="mhSvg" viewBox="0 0 640 230" role="img" aria-label="Bar chart of simulated win rates for sticking and switching"></svg>
+    <div class="controls">
+      <label>Doors <input type="range" id="mhN" min="3" max="20" step="1" value="3" data-out="mhNv" data-fmt="int"><span class="val" id="mhNv"></span></label>
+      <button class="btn primary" id="mhRun">Play 1,000 games</button>
+      <button class="btn" id="mhReset">Reset</button>
+    </div>
+    <div class="caption" id="mhOut" style="font-family:var(--mono)"></div>
+    <div class="caption">With $n$ doors, Monty opens $n-2$ empty doors, leaving yours and one other. Each click plays 1,000 more games of each strategy with random prize locations, and the bars show the running win rates. The dashed lines mark the exact answers,
+    $1/n$ for sticking and $(n-1)/n$ for switching. What to notice: with 20 doors it's obvious that your first pick was almost certainly wrong, and that Monty has all but pointed at the prize. Three doors is the same logic, just less extreme.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="total-probability">3. The law of total probability: split into cases</h2>
+
+  <p>Some probabilities are hard to compute directly but easy once you know which "case" you're in. A random coin from a box lands heads. The answer depends on which coin you drew, so split by coin.</p>
+
+  <div class="box defn"><span class="label">Law of total probability (LoTP)</span>
+    <p>If $A_1, A_2, \dots$ form a <strong>partition</strong> of the sample space (they're disjoint and together cover everything), then for any event $B$,</p>
+    $$ P(B) = \sum_i P(B\mid A_i)\,P(A_i). $$
+    <p>It's a weighted average of the case-by-case probabilities $P(B\mid A_i)$, weighted by how likely each case is.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q8</span>Nine coins in a box</div>
+    <div class="g-body"><p>3 coins have heads on both sides, 4 have tails on both sides, and 2 are fair. Pick one at random and toss it. $P(\text{heads})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Partition by coin type: $P(H) = 1\cdot\frac39 + 0\cdot\frac49 + \frac12\cdot\frac29 = \frac39 + \frac19 = \frac49$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="bayes">4. Bayes' rule: flipping the conditional</h2>
+
+  <p>Often the problem hands you $P(\text{evidence}\mid\text{cause})$, such as how often a test is positive for a sick person, but you want $P(\text{cause}\mid\text{evidence})$, how likely a person who tested positive is to be sick. Bayes' rule converts one into the other.</p>
+
+  <div class="box defn"><span class="label">Bayes' rule (lecture 12's recap)</span>
+    <p>With $\{A_i\}$ a partition and $B$ any event with $P(B) &gt; 0$,</p>
+    $$ P(A_i\mid B) = \frac{P(A_i\cap B)}{P(B)} = \frac{P(B\mid A_i)\,P(A_i)}{\sum_j P(B\mid A_j)\,P(A_j)}. $$
+    <p>The first equality is the definition of conditional probability. The second rewrites the numerator with the multiplication rule and the denominator with the LoTP. The lecture's note: use it when $P(B\mid A_i)$ is the natural thing to know.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake: confusing P(A | B) with P(B | A)</span>
+    <p>"90% of sick babies test positive" is $P(+\mid D)$. It says almost nothing about $P(D\mid +)$ until you account for how rare the disease is. Mixing these up is the base-rate fallacy, and HO3 Q9–Q10 are built around it.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: 10,000 people, one test: where the positives come from</div>
+    <canvas id="bayesCv" width="640" height="330" style="width:100%;height:auto" aria-label="Grid of 10,000 cells: sick vs healthy, coloured by test result"></canvas>
+    <div class="controls">
+      <label>Prevalence P(D) <select id="bPrev">
+        <option value="0.0001" selected>1 in 10,000 (HO3 Q10)</option>
+        <option value="0.001">1 in 1,000</option>
+        <option value="0.01">1 in 100</option>
+        <option value="0.1">1 in 10</option>
+        <option value="0.3">3 in 10</option>
+      </select></label>
+      <label>Sensitivity P(+|D) <input type="range" id="bSens" min="0.5" max="1" step="0.01" value="0.9" data-out="bSensv" data-dp="2"><span class="val" id="bSensv"></span></label>
+      <label>False-positive rate P(+|Dᶜ) <input type="range" id="bFpr" min="0" max="0.3" step="0.005" value="0.1" data-out="bFprv" data-dp="3"><span class="val" id="bFprv"></span></label>
+    </div>
+    <div class="caption" id="bayesOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each cell is one person (expected counts, rounded). Sick people fill the top-left; colour shows who tests positive (see the legend in the figure). What to notice: at the HO3 Q10 settings there is about one sick person in the whole grid, and roughly a thousand healthy people who test positive anyway.
+    A positive result is overwhelmingly likely to be a false alarm. Raise the prevalence and watch $P(D\mid+)$ climb, even though the test itself hasn't changed. Pushing the false-positive rate toward 0 is the only other way to make a positive result convincing.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q9</span>The polygraph</div>
+    <div class="g-body"><p>99% of subjects tell the truth. If lying, the polygraph detects it ("positive") with probability 0.88. If telling the truth, it says "truthful" with probability 0.86. (a) $P(\text{positive})$? (b) Given a positive reading, what's the probability the subject was telling the truth?</p></div>
+    <details class="step"><summary>Step 1: Write down every given as a probability</summary><div><p>$P(L) = 0.01$, $P(T) = 0.99$, $P(+\mid L) = 0.88$, $P(-\mid T) = 0.86$, so $P(+\mid T) = 0.14$. The step people skip is converting "says truthful with 0.86" into the false-positive rate $0.14$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) by LoTP</summary><div><p>$P(+) = 0.88(0.01) + 0.14(0.99) = 0.0088 + 0.1386 = 0.1474$.</p></div></details>
+    <details class="step"><summary>Step 3: (b) by Bayes</summary><div><p>$P(T\mid +) = \dfrac{0.1386}{0.1474} \approx 0.940$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>About 94% of people flagged as lying were telling the truth. The test isn't terrible; the issue is that truth-tellers outnumber liars 99 to 1, so even a 14% error rate among them swamps the 0.88 hit rate among the few liars.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q10</span>A rare disease</div>
+    <div class="g-body"><p>1 in 10,000 newborns has the disease. $P(+\mid D) = 0.9$, $P(+\mid D^c) = 0.1$. Your baby tests positive. $P(D\mid +)$?</p></div>
+    <details class="step"><summary>Step 1: Numerator and denominator</summary><div><p>$P(+\cap D) = 0.9\times0.0001 = 0.00009$. $P(+) = 0.00009 + 0.1\times0.9999 = 0.10008$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(D\mid +) = 0.00009/0.10008 \approx 0.0009$, about 1 in 1,112. A positive result multiplied the risk by about 9, from 1 in 10,000 to roughly 1 in 1,100, but it's still very unlikely that the baby is sick. This is Figure 2's default setting.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q11</span>Which machine? (skipped in lecture)</div>
+    <div class="g-body"><p>Machines $M_1, M_2, M_3$ make 20%, 30%, 50% of the items, with defect rates 1%, 2%, 3%. A random item is defective. What's the probability it came from $M_2$?</p></div>
+    <details class="step"><summary>Step 1: LoTP for the denominator</summary><div><p>$P(\text{def}) = 0.2(0.01) + 0.3(0.02) + 0.5(0.03) = 0.002 + 0.006 + 0.015 = 0.023$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(M_2\mid\text{def}) = 0.006/0.023 \approx 0.261$. For comparison, $M_1$: $0.087$ and $M_3$: $0.652$, which sum to 1 as they must. The three numerators are the only work. The denominator is just their sum, so you can compute all the posteriors at once.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">A test has $P(+\mid D) = 0.99$ and $P(+\mid D^c) = 0.01$. Which extra piece of information do you need to find $P(D\mid +)$?</div>
+    <button class="opt">Nothing: it's 0.99</button>
+    <button class="opt">The prevalence $P(D)$</button>
+    <button class="opt">$P(-\mid D)$</button>
+    <button class="opt">Whether $D$ and $+$ are independent</button>
+    <div class="why"><strong>Why:</strong> Bayes' rule needs the prior $P(D)$, and Figure 2 shows that the answer swings wildly with it. Option A is the base-rate fallacy. Option C is just $1 - 0.99$, already known. If $D$ and $+$ were independent, the test would be useless, so that's not the missing piece either.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">5. Recap</h2>
+  <ol>
+    <li>$P(A\mid B) = P(A\cap B)/P(B)$: restrict to $B$, rescale. With equally likely outcomes, count inside $B$.</li>
+    <li>Multiplication rule: $P(A\cap B) = P(B)P(A\mid B)$; chain it for sequential draws.</li>
+    <li>LoTP: $P(B) = \sum_i P(B\mid A_i)P(A_i)$ over a partition.</li>
+    <li>Bayes: $P(A_i\mid B) = P(B\mid A_i)P(A_i)\,/\,\sum_j P(B\mid A_j)P(A_j)$. Always ask what the prior is.</li>
+    <li>Monty Hall: switch, which wins with probability $2/3$ because Monty's choice carries information.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: Monty Hall ----------
+  (() => {
+    const svg = document.getElementById("mhSvg"), N = document.getElementById("mhN"), out = document.getElementById("mhOut");
+    let games = 0, stickW = 0, switchW = 0;
+    function play(n) {
+      for (let g = 0; g < 1000; g++) {
+        const prize = Math.floor(Math.random() * n), pick = Math.floor(Math.random() * n);
+        // Monty leaves closed: your pick and one other. If pick != prize the other is the prize; else a random non-pick door.
+        let other;
+        if (pick !== prize) other = prize; else { other = Math.floor(Math.random() * (n - 1)); if (other >= pick) other++; }
+        if (pick === prize) stickW++;
+        if (other === prize) switchW++;
+        games++;
+      }
+    }
+    function draw() {
+      svg.innerHTML = ""; const n = +N.value;
+      const base = 190, H = 150, bars = [["stick", games ? stickW / games : 0, 1 / n, "var(--rose)"], ["switch", games ? switchW / games : 0, (n - 1) / n, "var(--accent-2)"]];
+      svg.appendChild(SG.el("line", {x1:60, y1:base, x2:600, y2:base, stroke:"var(--line-2)"}));
+      [0, 0.5, 1].forEach(v => { T(svg, 45, base - v * H + 4, v.toFixed(1), {"font-size":11, fill:"var(--ink-mute)"}); svg.appendChild(SG.el("line", {x1:60, y1:base - v * H, x2:600, y2:base - v * H, stroke:"var(--line)", "stroke-dasharray":"2 4"})); });
+      bars.forEach(([name, val, exact, col], k) => {
+        const x = 150 + k * 250;
+        svg.appendChild(SG.el("rect", {x, y:base - val * H, width:110, height:val * H, fill:col, opacity:0.8, rx:4}));
+        svg.appendChild(SG.el("line", {x1:x - 20, y1:base - exact * H, x2:x + 130, y2:base - exact * H, stroke:"var(--ink)", "stroke-dasharray":"5 3", "stroke-width":1.5}));
+        T(svg, x + 55, base + 20, name, {"font-size":13, "font-weight":700});
+        T(svg, x + 55, base - Math.max(val, exact) * H - 8, games ? (100 * val).toFixed(1) + "%" : "—", {"font-size":13, fill:col, "font-weight":700});
+      });
+      out.textContent = games ? `${n} doors · ${games.toLocaleString()} games · stick won ${stickW.toLocaleString()} (${(100 * stickW / games).toFixed(1)}%) · switch won ${switchW.toLocaleString()} (${(100 * switchW / games).toFixed(1)}%) · exact: ${(100 / n).toFixed(1)}% vs ${(100 * (n - 1) / n).toFixed(1)}%`
+                              : `${n} doors · press "Play" · exact: stick ${(100 / n).toFixed(1)}%, switch ${(100 * (n - 1) / n).toFixed(1)}%`;
+    }
+    const reset = () => { games = stickW = switchW = 0; draw(); };
+    N.addEventListener("input", reset);
+    document.getElementById("mhRun").addEventListener("click", () => { play(+N.value); draw(); });
+    document.getElementById("mhReset").addEventListener("click", reset);
+    draw();
+  })();
+
+  // ---------- Figure 2: base-rate grid ----------
+  (() => {
+    const cv = document.getElementById("bayesCv"), ctx = cv.getContext("2d");
+    const Pv = document.getElementById("bPrev"), Ss = document.getElementById("bSens"), Fs = document.getElementById("bFpr"), out = document.getElementById("bayesOut");
+    function draw() {
+      const prev = +Pv.value, sens = +Ss.value, fpr = +Fs.value, Npop = 10000;
+      const sick = Math.round(Npop * prev), healthy = Npop - sick, tp = Math.round(sick * sens), fp = Math.round(healthy * fpr);
+      const col = { bg:SG.css("--bg-soft"), line:SG.css("--line"), tp:SG.css("--rose"), fn:SG.css("--gold"), fp:SG.css("--accent"), ink:SG.css("--ink"), mute:SG.css("--ink-mute"), panel:SG.css("--panel") };
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cs = 3, ox = 10, oy = 10;
+      // index order: sick first (tp then fn), then healthy (fp then tn)
+      for (let i = 0; i < Npop; i++) {
+        const r = Math.floor(i / 100), c = i % 100;
+        let f;
+        if (i < sick) f = i < tp ? col.tp : col.fn;
+        else f = (i - sick) < fp ? col.fp : col.line;
+        ctx.fillStyle = f; ctx.fillRect(ox + c * cs, oy + r * cs, cs - 0.4, cs - 0.4);
+      }
+      if (sick > 0 && sick <= 3) { ctx.strokeStyle = col.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox + 1.5, oy + 1.5, 9, 0, 2 * Math.PI); ctx.stroke(); }
+      const L = (y, color, text) => { ctx.fillStyle = color; ctx.fillRect(330, y - 9, 12, 12); ctx.fillStyle = col.ink; ctx.font = "13px sans-serif"; ctx.fillText(text, 350, y + 1); };
+      L(30, col.tp, `sick, test + : ${tp}`); L(54, col.fn, `sick, test − : ${sick - tp}`); L(78, col.fp, `healthy, test + : ${fp}`); L(102, col.line, `healthy, test − : ${healthy - fp}`);
+      const post = (tp + fp) ? tp / (tp + fp) : 0;
+      const exact = sens * prev / (sens * prev + fpr * (1 - prev));
+      ctx.fillStyle = col.ink; ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`P(D | +) ≈ ${tp} / (${tp} + ${fp})`, 330, 160);
+      ctx.font = "bold 22px sans-serif"; ctx.fillText(`= ${(100 * post).toFixed(2)}%`, 330, 192);
+      ctx.font = "12px sans-serif"; ctx.fillStyle = col.mute; ctx.fillText(`exact Bayes: ${(100 * exact).toFixed(3)}%`, 330, 216);
+      ctx.fillText(sick && sick <= 3 ? "the circled cell(s) top-left are the sick" : "", 330, 300);
+      out.textContent = `prevalence ${prev} · sens ${sens.toFixed(2)} · FPR ${fpr.toFixed(3)} → of ${tp + fp} positives, ${tp} are sick · P(D|+) = ${exact.toFixed(5)}`;
+    }
+    [Pv, Ss, Fs].forEach(e => e.addEventListener("input", draw)); Pv.addEventListener("change", draw);
+    document.addEventListener("themechange", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

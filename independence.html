@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independence · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="independence">
+<main>
+
+  <div class="eyebrow">Part I · Chapter 2 · Lecture 12</div>
+  <h1>Independence: two events, many events, pairwise vs mutual</h1>
+  <p class="subtitle">What it means for one event to carry no information about another, how to check it, why "disjoint" is almost the opposite of "independent",
+  why three events can be independent in pairs and still not independent as a group, and how independence turns reliability, waiting-time and "which happens first" questions into one-line answers (HO3 Q12–16).</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="definition">1. When knowing B tells you nothing about A</h2>
+
+  <p>Chapter 1 showed that new information usually changes probabilities: learning "the sum is odd" moved $P(T&lt;8)$ from $0.583$ to $0.667$. Sometimes it doesn't. Learning that the first of two coins came up heads tells you nothing about the second.
+  <strong>Independence</strong> is the name for that situation, and it's what makes most real calculations possible, because it lets you multiply.</p>
+
+  <div class="box defn"><span class="label">Independence of two events</span>
+    <p>$A$ and $B$ are <strong>independent</strong>, written $A \perp\!\!\!\perp B$, if</p>
+    $$ P(A\cap B) = P(A)\,P(B). $$
+    <p>When $P(A) &gt; 0$ this is the same as $P(B\mid A) = P(B)$: being told $A$ happened leaves the probability of $B$ unchanged. The product form is the official definition because it still makes sense when $P(A) = 0$ or $P(B) = 0$, where the conditional version would divide by zero.</p>
+  </div>
+
+  <p>The lecture lists four facts about the definition:</p>
+  <ol>
+    <li><strong>It's a property of $\{A, B, P\}$, not just of the events.</strong> The same two events can be independent under one probability and dependent under another. Load the dice differently and the answer can change. You can't decide independence by looking at what the events "mean"; you have to compute.</li>
+    <li><strong>It's symmetric.</strong> $A\perp\!\!\!\perp B \iff B\perp\!\!\!\perp A$, which the product form makes obvious.</li>
+    <li><strong>It passes to complements.</strong> If $A\perp\!\!\!\perp B$ then $A\perp\!\!\!\perp B^c$ (and $A^c\perp\!\!\!\perp B$, $A^c\perp\!\!\!\perp B^c$). Proof below.</li>
+    <li><strong>Independent does not mean disjoint.</strong> In fact, if $P(A) &gt; 0$ and $P(B) &gt; 0$, independence <em>forces</em> $A\cap B \ne \emptyset$.</li>
+  </ol>
+
+  <div class="box proof"><span class="label">Proof of fact 3: A ⊥⊥ B implies A ⊥⊥ Bᶜ</span>
+    <p>$A$ splits into the disjoint pieces $A\cap B$ and $A\cap B^c$, so $P(A\cap B^c) = P(A) - P(A\cap B)$. Use independence on the subtracted term:</p>
+    $$ P(A\cap B^c) = P(A) - P(A)P(B) = P(A)\big(1 - P(B)\big) = P(A)\,P(B^c). \qquad\blacksquare $$
+    <p>Intuitively: if knowing whether $B$ happened is useless for predicting $A$, then knowing whether $B$ <em>didn't</em> happen is equally useless.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake: "disjoint" ≠ "independent"</span>
+    <p>If $A$ and $B$ are disjoint and both have positive probability, then $P(A\cap B) = 0 \ne P(A)P(B)$, so they're <strong>dependent</strong>. Strongly so: learning $A$ happened tells you for certain that $B$ didn't. Disjoint events are about as far from independent as events can be.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: independence as "the same fraction inside and outside"</div>
+    <svg id="sqSvg" viewBox="0 0 640 300" role="img" aria-label="Unit square split into A and not-A columns, with B shaded in each column"></svg>
+    <div class="controls">
+      <label>P(A) <input type="range" id="sqA" min="0.1" max="0.9" step="0.05" value="0.4" data-out="sqAv" data-dp="2"><span class="val" id="sqAv"></span></label>
+      <label>P(B | A) <input type="range" id="sqBA" min="0" max="1" step="0.05" value="0.5" data-out="sqBAv" data-dp="2"><span class="val" id="sqBAv"></span></label>
+      <label>P(B | Aᶜ) <input type="range" id="sqBAc" min="0" max="1" step="0.05" value="0.5" data-out="sqBAcv" data-dp="2"><span class="val" id="sqBAcv"></span></label>
+    </div>
+    <div class="caption" id="sqOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Area = probability. The left column is $A$, the right is $A^c$; the shaded part of each column is $B$. What to notice: $A\perp\!\!\!\perp B$ exactly when the shading reaches the same height in both columns, so $B$ takes up the same fraction of $A$ as of $A^c$. Then $P(B\mid A) = P(B\mid A^c) = P(B)$, and the area $P(A\cap B)$ is a width times a common height, $P(A)P(B)$.
+    Drag $P(B\mid A)$ to 0 and $A, B$ become disjoint: the readout shows the product rule failing badly.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="checking">2. Checking independence: the lecture's dice examples</h2>
+
+  <p>Roll two fair 4-sided dice, so there are 16 equally likely outcomes. Let $A_i$ = "first roll is $i$" and $B_j$ = "second roll is $j$". Then $P(A_i) = P(B_j) = 1/4$ and $P(A_i\cap B_j) = 1/16 = P(A_i)P(B_j)$: every first-roll event is independent of every second-roll event. That's just what "fair dice rolled separately" means.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 12</span>First roll is 1, sum is 5</div>
+    <div class="g-body"><p>$A$ = "first roll is 1", $B$ = "sum of the two rolls is 5" (two fair 4-sided dice). Are they independent?</p></div>
+    <details class="step"><summary>Step 1: P(B) and P(A ∩ B)</summary><div><p>Sum 5: $(1,4), (2,3), (3,2), (4,1)$, so $P(B) = 4/16$. $A\cap B = \{(1,4)\}$, so $P(A\cap B) = 1/16$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(A\mid B) = \frac{1/16}{4/16} = \frac14 = P(A)$. Independent, even though $B$ involves the first roll! Every first roll from 1 to 4 has exactly one partner that makes the sum 5, so learning "sum is 5" doesn't favour any first roll.
+    (With sum 6 it would fail, since a first roll of 1 can't reach 6 on a 4-sided die.) Independence is a numerical fact you check, not something you read off from whether the events "sound related".</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 12</span>min = 2 and max = 2</div>
+    <div class="g-body"><p>Same dice. $A = \{\min(r_1, r_2) = 2\}$, $B = \{\max(r_1, r_2) = 2\}$. Independent?</p></div>
+    <details class="step"><summary>Step 1: List the outcomes</summary><div><p>$A = \{(2,2), (2,3), (2,4), (3,2), (4,2)\}$, so $5/16$. $B = \{(1,2), (2,2), (2,1)\}$, so $3/16$. $A\cap B = \{(2,2)\}$, so $1/16$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$P(A)P(B) = 15/256 \ne 1/16 = 16/256$. Not independent, though barely. Knowing the max is 2 pins the min to 1 or 2, which makes "min = 2" slightly more likely than before.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="mutual">3. More than two events: mutual vs pairwise</h2>
+
+  <p>With three or more events there are two different things "independent" could mean, and the lecture's two examples show that neither one implies the other in the way you'd hope.</p>
+
+  <div class="box defn"><span class="label">Mutual independence</span>
+    <p>$A_1, \dots, A_n$ are <strong>mutually independent</strong> if, for <em>every</em> subset $S\subseteq\{1, \dots, n\}$,</p>
+    $$ P\Big(\bigcap_{i\in S}A_i\Big) = \prod_{i\in S}P(A_i). $$
+    <p>The big $\bigcap$ is "all of the events in $S$ happen" and the big $\prod$ is "multiply". In words: <strong>every</strong> sub-collection obeys the product rule, whether it's pairs, triples, or all $n$ together. The lecture's note says this works for countably infinitely many events too.</p>
+  </div>
+  <div class="box defn"><span class="label">Pairwise independence</span>
+    <p>$A_i\perp\!\!\!\perp A_j$ for all $i\ne j$: only the subsets of size 2.</p>
+  </div>
+
+  <h3>How many equations?</h3>
+  <p>A set of $n$ indices has $2^n$ subsets. The empty set ($|S| = 0$) and the $n$ singletons ($|S| = 1$) give trivial equations like $P(A_1) = P(A_1)$. So mutual independence demands</p>
+  $$ 2^n - n - 1 \text{ non-trivial equations:}\qquad n = 3: 4, \qquad n = 4: 11, $$
+  <p>while pairwise independence demands only $\binom n2$: 3 for $n = 3$, 6 for $n = 4$. Mutual independence includes all the pairwise equations, so <strong>mutual ⇒ pairwise</strong>. The reverse fails.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 12</span>Pairwise but not mutual</div>
+    <div class="g-body"><p>Toss two fair coins. $A$ = "1st is H", $B$ = "2nd is H", $C$ = "the two tosses differ". Show they're pairwise independent but not mutually independent. (The lecture leaves the pairwise check as an exercise.)</p></div>
+    <details class="step"><summary>Step 1: The single probabilities</summary><div><p>$C = \{HT, TH\}$, so $P(A) = P(B) = P(C) = 1/2$.</p></div></details>
+    <details class="step"><summary>Step 2: The three pairs (the exercise)</summary><div><p>$A\cap B = \{HH\}$: $1/4$ ✓. $A\cap C = \{HT\}$: $1/4 = \frac12\cdot\frac12$ ✓. $B\cap C = \{TH\}$: $1/4$ ✓. All three pairs pass.</p></div></details>
+    <details class="step"><summary>Step 3: The triple</summary><div><p>$A\cap B\cap C$ = "both heads, and different": impossible. $P = 0 \ne \frac18$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>Pairwise independent, not mutually independent. Any <em>two</em> of the events tell you nothing about the third on its own, but $A$ and $B$ together determine $C$ completely. Checking pairs is never enough.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 12</span>The triple product holds, but the pairs fail</div>
+    <div class="g-body"><p>Roll a fair die twice. $A$ = "1, 2 or 3 on the 1st roll", $B$ = "3, 4 or 5 on the 1st roll", $C$ = "sum is 9". Compare $P(A\cap B\cap C)$ with $P(A)P(B)P(C)$, then check the pairs.</p></div>
+    <details class="step"><summary>Step 1: Single probabilities</summary><div><p>$P(A) = P(B) = 1/2$. Sum 9: $(3,6), (4,5), (5,4), (6,3)$, so $P(C) = 4/36 = 1/9$.</p></div></details>
+    <details class="step"><summary>Step 2: The triple</summary><div><p>$A\cap B$ = "first roll is 3"; with $C$ that forces $(3,6)$. $P(A\cap B\cap C) = 1/36 = \frac12\cdot\frac12\cdot\frac19$ ✓.</p></div></details>
+    <details class="step"><summary>Step 3: The pairs</summary><div><p>$P(A\cap B) = 1/6 \ne 1/4$. $P(A\cap C) = P\{(3,6)\} = 1/36 \ne 1/18$. $P(B\cap C) = P\{(3,6),(4,5),(5,4)\} = 1/12 \ne 1/18$. Every pair fails.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>Not mutually independent; not even pairwise. The one equation $P(A\cap B\cap C) = P(A)P(B)P(C)$ is <strong>not</strong> the definition of mutual independence. You need all $2^n - n - 1$ equations. Together with the previous example: checking only the pairs is not enough, and checking only the full product is not enough either.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">For 5 events, how many non-trivial equations must hold for mutual independence?</div>
+    <button class="opt">10</button>
+    <button class="opt">31</button>
+    <button class="opt">26</button>
+    <button class="opt">32</button>
+    <div class="why"><strong>Why:</strong> $2^5 - 5 - 1 = 26$. 32 counts every subset, including the trivial empty set and singletons; 31 drops only the empty set; 10 is $\binom52$, the pairwise count.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="reliability">4. Independence in action: systems that fail (HO3 Q12–13)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q12</span>A spaceship with a backup</div>
+    <div class="g-body"><p>A control system fails with probability 0.001 on a flight. An independent duplicate takes over if the first fails. What's the probability the ship is under control?</p></div>
+    <details class="step"><summary>The lecture's way: inclusion–exclusion</summary><div><p>$A_i$ = "system $i$ works", $P(A_i) = 0.999$. $P(A_1\cup A_2) = P(A_1) + P(A_2) - P(A_1\cap A_2) = 0.999 + 0.999 - 0.999^2 = 0.999999$.</p></div></details>
+    <details class="step"><summary>A faster way: complements</summary><div><p>Out of control only if <em>both</em> fail: $P(A_1^c\cap A_2^c) = 0.001^2 = 10^{-6}$ (independence passes to complements, §1). So $1 - 10^{-6} = 0.999999$, the same answer. "At least one" problems are usually easiest as 1 − P(none).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q13</span>Parallel and series systems</div>
+    <div class="g-body"><p>$n$ components work independently, component $i$ with probability $p_i$. A <strong>parallel</strong> system works if at least one component works; a <strong>series</strong> system works only if all do. Find $P(\text{works})$ for each. (The lecture leaves the parallel case as an exercise.)</p></div>
+    <details class="step"><summary>Series</summary><div><p>$P(A_1\cap\cdots\cap A_n) = \prod_{i=1}^n p_i$ by mutual independence.</p></div></details>
+    <details class="step"><summary>Parallel (the exercise)</summary><div><p>$P(A_1\cup\cdots\cup A_n) = 1 - P\big((A_1\cup\cdots\cup A_n)^c\big) = 1 - P(A_1^c\cap\cdots\cap A_n^c)$ by De Morgan. Complements of mutually independent events are mutually independent (lecture: "mutual independence carries over to complements too"), so this is $1 - \prod_{i=1}^n(1 - p_i)$.</p></div></details>
+    <details class="step"><summary>A number to check against</summary><div><p>Three components with $p = 0.9, 0.8, 0.7$: series $0.9\times0.8\times0.7 = 0.504$; parallel $1 - 0.1\times0.2\times0.3 = 0.994$.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: series vs parallel with n identical components</div>
+    <svg id="relSvg" viewBox="0 0 640 300" role="img" aria-label="Diagram of series and parallel systems and a plot of reliability against the number of components"></svg>
+    <div class="controls">
+      <label>Component reliability p <input type="range" id="relP" min="0.5" max="0.99" step="0.01" value="0.9" data-out="relPv" data-dp="2"><span class="val" id="relPv"></span></label>
+      <label>Components n <input type="range" id="relN" min="1" max="50" step="1" value="10" data-out="relNv" data-fmt="int"><span class="val" id="relNv"></span></label>
+    </div>
+    <div class="caption" id="relOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Curves show $p^n$ (series) and $1 - (1-p)^n$ (parallel) as $n$ runs from 1 to 50; the dots mark the chosen $n$. What to notice: even with very reliable parts, a long series chain is fragile. At $p = 0.9$, ten parts in series work only about 35% of the time, and fifty about 0.5%.
+    Parallel redundancy goes the other way and pushes reliability to 1 almost immediately. Both formulas are only true because the components are mutually independent.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="repeated-trials">5. Repeated independent trials (HO3 Q14–16)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q14</span>The first head</div>
+    <div class="g-body"><p>Flip a fair coin until the first head. Find $p_n = P(\text{first head on toss } n)$ and $P(\text{a head never appears})$.</p></div>
+    <details class="step"><summary>Step 1: p_n</summary><div><p>First head on toss $n$ means the sequence $\underbrace{T\cdots T}_{n-1}H$. By independence, $p_n = (1/2)^{n-1}\cdot\frac12 = 1/2^n$.</p></div></details>
+    <details class="step"><summary>Step 2: Never a head (the lecture's argument)</summary><div><p>Let $A_\infty$ = "no head ever" and $A_n$ = "no head in the first $n$ tosses", with $P(A_n) = 1/2^n$. Never getting a head means, in particular, none in the first $n$: $A_\infty\subseteq A_n$, so $P(A_\infty)\le 1/2^n$ <strong>for every</strong> $n$. The only number between 0 and every $1/2^n$ is 0.</p></div></details>
+    <details class="step"><summary>Answer &amp; a check</summary><div><p>$p_n = 2^{-n}$ and $P(\text{never}) = 0$. Check: $\sum_{n\ge1}2^{-n} = 1$, so all the probability is used up by "a head on some finite toss". This is the geometric distribution of chapter 6.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q15</span>A happens eventually; A before B</div>
+    <div class="g-body"><p>$A$ and $B$ are disjoint, $P(A), P(B) &gt; 0$, and $1 - P(A\cup B) &gt; 0$. Repeat the experiment independently. (a) Show $A$ eventually occurs with probability 1, however small $P(A)$ is. (b) Show $P(A \text{ before } B) = \dfrac{P(A)}{P(A) + P(B)}$. Hint: $\sum_{i\ge0}x^i = \frac1{1-x}$ for $|x| &lt; 1$.</p></div>
+    <details class="step"><summary>(a) Sum over the first time A occurs</summary><div><p>Write $a = P(A)$. "First $A$ on trial $k$" has probability $(1-a)^{k-1}a$, and these events are disjoint, so</p>
+      $$ P(A\text{ eventually}) = \sum_{k=1}^\infty (1-a)^{k-1}a = a\cdot\frac{1}{1-(1-a)} = 1. $$
+      <p>The hint applies because $0 &lt; a$ makes $|1-a| &lt; 1$. (The HO3 Q14 argument works too: "never $A$" is inside "no $A$ in $n$ trials", which has probability $(1-a)^n\to0$.)</p></div></details>
+    <details class="step"><summary>(b) A on trial k, with neither A nor B before</summary><div><p>Write $b = P(B)$. On each trial, "neither" has probability $1 - a - b$ (using $A\cap B = \emptyset$). "$A$ before $B$" happens exactly when trials $1, \dots, k-1$ are "neither" and trial $k$ is $A$, for some $k$:</p>
+      $$ \sum_{k=1}^\infty (1-a-b)^{k-1}a = \frac{a}{1-(1-a-b)} = \frac{a}{a+b}. $$
+      <p>The condition $P(A\cup B) = a + b &gt; 0$ is what makes $|1-a-b| &lt; 1$.</p></div></details>
+    <details class="step"><summary>The intuition worth keeping</summary><div><p>Trials where neither happens are irrelevant; just wait for the first trial where <em>something</em> happens. On that trial, $P(A \mid A\cup B) = \frac{a}{a+b}$. That one sentence is the whole answer, and it's a good way to remember the formula.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO3 Q16</span>5 before 7</div>
+    <div class="g-body"><p>Roll a pair of dice repeatedly. What's the probability a sum of 5 appears before a sum of 7?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$P(\text{sum}=5) = 4/36$, $P(\text{sum}=7) = 6/36$, and the two are disjoint. By Q15(b): $\frac{4/36}{4/36 + 6/36} = \frac{4}{10} = \frac25$. (This is the "point of 5" calculation in the casino game craps.)</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">$P(A) = 0.3$, $P(B) = 0.5$, and $A\perp\!\!\!\perp B$. What is $P(A\cup B)$?</div>
+    <button class="opt">0.8</button>
+    <button class="opt">0.15</button>
+    <button class="opt">0.5</button>
+    <button class="opt">0.65</button>
+    <div class="why"><strong>Why:</strong> $P(A\cup B) = 0.3 + 0.5 - 0.3\times0.5 = 0.65$. Or $1 - P(A^c)P(B^c) = 1 - 0.7\times0.5 = 0.65$. 0.8 would be right if they were <em>disjoint</em>, which contradicts independence when both probabilities are positive. 0.15 is $P(A\cap B)$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>$A\perp\!\!\!\perp B \iff P(A\cap B) = P(A)P(B)$ (equivalently $P(B\mid A) = P(B)$ when $P(A) &gt; 0$). It's a property of $A$, $B$ <em>and</em> $P$; check it numerically.</li>
+    <li>Symmetric; passes to complements; disjoint events with positive probability are <em>dependent</em>.</li>
+    <li>Mutual independence: the product rule for every subset, $2^n - n - 1$ equations. Pairwise: just the $\binom n2$ pairs. Mutual ⇒ pairwise, not conversely, and the single full-product equation alone isn't enough either.</li>
+    <li>Series: $\prod p_i$. Parallel: $1 - \prod(1 - p_i)$. "At least one" = 1 − P(none).</li>
+    <li>Repeated trials: first success on trial $n$ has probability $(1-p)^{n-1}p$; $P(A\text{ before }B) = \frac{P(A)}{P(A)+P(B)}$ for disjoint $A, B$.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: unit square ----------
+  (() => {
+    const svg = document.getElementById("sqSvg"), A = document.getElementById("sqA"), BA = document.getElementById("sqBA"), BAc = document.getElementById("sqBAc"), out = document.getElementById("sqOut");
+    function draw() {
+      svg.innerHTML = ""; const a = +A.value, ba = +BA.value, bac = +BAc.value;
+      const x0 = 30, y0 = 20, S = 250, wA = a * S;
+      svg.appendChild(SG.el("rect", {x:x0, y:y0, width:S, height:S, fill:"var(--bg-soft)", stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("rect", {x:x0, y:y0 + S - ba * S, width:wA, height:ba * S, fill:"var(--accent)", opacity:0.55}));
+      svg.appendChild(SG.el("rect", {x:x0 + wA, y:y0 + S - bac * S, width:S - wA, height:bac * S, fill:"var(--accent)", opacity:0.3}));
+      svg.appendChild(SG.el("line", {x1:x0 + wA, y1:y0, x2:x0 + wA, y2:y0 + S, stroke:"var(--ink)", "stroke-width":2}));
+      T(svg, x0 + wA / 2, y0 + S + 18, "A", {"font-weight":700}); T(svg, x0 + wA + (S - wA) / 2, y0 + S + 18, "Aᶜ", {"font-weight":700});
+      const pB = a * ba + (1 - a) * bac, pAB = a * ba, prod = a * pB, indep = Math.abs(pAB - prod) < 1e-9;
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0 + S - pB * S, x2:x0 + S, y2:y0 + S - pB * S, stroke:"var(--gold)", "stroke-dasharray":"5 3", "stroke-width":1.8}));
+      T(svg, x0 + S + 30, y0 + S - pB * S + 4, "P(B)", {"font-size":11, fill:"var(--gold)"});
+      const lx = 360;
+      const rows = [["P(A)", a], ["P(B)", pB], ["P(A ∩ B)", pAB], ["P(A)·P(B)", prod], ["P(B | A)", ba]];
+      rows.forEach(([k, v], i) => { T(svg, lx, 50 + i * 30, k, {"text-anchor":"start", "font-size":14}); T(svg, lx + 150, 50 + i * 30, v.toFixed(4), {"text-anchor":"start", "font-size":14, "font-family":"var(--mono)"}); });
+      T(svg, lx, 230, indep ? "independent ✓" : (pAB === 0 ? "disjoint ⇒ dependent" : "dependent"), {"text-anchor":"start", "font-size":18, "font-weight":700, fill: indep ? "var(--accent-2)" : "var(--rose)"});
+      out.textContent = `P(A∩B) = ${pAB.toFixed(4)} vs P(A)P(B) = ${prod.toFixed(4)} → ${indep ? "equal: A ⊥⊥ B" : "not equal: dependent"}`;
+    }
+    [A, BA, BAc].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 2: reliability ----------
+  (() => {
+    const svg = document.getElementById("relSvg"), Ps = document.getElementById("relP"), Ns = document.getElementById("relN"), out = document.getElementById("relOut");
+    function draw() {
+      svg.innerHTML = ""; const p = +Ps.value, n = +Ns.value;
+      // mini diagrams
+      const bx = (x, y) => svg.appendChild(SG.el("rect", {x, y, width:22, height:14, rx:3, fill:"var(--panel)", stroke:"var(--accent)", "stroke-width":1.5}));
+      T(svg, 110, 22, "series: all must work", {"font-size":12, fill:"var(--rose)"});
+      svg.appendChild(SG.el("line", {x1:20, y1:47, x2:200, y2:47, stroke:"var(--ink-mute)"}));
+      for (let k = 0; k < 5; k++) bx(30 + k * 34, 40);
+      T(svg, 110, 85, "parallel: one is enough", {"font-size":12, fill:"var(--accent-2)"});
+      svg.appendChild(SG.el("path", {d:"M20,130 L50,130 M50,100 L50,160 M170,100 L170,160 M170,130 L200,130", fill:"none", stroke:"var(--ink-mute)"}));
+      for (let k = 0; k < 4; k++) { const y = 100 + k * 20; svg.appendChild(SG.el("line", {x1:50, y1:y, x2:170, y2:y, stroke:"var(--ink-mute)"})); bx(99, y - 7); }
+      // plot
+      const px0 = 260, px1 = 620, py0 = 260, py1 = 30, X = k => px0 + (k - 1) / 49 * (px1 - px0), Y = v => py0 - v * (py0 - py1);
+      svg.appendChild(SG.el("line", {x1:px0, y1:py0, x2:px1, y2:py0, stroke:"var(--line-2)"})); svg.appendChild(SG.el("line", {x1:px0, y1:py0, x2:px0, y2:py1, stroke:"var(--line-2)"}));
+      [0, 0.5, 1].forEach(v => T(svg, px0 - 16, Y(v) + 4, v.toFixed(1), {"font-size":11, fill:"var(--ink-mute)"}));
+      [1, 10, 20, 30, 40, 50].forEach(k => T(svg, X(k), py0 + 16, String(k), {"font-size":11, fill:"var(--ink-mute)"}));
+      T(svg, (px0 + px1) / 2, py0 + 34, "number of components n", {"font-size":11.5, fill:"var(--ink-mute)"});
+      let ds = "", dp = "";
+      for (let k = 1; k <= 50; k++) { ds += (k > 1 ? "L" : "M") + X(k).toFixed(1) + "," + Y(Math.pow(p, k)).toFixed(1); dp += (k > 1 ? "L" : "M") + X(k).toFixed(1) + "," + Y(1 - Math.pow(1 - p, k)).toFixed(1); }
+      svg.appendChild(SG.el("path", {d:ds, fill:"none", stroke:"var(--rose)", "stroke-width":2.5}));
+      svg.appendChild(SG.el("path", {d:dp, fill:"none", stroke:"var(--accent-2)", "stroke-width":2.5}));
+      const s = Math.pow(p, n), pa = 1 - Math.pow(1 - p, n);
+      svg.appendChild(SG.el("circle", {cx:X(n), cy:Y(s), r:5, fill:"var(--rose)"})); svg.appendChild(SG.el("circle", {cx:X(n), cy:Y(pa), r:5, fill:"var(--accent-2)"}));
+      out.textContent = `p = ${p.toFixed(2)}, n = ${n}: series p^n = ${s.toPrecision(4)} · parallel 1−(1−p)^n = ${pa >= 0.9999995 ? "≈ 1 (" + (1 - pa).toExponential(2) + " short)" : pa.toPrecision(6)}`;
+    }
+    [Ps, Ns].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+});
+</script>
+</body>
+</html>

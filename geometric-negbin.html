@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometric &amp; Negative Binomial · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="geometric-negbin">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 6 · Lectures 15–16</div>
+  <h1>Geometric and Negative Binomial: waiting for successes</h1>
+  <p class="subtitle">The binomial fixes the number of trials and counts successes. These two fix the number of successes and count the trials.
+  You'll derive both p.m.f.s, prove the geometric's memoryless property (the lecture's exercise, three ways), see why $rX$ is <em>not</em> negative binomial, and work HO4 Q2–Q3 in full.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="geometric">1. The geometric distribution: how long until the first success?</h2>
+
+  <p>You keep calling a help line until you get through. You keep asking blood donors until one matches. You keep rolling until you see a six. There's no fixed number of trials; you stop at the first success. The binomial can't describe that, because its $n$ must be fixed.</p>
+
+  <div class="box defn"><span class="label">Geometric: X ~ Geom(p), p ∈ [0, 1]</span>
+    <p>$X$ = the number of the trial on which the <strong>first success</strong> occurs, in a sequence of independent Bernoulli trials with common success probability $p$. "How many trials it takes to see the first success."</p>
+    $$ \operatorname{ran}(X) = \mathbb N\cup\{\infty\},\qquad p_X(x) = P(\underbrace{F\cdots F}_{x-1}S) = (1-p)^{x-1}p\quad (x\in\mathbb N). $$
+    <p>$\mathbb N = \{1, 2, 3, \dots\}$. The trial that produces the success is <strong>counted</strong>, so $X\ge1$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">It sums to 1 (when p &gt; 0), and the ∞ case</span>
+    <p>For $p &gt; 0$, a geometric series with ratio $1-p$, $|1 - p| &lt; 1$:</p>
+    $$ \sum_{x=1}^\infty(1-p)^{x-1}p = \frac{p}{1 - (1-p)} = 1, $$
+    <p>so $P(X = \infty) = 0$. You succeed eventually, almost surely (HO3 Q14–15 again). When $p = 0$ you never succeed: $P(X = \infty) = 1$, i.e. $X = \infty$ a.s. That's why the lecture includes $\infty$ in the range.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Watch the convention</span>
+    <p>Some books define the geometric as the number of <em>failures before</em> the first success, with range $\{0, 1, 2, \dots\}$ and p.m.f. $(1-p)^xp$. This course counts the <strong>trials including the success</strong>, so $p_X(x) = (1-p)^{x-1}p$ on $\{1, 2, \dots\}$. Check which version a problem means before using a formula from somewhere else.</p>
+  </div>
+
+  <h3>The tail probability: the most useful geometric fact</h3>
+  <p>"$X &gt; a$" means "no success in the first $a$ trials", i.e. $a$ failures in a row:</p>
+  $$ P(X &gt; a) = (1-p)^a \qquad (a = 0, 1, 2, \dots). $$
+  <p>No sum required. Learn this one, because most geometric questions reduce to it. (Example: waiting for a six, $P(\text{more than 6 rolls}) = (5/6)^6 \approx 0.335$.)</p>
+
+  <!-- ============================================================ -->
+  <h2 id="memoryless">2. Memorylessness</h2>
+
+  <div class="box defn"><span class="label">The memoryless property</span>
+    $$ P(\underbrace{X &gt; a + b}_{\text{no success in first } a+b} \mid \underbrace{X &gt; a}_{\text{no success in first } a}) = P(\underbrace{X &gt; b}_{\text{no success in first } b}) \qquad \text{for all } a, b\ge0. $$
+    <p>Given that you've already failed $a$ times, the chance you'll need more than $b$ <em>additional</em> trials is the same as it was at the start. In the lecture's words: <strong>history has nothing to do with the future</strong>. How much longer you have to wait doesn't depend on how long you've already waited.</p>
+  </div>
+
+  <div class="box analogy"><span class="label">Analogy: the coin has no memory</span>
+    <p>After ten tails in a row, a fair coin is not "due" for a head. Each toss is independent, so the process restarts at every trial. That's the gambler's fallacy, and memorylessness is its formal rebuttal. Where the analogy stops: a lightbulb that wears out is <em>not</em> memoryless, because an old bulb is more likely to fail soon. Among discrete distributions on $\{1, 2, \dots\}$, the geometric is the only memoryless one.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the lecture's exercise; key: find P(X &gt; a))</span>
+    <p>First, $P(X &gt; a)$, three ways, matching the three approaches on the slide:</p>
+    <p><strong>Approach 1, sum the tail:</strong> $\displaystyle\sum_{x=a+1}^\infty(1-p)^{x-1}p = p(1-p)^a\sum_{j=0}^\infty(1-p)^j = p(1-p)^a\cdot\frac1p = (1-p)^a.$</p>
+    <p><strong>Approach 2, complement:</strong> $\displaystyle 1 - P(X\le a) = 1 - \sum_{x=1}^a(1-p)^{x-1}p = 1 - p\cdot\frac{1-(1-p)^a}{1-(1-p)} = (1-p)^a$ (finite geometric sum).</p>
+    <p><strong>Approach 3, think:</strong> $X &gt; a \iff$ the first $a$ trials are all failures, $P(\underbrace{F\cdots F}_a) = (1-p)^a$ by independence. The fastest by far.</p>
+    <p>Now the property. Since $X &gt; a + b$ implies $X &gt; a$, the intersection is just $\{X &gt; a+b\}$:</p>
+    $$ P(X &gt; a+b\mid X &gt; a) = \frac{P(X &gt; a+b)}{P(X &gt; a)} = \frac{(1-p)^{a+b}}{(1-p)^a} = (1-p)^b = P(X &gt; b).\qquad\blacksquare $$
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: memorylessness, seen: cut off the first a bars and rescale</div>
+    <svg id="mlSvg" viewBox="0 0 640 300" role="img" aria-label="Geometric pmf bars; bars after a highlighted, and below them the conditional distribution of the remaining wait"></svg>
+    <div class="controls">
+      <label>p <input type="range" id="mlP" min="0.05" max="0.8" step="0.05" value="0.3" data-out="mlPv" data-dp="2"><span class="val" id="mlPv"></span></label>
+      <label>already failed a = <input type="range" id="mlA" min="0" max="8" step="1" value="3" data-out="mlAv" data-fmt="int"><span class="val" id="mlAv"></span></label>
+    </div>
+    <div class="caption" id="mlOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: the $\text{Geom}(p)$ p.m.f.; the bars after $a$ (the region $X &gt; a$) are highlighted. Bottom: those highlighted bars, divided by $P(X &gt; a)$ and shifted left by $a$. That's the distribution of the <em>remaining</em> wait $X - a$ given $X &gt; a$. Outlines show the original p.m.f. for comparison.
+    What to notice: for every $a$ the bottom row matches the outlines exactly. The tail of a geometric is a scaled-down copy of the whole thing, which is the memoryless property drawn as a picture.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q2</span>Blood donors</div>
+    <div class="g-body"><p>Blood types: O 45%, A 40%, B 10%, AB 5%. A type-B patient can receive O or B. $X$ = number of donors who enter until the first potential donor for the patient. (a) Distribution of $X$? (b) $P(\text{exactly 4})$? (c) $P(\text{at least 4})$? (d) Given no donor among the first 5, $P(\text{more than 7 needed})$?</p></div>
+    <details class="step"><summary>Step 1: What's a "success"?</summary><div><p>A person with type O <em>or</em> B: $p = 0.45 + 0.10 = 0.55$. People are independent and $p$ is the same for each, so (a) $X\sim\text{Geom}(0.55)$.</p></div></details>
+    <details class="step"><summary>(b) and (c)</summary><div><p>(b) $p_X(4) = 0.45^3\times0.55 \approx 0.0501$.<br>(c) "At least 4" = "more than 3" = the first 3 all fail: $P(X\ge4) = P(X &gt; 3) = 0.45^3 \approx 0.0911$. Watch the $\ge$ vs $&gt;$ conversion: for integer $X$, $X\ge4\iff X &gt; 3$.</p></div></details>
+    <details class="step"><summary>(d) the lecture's "exercise! memoryless"</summary><div><p>$P(X &gt; 7\mid X &gt; 5) = P(X &gt; 5 + 2\mid X &gt; 5) = P(X &gt; 2) = 0.45^2 = 0.2025$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Every part except (b) is a tail probability $(1-p)^a$. Translating words into $X &gt; a$ is the real skill: "at least 4" means $X &gt; 3$; "not found among the first 5" means $X &gt; 5$; "more than 7 needed" means $X &gt; 7$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="negative-binomial">3. The negative binomial: waiting for the r-th success</h2>
+
+  <p>Now wait for the <em>fourth</em> donor, or the fifth head. Same independent trials, but you stop at the $r$-th success.</p>
+
+  <div class="box defn"><span class="label">Negative binomial: X ~ NB(r, p), r ∈ ℕ, p ∈ [0, 1]</span>
+    <p>$r$ = number of successes wanted, $p$ = success probability. $X$ = the number of the trial on which the <strong>$r$-th success</strong> is obtained, in a sequence of independent Bernoulli trials with common $p$.</p>
+    $$ \operatorname{ran}(X) = \{r, r+1, \dots\}\cup\{\infty\},\qquad p_X(x) = \binom{x-1}{r-1}p^r(1-p)^{x-r}. $$
+    <p>$\text{NB}(1, p) = \text{Geom}(p)$: waiting for the first success. ($X\ge r$ because you need at least $r$ trials to see $r$ successes.)</p>
+  </div>
+
+  <div class="box proof"><span class="label">Deriving the p.m.f. (the lecture's derivation)</span>
+    $$ \begin{aligned} p_X(x) &amp;= P(\text{exactly } r \text{ S and } x-r \text{ F in the first } x \text{ trials, and trial } x \text{ is S})\\
+    &amp;= P(\text{exactly } r-1 \text{ S and } x-r \text{ F in the first } x-1 \text{ trials, and trial } x \text{ is S})\\
+    &amp;= \underbrace{\binom{x-1}{r-1}p^{r-1}(1-p)^{x-r}}_{\text{Bin}(x-1,\,p)\text{ p.m.f. at } r-1}\cdot\underbrace{p}_{\text{Bern}(p)} \qquad\text{(independence)}\\
+    &amp;= \binom{x-1}{r-1}p^r(1-p)^{x-r}. \end{aligned} $$
+    <p>The key move is in line 2: the last trial is <em>forced</em> to be the $r$-th success, so only the first $x-1$ trials are free to arrange, and they must contain exactly $r-1$ successes. That's why it's $\binom{x-1}{r-1}$ and not $\binom xr$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake: using C(x, r)</span>
+    <p>$\binom xr p^r(1-p)^{x-r}$ is the binomial probability of $r$ successes <em>somewhere</em> in $x$ trials. It includes sequences where the $r$-th success came early and the last trial was a failure. Those sequences have the $r$-th success on some trial before $x$, so they don't belong in $\{X = x\}$.</p>
+  </div>
+
+  <h3>NB as a sum of geometrics</h3>
+  <p>The lecture asks: since $\text{NB}(1, p) = \text{Geom}(p)$, is $rX\sim\text{NB}(r, p)$ when $X\sim\text{Geom}(p)$? <strong>No!</strong> $2X$ only takes even values ($2, 4, 6, \dots$), but $\text{NB}(2, p)$ can equal 3. Multiplying one waiting time by $r$ assumes every gap is the same length, which isn't true.</p>
+  <div class="box key"><span class="label">The correct version</span>
+    <p>Let $X_1, X_2, \dots, X_r$ be <strong>independent</strong> $\text{Geom}(p)$ random variables. Then</p>
+    $$ X_1 + X_2 + \cdots + X_r\sim\text{NB}(r, p), $$
+    <p>where $X_i$ = the number of additional trials needed to get the $i$-th success after the $(i-1)$-th. Because trials are independent, the process restarts after each success (memorylessness again), so the gaps are independent geometrics. Chapter 11 uses this to get $\E X = r/p$ in one line.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: one run of trials, split into geometric gaps</div>
+    <svg id="nbSvg" viewBox="0 0 640 250" role="img" aria-label="A row of trial cells marking successes; brackets show the gaps between successes"></svg>
+    <div class="controls">
+      <label>r <input type="range" id="nbR" min="1" max="6" step="1" value="3" data-out="nbRv" data-fmt="int"><span class="val" id="nbRv"></span></label>
+      <label>p <input type="range" id="nbP" min="0.15" max="0.9" step="0.05" value="0.35" data-out="nbPv" data-dp="2"><span class="val" id="nbPv"></span></label>
+      <button class="btn primary" id="nbGo">New run</button>
+    </div>
+    <div class="caption" id="nbOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each cell is one independent trial (filled = success). The run stops at the $r$-th success. The brackets mark the gaps $X_1, \dots, X_r$, each a fresh $\text{Geom}(p)$ wait counted <em>including</em> its success, and their total is the $\text{NB}(r, p)$ value $X$.
+    What to notice: the gaps vary from run to run, which is why $X_1 + \cdots + X_r$ and $r X_1$ are different things.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q3</span>The fourth donor</div>
+    <div class="g-body"><p>Same blood bank as HO4 Q2 ($p = 0.55$). $X$ = number of donors who enter until the <strong>fourth</strong> potential donor. (a) Distribution? (b) $P(\text{the 4th potential donor is the 10th person})$?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>$X\sim\text{NB}(4, 0.55)$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>$p_X(10) = \binom{9}{3}0.55^4\,0.45^6 = 84\times0.55^4\times0.45^6 \approx 0.0638$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Read it as: among the first 9 people exactly 3 are suitable (that's $\binom93 0.55^3 0.45^6$), <em>and</em> person 10 is suitable (one more factor of $0.55$).</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$X\sim\text{NB}(3, p)$. Which is $\{X = 5\}$?</div>
+    <button class="opt">Exactly 3 successes in 5 trials</button>
+    <button class="opt">At least 3 successes in the first 5 trials</button>
+    <button class="opt">Exactly 2 successes in the first 4 trials, and trial 5 is a success</button>
+    <button class="opt">The first success is on trial 3 and the last on trial 5</button>
+    <div class="why"><strong>Why:</strong> the 3rd success happens on trial 5. A includes sequences like SSSFF, where the 3rd success came on trial 3. B is $\{X\le5\}$. D is too specific: SFSFS has its first success on trial 1 and is still in $\{X = 5\}$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>$\text{Geom}(p)$: trial of the first success. $p_X(x) = (1-p)^{x-1}p$, $x\in\mathbb N$ (range $\mathbb N\cup\{\infty\}$; $X = \infty$ a.s. iff $p = 0$).</li>
+    <li>Tail: $P(X &gt; a) = (1-p)^a$. Memoryless: $P(X &gt; a+b\mid X &gt; a) = P(X &gt; b)$.</li>
+    <li>$\text{NB}(r, p)$: trial of the $r$-th success. $p_X(x) = \binom{x-1}{r-1}p^r(1-p)^{x-r}$, $x\in\{r, r+1, \dots\}$. Last trial forced to be a success.</li>
+    <li>$\text{NB}(1, p) = \text{Geom}(p)$; sum of $r$ independent $\text{Geom}(p)$ is $\text{NB}(r, p)$; $r\cdot\text{Geom}$ is <em>not</em>.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: memoryless ----------
+  (() => {
+    const svg = document.getElementById("mlSvg"), P = document.getElementById("mlP"), A = document.getElementById("mlA"), out = document.getElementById("mlOut");
+    function draw() {
+      svg.innerHTML = ""; const p = +P.value, a = +A.value, M = 20;
+      const pm = x => Math.pow(1 - p, x - 1) * p, tail = Math.pow(1 - p, a);
+      const x0 = 50, bw = (610 - x0) / M, sc = 95 / p;
+      const rowY = [125, 270];
+      rowY.forEach(y => svg.appendChild(SG.el("line", {x1:x0, y1:y, x2:610, y2:y, stroke:"var(--line-2)"})));
+      for (let x = 1; x <= M; x++) {
+        const X = x0 + (x - 1) * bw, h = pm(x) * sc;
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.12, y:rowY[0] - h, width:bw * 0.76, height:h, fill: x > a ? "var(--accent)" : "var(--line-2)", opacity: x > a ? 0.8 : 0.5, rx:2}));
+        if (x % 2 === 1 || M <= 12) T(svg, X + bw / 2, rowY[0] + 14, String(x), {"font-size":10, fill:"var(--ink-mute)"});
+        // bottom: conditional of X-a given X>a
+        const xa = x + a, hc = (xa <= 400 ? pm(xa) / tail : 0) * sc;
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.12, y:rowY[1] - hc, width:bw * 0.76, height:hc, fill:"var(--accent-2)", opacity:0.8, rx:2}));
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.12, y:rowY[1] - h, width:bw * 0.76, height:h, fill:"none", stroke:"var(--ink)", "stroke-width":1.2, "stroke-dasharray":"3 2"}));
+        if (x % 2 === 1 || M <= 12) T(svg, X + bw / 2, rowY[1] + 14, String(x), {"font-size":10, fill:"var(--ink-mute)"});
+      }
+      if (a > 0) svg.appendChild(SG.el("line", {x1:x0 + a * bw, y1:20, x2:x0 + a * bw, y2:rowY[0] + 2, stroke:"var(--rose)", "stroke-width":2, "stroke-dasharray":"4 3"}));
+      T(svg, x0, 16, "p_X(x), X ~ Geom(p)", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      T(svg, x0, 160, "P(X − a = k | X > a), k = 1, 2, …   (dashed outline = original p_X(k))", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      out.textContent = `P(X > ${a}) = (1−p)^${a} = ${tail.toFixed(4)} · P(X − a = 1 | X > a) = ${(pm(a + 1) / tail).toFixed(4)} vs p_X(1) = ${p.toFixed(4)}`;
+    }
+    [P, A].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 2: NB as sum of geometrics ----------
+  (() => {
+    const svg = document.getElementById("nbSvg"), R = document.getElementById("nbR"), P = document.getElementById("nbP"), out = document.getElementById("nbOut");
+    let seq = [];
+    function run() { const r = +R.value, p = +P.value; seq = []; let s = 0; while (s < r && seq.length < 200) { const ok = Math.random() < p; seq.push(ok); if (ok) s++; } draw(); }
+    function draw() {
+      svg.innerHTML = ""; const r = +R.value, n = seq.length;
+      const cw = Math.min(30, 600 / Math.max(n, 1)), x0 = 20, y = 70;
+      const cols = ["var(--accent)", "var(--rose)", "var(--accent-2)", "var(--gold)", "var(--accent-3)", "var(--ink-soft)"];
+      let start = 0, gi = 0; const gaps = [];
+      seq.forEach((ok, i) => {
+        svg.appendChild(SG.el("rect", {x:x0 + i * cw, y, width:cw - 2, height:cw - 2, rx:3, fill: ok ? cols[gi % cols.length] : "var(--bg-soft)", stroke:"var(--line-2)"}));
+        if (cw >= 16) T(svg, x0 + i * cw + cw / 2 - 1, y + cw / 2 + 3, ok ? "S" : "F", {"font-size":10, fill: ok ? "var(--panel)" : "var(--ink-mute)"});
+        if (ok) { const a = x0 + start * cw, b = x0 + (i + 1) * cw - 2, yb = y + cw + 10;
+          svg.appendChild(SG.el("path", {d:`M${a},${yb} L${a},${yb + 8} L${b},${yb + 8} L${b},${yb}`, fill:"none", stroke:cols[gi % cols.length], "stroke-width":2}));
+          T(svg, (a + b) / 2, yb + 26, `X${gi + 1}=${i + 1 - start}`, {"font-size":11.5, fill:cols[gi % cols.length], "font-weight":700});
+          gaps.push(i + 1 - start); start = i + 1; gi++; }
+      });
+      T(svg, 20, 40, `trials until the ${r}${r === 1 ? "st" : r === 2 ? "nd" : r === 3 ? "rd" : "th"} success`, {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      out.textContent = n ? `X = ${n} = ${gaps.join(" + ")}   (r = ${r}; r·X₁ would be ${r * gaps[0]})` : "";
+    }
+    [R, P].forEach(e => e.addEventListener("input", run)); document.getElementById("nbGo").addEventListener("click", run); run();
+  })();
+});
+</script>
+</body>
+</html>

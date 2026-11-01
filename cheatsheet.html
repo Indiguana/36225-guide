@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula Sheet · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="cheatsheet">
+<main>
+
+  <div class="eyebrow">Reference</div>
+  <h1>Formula sheet</h1>
+  <p class="subtitle">Everything on Exam 2 on one page, plus a calculator for checking your hand-worked answers. Each line links back to the chapter that explains it.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="events">1. Events (chapters 1–3)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Rule</th><th>Formula</th></tr>
+    <tr><td><a href="conditional-bayes.html">Conditional probability</a></td><td>$P(A\mid B) = P(A\cap B)/P(B)$</td></tr>
+    <tr><td>Multiplication rule</td><td>$P(A\cap B) = P(B)P(A\mid B)$; chain for sequences</td></tr>
+    <tr><td>Law of total probability</td><td>$P(B) = \sum_iP(B\mid A_i)P(A_i)$, $\{A_i\}$ a partition</td></tr>
+    <tr><td>Bayes</td><td>$P(A_i\mid B) = \dfrac{P(B\mid A_i)P(A_i)}{\sum_jP(B\mid A_j)P(A_j)}$</td></tr>
+    <tr><td><a href="independence.html">Independence</a></td><td>$P(A\cap B) = P(A)P(B)$; passes to complements; disjoint (with positive probs) ⇒ <em>dependent</em></td></tr>
+    <tr><td>Mutual independence</td><td>product rule for every subset: $2^n - n - 1$ equations; pairwise is only $\binom n2$</td></tr>
+    <tr><td>Series / parallel</td><td>$\prod p_i$ / $1 - \prod(1 - p_i)$</td></tr>
+    <tr><td>A before B (disjoint, repeated trials)</td><td>$\dfrac{P(A)}{P(A) + P(B)}$</td></tr>
+    <tr><td><a href="conditional-independence.html">Conditional independence</a></td><td>$P(A\cap B\mid C) = P(A\mid C)P(B\mid C)$; neither implies nor is implied by $A\perp\!\!\!\perp B$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="random-variables">2. Random variables (chapter 4)</h2>
+  <ul>
+    <li>$X:\Omega\to\R$. $\{X = x\} = \{\omega: X(\omega) = x\}$ is an event. $\operatorname{ran}(X)$ = possible values.</li>
+    <li>p.m.f. $p_X(x) = P(X = x)$, always with its range. $P(X\in A) = \sum_{x\in A}p_X(x)$.</li>
+    <li>$Y = f(X)$: $p_Y(y) = \sum_{x: f(x) = y}p_X(x)$, $\operatorname{ran}(Y) = f(\operatorname{ran}X)$.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="distributions">3. Named distributions (chapters 5–9, 11–12)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><th>X ∼</th><th>story</th><th>$p_X(x)$</th><th>range</th><th>$\E X$</th><th>$V(X)$</th></tr>
+    <tr><td>Unif($S$)</td><td>equally likely on $S$</td><td>$1/|S|$</td><td>$S$</td><td>avg of $S$</td><td></td></tr>
+    <tr><td>Bern($p$)</td><td>one trial</td><td>$p$ at 1, $1-p$ at 0</td><td>$\{0, 1\}$</td><td>$p$</td><td>$p(1-p)$</td></tr>
+    <tr><td>Bin($n, p$)</td><td>successes in $n$ trials</td><td>$\binom nxp^x(1-p)^{n-x}$</td><td>$\{0..n\}$</td><td>$np$</td><td>$np(1-p)$</td></tr>
+    <tr><td>Geom($p$)</td><td>trial of 1st success</td><td>$(1-p)^{x-1}p$</td><td>$\{1, 2, ..\}$</td><td>$1/p$</td><td class="muted">$(1-p)/p^2$*</td></tr>
+    <tr><td>NB($r, p$)</td><td>trial of $r$-th success</td><td>$\binom{x-1}{r-1}p^r(1-p)^{x-r}$</td><td>$\{r, r+1, ..\}$</td><td>$r/p$</td><td></td></tr>
+    <tr><td>HG($r, b, n$)</td><td>reds in $n$ draws w/o repl.</td><td>$\binom rx\binom b{n-x}/\binom{r+b}n$</td><td>$\max(0,n-b)..\min(r,n)$</td><td>$n\frac r{r+b}$</td><td></td></tr>
+    <tr><td>Pois($\lambda$)</td><td>events in a window</td><td>$e^{-\lambda}\lambda^x/x!$</td><td>$\{0, 1, ..\}$</td><td>$\lambda$</td><td>$\lambda$</td></tr>
+  </table></div>
+  <p class="tiny">* Not on the lecture slides; included for completeness.</p>
+  <ul>
+    <li>Geometric tail: $P(X &gt; a) = (1-p)^a$. Memoryless: $P(X &gt; a+b\mid X &gt; a) = P(X &gt; b)$.</li>
+    <li>$\text{NB}(1, p) = \text{Geom}(p)$; sum of $r$ independent Geom($p$) is NB($r, p$); $r\cdot$Geom is not.</li>
+    <li>HG ≈ Bin($n, \frac r{r+b}$) when $r, b\gg n$ (lecture rules of thumb: about 20× or 100×).</li>
+    <li>Bin($n, \lambda/n$) → Pois($\lambda$). Scaling: Pois($t\lambda$) over $t$ units. Thinning: Pois($p\lambda$) and Pois($(1-p)\lambda$), independent.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="expectation-variance">4. Expectation and variance (chapters 10–12)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td>Definition</td><td>$\E X = \sum_x x\,p_X(x)$; may be $\pm\infty$ or undefined</td></tr>
+    <tr><td>Function</td><td>$\E f(X) = \sum_x f(x)p_X(x)$; in general $\ne f(\E X)$</td></tr>
+    <tr><td>Linearity</td><td>$\E(aX + b) = a\E X + b$</td></tr>
+    <tr><td>Indicator</td><td>$\E\1(X\in A) = P(X\in A)$</td></tr>
+    <tr><td>Variance</td><td>$V(X) = \E(X - \E X)^2 = \E X^2 - (\E X)^2\ge0$; $\text{SD} = \sqrt V$</td></tr>
+    <tr><td>Scaling</td><td>$V(aX + b) = a^2V(X)$, $\text{SD}(aX + b) = |a|\text{SD}(X)$</td></tr>
+    <tr><td>Factorial moment trick</td><td>$\E X^2 = \E[X(X-1)] + \E X$ (Bin: $n(n-1)p^2$; Pois: $\lambda^2$)</td></tr>
+    <tr><td>Proof techniques</td><td>p.m.f. matching; derivative trick $xq^{x-1} = \frac{d}{dq}q^x$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="calculator">5. Check-your-answer calculator</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: distribution calculator</div>
+    <svg id="calcSvg" viewBox="0 0 640 260" role="img" aria-label="Bar chart of the chosen pmf with the selected value highlighted"></svg>
+    <div class="controls">
+      <label>X ~ <select id="cD">
+        <option value="bin" selected>Bin(n, p)</option><option value="geom">Geom(p)</option><option value="nb">NB(r, p)</option><option value="hg">HG(r, b, n)</option><option value="pois">Pois(λ)</option>
+      </select></label>
+      <label><span id="c1l">n</span> <input type="number" id="c1" value="10" min="0" step="1" style="width:5em"></label>
+      <label><span id="c2l">p</span> <input type="number" id="c2" value="0.3" min="0" step="0.01" style="width:5em"></label>
+      <label><span id="c3l">–</span> <input type="number" id="c3" value="5" min="0" step="1" style="width:5em"></label>
+      <label>x <input type="number" id="cX" value="3" step="1" style="width:5em"></label>
+    </div>
+    <div class="caption" id="calcOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Type parameters and a value $x$; the readout gives $p_X(x)$, $P(X\le x)$, $P(X\ge x)$, $\E X$ and $V(X)$ (by summing the p.m.f. numerically). Use it to check answers you've worked by hand, not instead of working them: on the exam you'll need the formula.</div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+  const lch = (n, k) => (k < 0 || k > n || n < 0) ? -Infinity : lf(n) - lf(k) - lf(n - k);
+  const svg = document.getElementById("calcSvg"), D = document.getElementById("cD"), out = document.getElementById("calcOut");
+  const P1 = document.getElementById("c1"), P2 = document.getElementById("c2"), P3 = document.getElementById("c3"), Xi = document.getElementById("cX");
+  const spec = {
+    bin:  { l:["n", "p", "–"], dflt:[10, 0.3, 0], pmf:(a, b, c, x) => Math.exp(lch(a, x) + x * Math.log(b) + (a - x) * Math.log(1 - b)), lo:() => 0, hi:(a) => a },
+    geom: { l:["–", "p", "–"], dflt:[0, 0.3, 0], pmf:(a, b, c, x) => x < 1 ? 0 : Math.pow(1 - b, x - 1) * b, lo:() => 1, hi:(a, b) => Math.ceil(40 / b) },
+    nb:   { l:["r", "p", "–"], dflt:[3, 0.3, 0], pmf:(a, b, c, x) => x < a ? 0 : Math.exp(lch(x - 1, a - 1) + a * Math.log(b) + (x - a) * Math.log(1 - b)), lo:(a) => a, hi:(a, b) => Math.ceil((a + 40) / b) },
+    hg:   { l:["r", "b", "n"], dflt:[18, 2, 5], pmf:(a, b, c, x) => Math.exp(lch(a, x) + lch(b, c - x) - lch(a + b, c)), lo:(a, b, c) => Math.max(0, c - b), hi:(a, b, c) => Math.min(a, c) },
+    pois: { l:["–", "λ", "–"], dflt:[0, 4, 0], pmf:(a, b, c, x) => Math.exp(-b + x * Math.log(b) - lf(x)), lo:() => 0, hi:(a, b) => Math.ceil(b + 12 * Math.sqrt(b) + 20) },
+  };
+  function setDefaults() { const s = spec[D.value]; [P1, P2, P3].forEach((e, i) => { e.value = s.dflt[i]; e.disabled = s.l[i] === "–"; e.step = (D.value !== "hg" && i === 1) ? 0.01 : 1; });
+    ["c1l", "c2l", "c3l"].forEach((id, i) => document.getElementById(id).textContent = s.l[i]); draw(); }
+  function draw() {
+    svg.innerHTML = ""; const s = spec[D.value], a = Math.round(+P1.value), b = +P2.value, c = Math.round(+P3.value), x = Math.round(+Xi.value);
+    const bad = (D.value !== "hg" && (b <= 0 || (D.value !== "pois" && b >= 1))) || (D.value === "hg" && (c > a + b || b < 0)) || (D.value === "nb" && a < 1) || a < 0;
+    if (bad) { out.textContent = "parameters out of range (p must be in (0,1), λ > 0, n ≤ r + b, r ≥ 1)"; return; }
+    const lo = s.lo(a, b, c), hi = Math.min(s.hi(a, b, c), lo + 3000);
+    let E = 0, E2 = 0, cdf = 0, px = 0; const pm = [];
+    for (let k = lo; k <= hi; k++) { const v = s.pmf(a, b, c, k); pm.push([k, v]); E += k * v; E2 += k * k * v; if (k <= x) cdf += v; if (k === x) px = v; }
+    const sf = 1 - cdf + px;
+    const show = pm.filter(([k, v]) => v > 1e-4 || k === x), lo2 = Math.min(...show.map(r => r[0])), hi2 = Math.max(...show.map(r => r[0]));
+    const mx = Math.max(...show.map(r => r[1])), x0 = 40, x1 = 620, y0 = 220, bw = (x1 - x0) / (hi2 - lo2 + 1);
+    svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+    show.forEach(([k, v]) => { const X = x0 + (k - lo2) * bw; svg.appendChild(SG.el("rect", {x:X + bw * 0.1, y:y0 - v / mx * 190, width:bw * 0.8, height:v / mx * 190, fill: k === x ? "var(--rose)" : (k < x ? "var(--accent)" : "var(--line-2)"), opacity:0.85, rx:2}));
+      if (hi2 - lo2 <= 30 || (k - lo2) % Math.ceil((hi2 - lo2) / 20) === 0) T(svg, X + bw / 2, y0 + 15, String(k), {"font-size":10, fill:"var(--ink-mute)"}); });
+    out.textContent = `p_X(${x}) = ${px.toPrecision(6)} · P(X ≤ ${x}) = ${cdf.toPrecision(6)} · P(X ≥ ${x}) = ${sf.toPrecision(6)} · E X = ${E.toPrecision(6)} · V(X) = ${(E2 - E * E).toPrecision(6)}`;
+  }
+  D.addEventListener("change", setDefaults); [P1, P2, P3, Xi].forEach(e => e.addEventListener("input", draw)); setDefaults();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uniform, Bernoulli &amp; Binomial · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="binomial">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 5 · Lectures 14–15</div>
+  <h1>Uniform, Bernoulli and Binomial distributions</h1>
+  <p class="subtitle">The first named distributions. Each one is a <em>story</em> (a kind of experiment) plus a p.m.f. with a range. You'll derive the binomial p.m.f. from scratch, prove it sums to 1,
+  watch it emerge from a Galton board, and learn the four-point check that HO4 Q1 is built around: is this really binomial?</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="parameters">1. Named distributions and parameters</h2>
+
+  <p>Chapter 4 showed that once you have a p.m.f. you can forget $\Omega$. The next step: the same few p.m.f. <em>shapes</em> appear again and again, differing only in a few numbers. Those numbers are <strong>parameters</strong>. Writing</p>
+  $$ X\sim\text{Bin}(n, p) $$
+  <p>("$X$ has the binomial distribution with parameters $n$ and $p$"; the $\sim$ means "has the distribution") tells you the full p.m.f. in a few characters. The lecture asks what's needed to specify a uniform or Bernoulli p.m.f. The answer: the set $S$ for a uniform, the number $p$ for a Bernoulli. Those are their parameters.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="uniform-bernoulli">2. Discrete uniform and Bernoulli</h2>
+
+  <div class="grid2">
+    <div class="box defn"><span class="label">Discrete uniform: X ~ Unif(S)</span>
+      <p>$S$ is a finite subset of $\R$. Every value in $S$ is equally likely:</p>
+      $$ \operatorname{ran}(X) = S,\qquad p_X(x) = \frac{1}{|S|}\ \text{ for } x\in S,\quad 0 \text{ otherwise}. $$
+      <p>$|S|$ is the number of elements of $S$. A fair die is $\text{Unif}(\{1, \dots, 6\})$.</p>
+    </div>
+    <div class="box defn"><span class="label">Bernoulli: X ~ Bern(p), p ∈ [0, 1]</span>
+      <p>One trial with "success" probability $p$, such as one toss of a biased coin with $P(H) = p$:</p>
+      $$ \operatorname{ran}(X) = \{0, 1\},\qquad p_X(1) = p,\quad p_X(0) = 1 - p. $$
+      <p>Equivalently, $X = 1$ with probability $p$ and $0$ with probability $1-p$.</p>
+    </div>
+  </div>
+  <div class="box warn"><span class="label">Common mistake (flagged in lecture)</span>
+    <p>The range of a Bernoulli is $\{0, 1\}$, two points, <strong>not</strong> the interval $[0, 1]$. The <em>parameter</em> $p$ lives in $[0, 1]$; the <em>values</em> of $X$ are just 0 and 1.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="binomial">3. The binomial distribution</h2>
+
+  <p>Repeat a Bernoulli trial $n$ times, independently, always with the same success probability $p$, and count the successes. That count shows up everywhere: heads in $n$ tosses, correct guesses on a quiz, defective items in a sample drawn with replacement.</p>
+
+  <div class="box defn"><span class="label">Binomial: X ~ Bin(n, p), n ∈ ℕ, p ∈ [0, 1]</span>
+    <p>$X$ = number of successes in a sequence of $n$ <strong>independent</strong> Bernoulli trials with <strong>common</strong> success probability $p$.</p>
+    $$ \operatorname{ran}(X) = \{0, 1, \dots, n\},\qquad p_X(x) = \binom nx p^x(1-p)^{n-x}. $$
+  </div>
+
+  <div class="box proof"><span class="label">Where the formula comes from</span>
+    <p>Write each outcome as a string of $n$ letters S/F. The event $\{X = x\}$ is the set of strings with exactly $x$ S's.</p>
+    <ul>
+      <li><strong>Probability of one particular such string</strong>, e.g. $\underbrace{S\cdots S}_{x}\underbrace{F\cdots F}_{n-x}$: by independence, multiply the trial probabilities to get $p^x(1-p)^{n-x}$. Any other arrangement of $x$ S's and $n-x$ F's has the same factors in a different order, so the same probability.</li>
+      <li><strong>Number of such strings:</strong> choose which $x$ of the $n$ positions hold the S's: $\binom nx$.</li>
+    </ul>
+    <p>These strings are disjoint events, so add: $\binom nx\cdot p^x(1-p)^{n-x}$. That's (number of such sequences) × (probability of any one of them), as annotated on the slide.</p>
+  </div>
+
+  <h3>Two remarks from lecture 15</h3>
+  <ol>
+    <li><strong>$n = 1$:</strong> $\text{Bin}(1, p) = \text{Bern}(p)$. One trial; count 0 or 1.</li>
+    <li><strong>It's a valid p.m.f.</strong> (sums to 1) by the binomial theorem $(a+b)^n = \sum_{i=0}^n\binom ni a^ib^{n-i}$ with $a = p$, $b = 1-p$:
+    $$ \sum_{x=0}^n\binom nx p^x(1-p)^{n-x} = \big(p + (1-p)\big)^n = 1^n = 1. $$
+    Where does the binomial theorem come from? Expand $(a+b)(a+b)\cdots(a+b)$: each term picks $a$ from some factors and $b$ from the rest, and $\binom ni$ counts the ways to pick $a$ exactly $i$ times. It's the same counting as the S/F strings.</li>
+  </ol>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the Bin(n, p) p.m.f.</div>
+    <svg id="binSvg" viewBox="0 0 640 300" role="img" aria-label="Bar chart of the binomial pmf with a highlighted cumulative region"></svg>
+    <div class="controls">
+      <label>n <input type="range" id="binN" min="1" max="40" step="1" value="10" data-out="binNv" data-fmt="int"><span class="val" id="binNv"></span></label>
+      <label>p <input type="range" id="binP" min="0" max="1" step="0.01" value="0.2" data-out="binPv" data-dp="2"><span class="val" id="binPv"></span></label>
+      <label>shade P(X ≥ k), k = <input type="range" id="binK" min="0" max="40" step="1" value="5" data-out="binKv" data-fmt="int"><span class="val" id="binKv"></span></label>
+    </div>
+    <div class="caption" id="binOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Bars are $\binom nx p^x(1-p)^{n-x}$; the shaded bars are $\{X\ge k\}$, and the dashed line marks $np$ (chapter 11 shows it's the mean). What to notice: $p = 0.5$ is symmetric; small $p$ piles up near 0 with a right tail; large $p$ mirrors it. At $p = 0$ or $p = 1$ the distribution collapses onto one value, so $X$ isn't random any more.
+    The default ($n = 10$, $p = 0.2$, $k = 5$) is the guessing student from HO4 Q1(c): the chance of 5 or more right is only about 3.3%.</div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: a Galton board builds a binomial out of Bernoullis</div>
+    <canvas id="galCv" width="640" height="320" style="width:100%;height:auto" aria-label="Balls falling through rows of pegs into bins, histogram compared with the binomial pmf"></canvas>
+    <div class="controls">
+      <label>rows n <input type="range" id="galN" min="2" max="16" step="1" value="8" data-out="galNv" data-fmt="int"><span class="val" id="galNv"></span></label>
+      <label>P(bounce right) p <input type="range" id="galP" min="0.05" max="0.95" step="0.05" value="0.5" data-out="galPv" data-dp="2"><span class="val" id="galPv"></span></label>
+      <button class="btn primary" id="galGo">Drop 500 balls</button>
+      <button class="btn" id="galReset">Reset</button>
+    </div>
+    <div class="caption" id="galOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each ball hits $n$ pegs and bounces right with probability $p$, independently. Its final bin is the number of right-bounces, which is $\text{Bin}(n, p)$ by definition. Bars are the simulated counts; dots are the exact expected counts, (balls dropped) × $p_X(x)$. What to notice: the ball's path is one S/F string, and many different paths reach the same bin. That's the $\binom nx$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="is-it-binomial">4. Is it binomial? The four checks (HO4 Q1)</h2>
+
+  <div class="box key"><span class="label">All four must hold (the lecture's note: "must check all four")</span>
+    <ol>
+      <li><strong>Fixed $n$:</strong> the number of trials is decided in advance.</li>
+      <li><strong>Fixed $p$:</strong> every trial has the same success probability.</li>
+      <li><strong>Independent</strong> trials.</li>
+      <li><strong>$X$ counts</strong> the number of successes.</li>
+    </ol>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q1</span>Six scenarios</div>
+    <div class="g-body"><p>Is $X$ binomial? If so give $n, p$; if not, say which check fails.<br>
+    (a) A fair coin is tossed 5 times; $X$ = number of heads.<br>
+    (b) A fair coin is tossed until 5 heads; $X$ = number of tosses.<br>
+    (c) 10 multiple-choice questions, 5 options each, independent random guesses; $X$ = number correct.<br>
+    (d) 6 multiple-choice questions (5 options) and 4 true/false, independent random guesses; $X$ = number correct.<br>
+    (e) Draw two cards <em>with</em> replacement; $X$ = number of hearts.<br>
+    (f) Draw two cards <em>without</em> replacement; $X$ = number of hearts.</p></div>
+    <details class="step"><summary>(a) and (b)</summary><div><p>(a) $\text{Bin}(5, \frac12)$. (b) <strong>Not binomial</strong>: $n$ isn't fixed. The number of trials <em>is</em> the random quantity, and $X$ counts trials, not successes. It's negative binomial, $\text{NB}(5, \frac12)$ (chapter 6).</p></div></details>
+    <details class="step"><summary>(c) and (d)</summary><div><p>(c) $\text{Bin}(10, \frac15)$. (d) <strong>Not binomial</strong>: $p$ isn't fixed ($\frac15$ on six questions, $\frac12$ on four). It's a sum of a $\text{Bin}(6, \frac15)$ and an independent $\text{Bin}(4, \frac12)$, but that sum is not itself binomial.</p></div></details>
+    <details class="step"><summary>(e) and (f)</summary><div><p>(e) $\text{Bin}(2, \frac14)$: replacement keeps $p = 13/52$ on every draw and makes the draws independent. (f) <strong>Not binomial</strong>: not independent, because the first card changes the deck. $P(\text{2nd is }\heartsuit\mid\text{1st }\heartsuit) = 12/51 \ne 13/51 = P(\text{2nd is }\heartsuit\mid\text{1st not }\heartsuit)$. It's hypergeometric, $\text{HG}(13, 39, 2)$ (chapter 7).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Guessing on the quiz</div>
+    <div class="g-body"><p>With $X\sim\text{Bin}(10, 0.2)$ from HO4 Q1(c): find $P(X = 0)$ and $P(X\ge5)$.</p></div>
+    <details class="step"><summary>P(X = 0)</summary><div><p>$\binom{10}{0}0.2^0\,0.8^{10} = 0.8^{10} \approx 0.107$.</p></div></details>
+    <details class="step"><summary>P(X ≥ 5)</summary><div><p>Sum $p_X(5) + \cdots + p_X(10)$, or $1 - P(X\le4)$. Either way, $\approx 0.0328$. Check it in Figure 1 (it's the default).</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>For "at least" questions, decide which side has fewer terms. $P(X\ge5)$ has 6 terms; $1 - P(X\le4)$ has 5, about the same here, but $P(X\ge1) = 1 - P(X = 0)$ is a one-term shortcut you should always spot.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 19 example</span>The full p.m.f. of Bin(2, 3/4)</div>
+    <div class="g-body"><p>Write out $p_X$ for $X\sim\text{Bin}(2, \frac34)$ (used for its mean in chapter 10).</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$p_X(0) = \binom20(\frac34)^0(\frac14)^2 = \frac1{16}$, $p_X(1) = \binom21\frac34\cdot\frac14 = \frac6{16}$, $p_X(2) = (\frac34)^2 = \frac9{16}$, and 0 otherwise. Sum: $\frac{16}{16}$ ✓.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">A basketball player makes each free throw with probability 0.7, independently. She keeps shooting until she misses. $X$ = number of baskets made. Is $X$ binomial?</div>
+    <button class="opt">Yes, Bin(10, 0.7)</button>
+    <button class="opt">Yes, Bin(X, 0.7)</button>
+    <button class="opt">No: the trials aren't independent</button>
+    <button class="opt">No: the number of trials isn't fixed in advance</button>
+    <div class="why"><strong>Why:</strong> she stops at the first miss, so $n$ is random. Check 1 fails. (The shots are independent with fixed $p$, so C is wrong.) B is nonsense: a parameter can't be the random variable itself. Chapter 6 handles "until the first…" with the geometric distribution. Here $X + 1\sim\text{Geom}(0.3)$, counting the miss as the "success".</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">5. Recap</h2>
+  <ol>
+    <li>$\text{Unif}(S)$: $1/|S|$ on $S$. $\text{Bern}(p)$: $p$ at 1, $1-p$ at 0, with range $\{0, 1\}$ (not $[0,1]$).</li>
+    <li>$\text{Bin}(n, p)$: successes in $n$ independent trials with common $p$. $p_X(x) = \binom nx p^x(1-p)^{n-x}$, $x\in\{0, \dots, n\}$. That's (number of sequences) × (probability of each).</li>
+    <li>It sums to 1 by the binomial theorem; $\text{Bin}(1, p) = \text{Bern}(p)$.</li>
+    <li>Binomial needs: fixed $n$, fixed $p$, independent trials, counting successes. If $n$ is random it's negative binomial; without replacement it's hypergeometric; if $p$ varies it isn't any of these.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lgam = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+  const binpmf = (n, p, k) => { if (p === 0) return k === 0 ? 1 : 0; if (p === 1) return k === n ? 1 : 0; return Math.exp(lgam(n) - lgam(k) - lgam(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p)); };
+
+  // ---------- Figure 1 ----------
+  (() => {
+    const svg = document.getElementById("binSvg"), N = document.getElementById("binN"), P = document.getElementById("binP"), K = document.getElementById("binK"), out = document.getElementById("binOut");
+    function draw() {
+      svg.innerHTML = ""; const n = +N.value, p = +P.value; K.max = n; if (+K.value > n) K.value = n; const k = +K.value; document.getElementById("binKv").textContent = k;
+      const pm = [...Array(n + 1)].map((_, x) => binpmf(n, p, x)), mx = Math.max(...pm);
+      const x0 = 50, x1 = 620, y0 = 250, H = 210, bw = (x1 - x0) / (n + 1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      pm.forEach((v, x) => { const h = v / mx * H;
+        svg.appendChild(SG.el("rect", {x:x0 + x * bw + bw * 0.12, y:y0 - h, width:bw * 0.76, height:h, fill: x >= k ? "var(--rose)" : "var(--accent)", opacity: x >= k ? 0.85 : 0.6, rx:2}));
+        if (n <= 20 || x % 5 === 0) T(svg, x0 + x * bw + bw / 2, y0 + 15, String(x), {"font-size":10.5, fill:"var(--ink-mute)"}); });
+      const mu = n * p, mxp = x0 + (mu + 0.5) * bw;
+      svg.appendChild(SG.el("line", {x1:mxp, y1:y0, x2:mxp, y2:y0 - H - 10, stroke:"var(--gold)", "stroke-dasharray":"5 3", "stroke-width":1.8}));
+      T(svg, mxp, y0 - H - 14, "np = " + mu.toFixed(2), {"font-size":11.5, fill:"var(--gold)"});
+      const tail = pm.slice(k).reduce((a, b) => a + b, 0);
+      out.textContent = `Bin(${n}, ${p.toFixed(2)}) · P(X ≥ ${k}) = ${tail.toFixed(4)} · P(X = 0) = ${pm[0].toFixed(4)} · Σ p_X = ${pm.reduce((a, b) => a + b, 0).toFixed(4)}`;
+    }
+    [N, P, K].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 2: Galton board ----------
+  (() => {
+    const cv = document.getElementById("galCv"), ctx = cv.getContext("2d"), Ns = document.getElementById("galN"), Ps = document.getElementById("galP"), out = document.getElementById("galOut");
+    let counts = [], total = 0;
+    const reset = () => { counts = Array(+Ns.value + 1).fill(0); total = 0; draw(); };
+    function draw() {
+      const n = +Ns.value, p = +Ps.value, c = { ink:SG.css("--ink"), mute:SG.css("--ink-mute"), peg:SG.css("--line-2"), bar:SG.css("--accent"), dot:SG.css("--rose") };
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cx = 160, top = 20, dy = 150 / n;
+      ctx.fillStyle = c.peg;
+      for (let r = 0; r < n; r++) for (let j = 0; j <= r; j++) { ctx.beginPath(); ctx.arc(cx + (j - r / 2) * 18, top + r * dy + 10, 3, 0, 2 * Math.PI); ctx.fill(); }
+      ctx.fillStyle = c.mute; ctx.font = "12px sans-serif"; ctx.fillText("pegs: bounce right w.p. p", 70, top + 180);
+      // histogram
+      const hx0 = 320, hx1 = 630, hy0 = 280, H = 230, bw = (hx1 - hx0) / (n + 1);
+      const exp = [...Array(n + 1)].map((_, x) => (total || 500) * binpmf(n, p, x));
+      const mx = Math.max(1, ...counts, ...exp);
+      for (let x = 0; x <= n; x++) {
+        const h = counts[x] / mx * H; ctx.fillStyle = c.bar; ctx.globalAlpha = 0.7; ctx.fillRect(hx0 + x * bw + bw * 0.1, hy0 - h, bw * 0.8, h); ctx.globalAlpha = 1;
+        ctx.fillStyle = c.dot; ctx.beginPath(); ctx.arc(hx0 + x * bw + bw / 2, hy0 - exp[x] / mx * H, 3.5, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = c.mute; ctx.font = "11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(x), hx0 + x * bw + bw / 2, hy0 + 14); ctx.textAlign = "left";
+      }
+      ctx.strokeStyle = c.peg; ctx.beginPath(); ctx.moveTo(hx0, hy0); ctx.lineTo(hx1, hy0); ctx.stroke();
+      ctx.fillStyle = c.ink; ctx.font = "12px sans-serif"; ctx.fillText("bin = number of right bounces", hx0, 18);
+      out.textContent = total ? `${total} balls · counts [${counts.join(", ")}] · expected: [${exp.map(v => v.toFixed(0)).join(", ")}]` : "press Drop";
+    }
+    document.getElementById("galGo").addEventListener("click", () => { const n = +Ns.value, p = +Ps.value; for (let b = 0; b < 500; b++) { let x = 0; for (let r = 0; r < n; r++) if (Math.random() < p) x++; counts[x]++; } total += 500; draw(); });
+    document.getElementById("galReset").addEventListener("click", reset);
+    Ns.addEventListener("input", reset); Ps.addEventListener("input", reset);
+    document.addEventListener("themechange", draw); reset();
+  })();
+});
+</script>
+</body>
+</html>

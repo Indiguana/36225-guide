@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Independence · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="conditional-independence">
+<main>
+
+  <div class="eyebrow">Part I · Chapter 3 · Lecture 13 (first half)</div>
+  <h1>Conditional independence</h1>
+  <p class="subtitle">Independence can appear or disappear once you condition on something. This chapter covers what "independent given C" means, the two lecture examples showing
+  that ordinary and conditional independence don't imply each other, and the "hidden common cause" picture that explains the red/blue coin example and HO4 Q9(c).</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="motivation">1. Why independence depends on what you know</h2>
+
+  <p>A box holds two coins: a red one that lands heads 90% of the time and a blue one that lands heads 10% of the time. Pick one at random and toss it twice.</p>
+  <ul>
+    <li>If you <strong>know</strong> which coin you have, the two tosses are physically separate events with a fixed head probability. The first toss tells you nothing new about the second.</li>
+    <li>If you <strong>don't</strong> know, the first toss is evidence about which coin you hold. A head makes "red" more likely, which makes a second head more likely.</li>
+  </ul>
+  <p>Same coins, same tosses. Whether the tosses are independent depends on whether you condition on the coin's identity. Conditional independence is the formal version of "independent once you know $C$".</p>
+
+  <div class="box defn"><span class="label">Conditional independence</span>
+    <p>$A$ and $B$ are <strong>conditionally independent given $C$</strong> (with $P(C) &gt; 0$), written $A\perp\!\!\!\perp B\mid C$, if</p>
+    $$ P(A\cap B\mid C) = P(A\mid C)\,P(B\mid C). $$
+    <p><strong>Equivalent definition</strong> (when $P(B\cap C) &gt; 0$): $P(A\mid B\cap C) = P(A\mid C)$. Once $C$ is known, also learning $B$ doesn't change the probability of $A$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Why the two definitions agree</span>
+    $$ P(A\mid B\cap C) = \frac{P(A\cap B\cap C)}{P(B\cap C)} = \frac{P(A\cap B\mid C)\,P(C)}{P(B\mid C)\,P(C)} = \frac{P(A\cap B\mid C)}{P(B\mid C)}. $$
+    <p>This equals $P(A\mid C)$ exactly when $P(A\cap B\mid C) = P(A\mid C)P(B\mid C)$. Each step uses only the definition of conditional probability, applied to $P(\cdot\cap C)$.</p>
+  </div>
+
+  <div class="box key"><span class="label">A useful way to think about it</span>
+    <p>$P(\cdot\mid C)$ is itself a probability (it satisfies all the axioms). Conditional independence given $C$ is ordinary independence <strong>under the probability $P(\cdot\mid C)$</strong>. So every fact from chapter 2 carries over: symmetry, passing to complements, mutual vs pairwise. You just put "$\mid C$" on everything.</p>
+  </div>
+  <p class="muted">The lecture flags where this shows up later: Markov chains (the future is independent of the past given the present) and causal inference.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="no-implication">2. Neither implies the other</h2>
+
+  <p>The lecture's remark: $A\perp\!\!\!\perp B$ and $A\perp\!\!\!\perp B\mid C$ <strong>don't imply each other</strong>. One example for each direction.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 13</span>Independent, but not given D</div>
+    <div class="g-body"><p>Toss a fair coin twice. $H_1$ = "first is H", $H_2$ = "second is H", $D$ = "the two tosses differ". We know $H_1\perp\!\!\!\perp H_2$. Are they independent given $D$?</p></div>
+    <details class="step"><summary>Step 1: Restrict to D</summary><div><p>$D = \{HT, TH\}$, two equally likely outcomes. Inside $D$: $P(H_1\mid D) = \frac12$ (only $HT$) and $P(H_2\mid D) = \frac12$ (only $TH$).</p></div></details>
+    <details class="step"><summary>Step 2: Both, given D</summary><div><p>$H_1\cap H_2 = \{HH\}$, which is not in $D$. So $P(H_1\cap H_2\mid D) = 0 \ne \frac14$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$H_1 \not\perp\!\!\!\perp H_2\mid D$. Once you know the tosses differ, the first toss determines the second completely. Conditioning on an event that both $H_1$ and $H_2$ influence can <em>create</em> dependence between them.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 13</span>Independent given the coin, but not otherwise</div>
+    <div class="g-body"><p>Red coin: $P(H) = 0.9$. Blue coin: $P(H) = 0.1$. Pick one with equal probability and toss it twice. $R$ = "picked red". By construction $H_1\perp\!\!\!\perp H_2\mid R$ (and given $R^c$). Find $P(H_1)$, $P(H_2)$, $P(H_1\cap H_2)$. Are $H_1, H_2$ independent?</p></div>
+    <details class="step"><summary>Step 1: P(H₁) and P(H₂) by LoTP (the lecture's exercise)</summary><div><p>$P(H_1) = P(H_1\mid R)P(R) + P(H_1\mid R^c)P(R^c) = 0.9\cdot\frac12 + 0.1\cdot\frac12 = \frac12$. The same for $H_2$.</p></div></details>
+    <details class="step"><summary>Step 2: P(H₁ ∩ H₂), using conditional independence inside each case</summary><div>
+      $$ P(H_1\cap H_2) = \underbrace{0.9\times0.9}_{P(H_1\cap H_2\mid R)}\times\tfrac12 + \underbrace{0.1\times0.1}_{P(H_1\cap H_2\mid R^c)}\times\tfrac12 = 0.405 + 0.005 = 0.41. $$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$0.41 \ne 0.25 = P(H_1)P(H_2)$, so $H_1\not\perp\!\!\!\perp H_2$. Equivalently, $P(H_2\mid H_1) = 0.41/0.5 = 0.82$, much higher than $0.5$.
+    The mistake to avoid: computing $P(H_1\cap H_2)$ as $0.5\times0.5$ by assuming independence, when the tosses are only independent <em>given the coin</em>.</p></div></details>
+  </div>
+
+  <div class="box intuition"><span class="label">Insight: information flows through the hidden cause</span>
+    <p>The lecture's note: "$H_1$ provides information about $H_2$, but only through the coin identity." The structure is a <strong>common cause</strong>:</p>
+    <p class="center" style="font-family:var(--mono)">H₁ ← coin identity R → H₂</p>
+    <p>Seeing $H_1$ updates your belief about $R$: Bayes gives $P(R\mid H_1) = \frac{0.9\times0.5}{0.5} = 0.9$. That updated belief is what changes your prediction for $H_2$. Fix $R$ and the channel is cut, which is why $H_1\perp\!\!\!\perp H_2\mid R$.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: streaks with a hidden coin: how much does each head teach you?</div>
+    <svg id="ciSvg" viewBox="0 0 640 290" role="img" aria-label="Probability that the next toss is heads given k heads in a row, for the hidden-coin model"></svg>
+    <div class="controls">
+      <label>Red coin P(H) <input type="range" id="ciR" min="0" max="1" step="0.05" value="0.9" data-out="ciRv" data-dp="2"><span class="val" id="ciRv"></span></label>
+      <label>Blue coin P(H) <input type="range" id="ciB" min="0" max="1" step="0.05" value="0.1" data-out="ciBv" data-dp="2"><span class="val" id="ciBv"></span></label>
+      <label>P(pick red) <input type="range" id="ciPi" min="0.05" max="0.95" step="0.05" value="0.5" data-out="ciPiv" data-dp="2"><span class="val" id="ciPiv"></span></label>
+    </div>
+    <div class="caption" id="ciOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Bars: $P(\text{next toss is H}\mid \text{first } k \text{ tosses were all H})$ for $k = 0, \dots, 8$, computed exactly by LoTP. The dashed lines are the two coins' own head probabilities. What to notice: with the lecture's settings, the first head jumps the prediction from 0.5 to 0.82, and later heads push it toward 0.9 as you become sure it's the red coin. That rising pattern is the dependence between tosses.
+    Now set both coins to the same value: the bars go flat, because the tosses can't teach you anything about the coin. The dependence disappears and $H_1\perp\!\!\!\perp H_2$ holds unconditionally.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="two-tests">3. Worked example: two conditionally independent tests</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Does a second positive test help?</div>
+    <div class="g-body"><p>A disease has prevalence $P(D) = 0.01$. Two different tests each have $P(+\mid D) = 0.9$ and $P(+\mid D^c) = 0.1$, and the tests are <strong>conditionally independent given disease status</strong> (given $D$, and also given $D^c$). Find $P(D\mid \text{one } +)$ and $P(D\mid \text{both } +)$. Are the two test results independent?</p></div>
+    <details class="step"><summary>Step 1: One positive (chapter 1)</summary><div><p>$P(+) = 0.9(0.01) + 0.1(0.99) = 0.108$, so $P(D\mid +) = 0.009/0.108 \approx 0.083$.</p></div></details>
+    <details class="step"><summary>Step 2: Both positive, using conditional independence in each case</summary><div><p>$P(++\mid D) = 0.9^2 = 0.81$ and $P(++\mid D^c) = 0.1^2 = 0.01$. LoTP: $P(++) = 0.81(0.01) + 0.01(0.99) = 0.0081 + 0.0099 = 0.018$. Bayes: $P(D\mid ++) = 0.0081/0.018 = 0.45$.</p></div></details>
+    <details class="step"><summary>Step 3: Are the results unconditionally independent?</summary><div><p>$P(+)^2 = 0.108^2 = 0.011664 \ne 0.018 = P(++)$. No: the results are positively dependent, for the same reason as the two coins. Both depend on the hidden disease status.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>One positive: 8.3%. Two: 45%. Conditional independence given the cause is what lets you multiply the likelihoods ($0.9^2$, $0.1^2$) <em>inside each case</em>. Squaring the unconditional $P(+)$ would be the coin mistake again. HO4 Q9(c), in chapter 9, uses exactly this structure with Poisson accident counts given driver type.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">$A\perp\!\!\!\perp B\mid C$ and $A\perp\!\!\!\perp B\mid C^c$. Which conclusion is justified?</div>
+    <button class="opt">$A\perp\!\!\!\perp B$</button>
+    <button class="opt">$P(A\cap B) = P(A\mid C)P(B\mid C)P(C) + P(A\mid C^c)P(B\mid C^c)P(C^c)$</button>
+    <button class="opt">$P(A\cap B) = P(A)P(B)$ whenever $P(C) = 1/2$</button>
+    <button class="opt">$A$ and $B$ are both independent of $C$</button>
+    <div class="why"><strong>Why:</strong> B is LoTP over $\{C, C^c\}$, with conditional independence applied inside each case. That's the red/blue coin calculation. A is the tempting wrong conclusion: the coin example satisfies both conditions and $H_1, H_2$ are still dependent. C fails for the same reason (the coin was picked with probability 1/2). D: nothing says $A$ is unrelated to $C$; in the coin example, $H_1$ depends strongly on the coin.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>$A\perp\!\!\!\perp B\mid C \iff P(A\cap B\mid C) = P(A\mid C)P(B\mid C) \iff P(A\mid B\cap C) = P(A\mid C)$.</li>
+    <li>It's ordinary independence under $P(\cdot\mid C)$, so chapter 2's rules all apply with "$\mid C$" added.</li>
+    <li>Independent does not imply conditionally independent (two coins given "differ"), and conditionally independent does not imply independent (hidden red/blue coin).</li>
+    <li>Common-cause pattern: $X \leftarrow C \rightarrow Y$. Independent given $C$, dependent otherwise, because each one tells you about $C$. Compute with LoTP over the values of $C$, multiplying inside each case.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  (() => {
+    const svg = document.getElementById("ciSvg"), R = document.getElementById("ciR"), B = document.getElementById("ciB"), Pi = document.getElementById("ciPi"), out = document.getElementById("ciOut");
+    function draw() {
+      svg.innerHTML = ""; const pr = +R.value, pb = +B.value, pi = +Pi.value;
+      const x0 = 60, x1 = 620, y0 = 240, y1 = 25, Y = v => y0 - v * (y0 - y1), bw = (x1 - x0) / 9;
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      [0, 0.5, 1].forEach(v => { T(svg, x0 - 18, Y(v) + 4, v.toFixed(1), {"font-size":11, fill:"var(--ink-mute)"}); svg.appendChild(SG.el("line", {x1:x0, y1:Y(v), x2:x1, y2:Y(v), stroke:"var(--line)", "stroke-dasharray":"2 4"})); });
+      [[pr, "red"], [pb, "blue"]].forEach(([v, n]) => { svg.appendChild(SG.el("line", {x1:x0, y1:Y(v), x2:x1, y2:Y(v), stroke: n === "red" ? "var(--rose)" : "var(--accent-2)", "stroke-dasharray":"6 4", "stroke-width":1.5})); T(svg, x1 + 4, Y(v) + 4, n, {"font-size":11, "text-anchor":"start", fill: n === "red" ? "var(--rose)" : "var(--accent-2)"}); });
+      const vals = [];
+      for (let k = 0; k <= 8; k++) {
+        const num = pi * Math.pow(pr, k + 1) + (1 - pi) * Math.pow(pb, k + 1), den = pi * Math.pow(pr, k) + (1 - pi) * Math.pow(pb, k);
+        const v = den > 0 ? num / den : NaN; vals.push(v);
+        const x = x0 + k * bw + bw * 0.18;
+        if (!isNaN(v)) { svg.appendChild(SG.el("rect", {x, y:Y(v), width:bw * 0.64, height:y0 - Y(v), fill:"var(--gold)", opacity:0.8, rx:3})); T(svg, x + bw * 0.32, Y(v) - 6, v.toFixed(3), {"font-size":10.5, "font-family":"var(--mono)"}); }
+        T(svg, x + bw * 0.32, y0 + 16, "k=" + k, {"font-size":11, fill:"var(--ink-mute)"});
+      }
+      T(svg, (x0 + x1) / 2, y0 + 38, "k = number of heads seen so far (all heads)", {"font-size":11.5, fill:"var(--ink-mute)"});
+      out.textContent = `P(H₁) = ${vals[0].toFixed(3)} · P(H₂ | H₁) = ${vals[1].toFixed(3)} · P(H₁∩H₂) = ${(vals[0] * vals[1]).toFixed(4)} vs P(H₁)P(H₂) = ${(vals[0] * vals[0]).toFixed(4)}` + (Math.abs(vals[1] - vals[0]) < 1e-9 ? "  → independent" : "  → dependent");
+    }
+    [R, B, Pi].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+});
+</script>
+</body>
+</html>

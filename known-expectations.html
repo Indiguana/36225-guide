@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expectations of Known Distributions · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="known-expectations">
+<main>
+
+  <div class="eyebrow">Part III · Chapter 11 · Lectures 20–21</div>
+  <h1>Expectations of the named distributions, and how to prove them</h1>
+  <p class="subtitle">$np$, $1/p$, $r/p$, $nr/(r+b)$, $\lambda$. You'll need these numbers on the exam, and the lecture showed two reusable techniques for deriving them:
+  <strong>p.m.f. matching</strong> and the <strong>derivative trick</strong>. This chapter writes out every proof, including the three the lecture left as exercises (negative binomial, hypergeometric, Poisson).</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="summary">1. The results</h2>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Distribution</th><th>$\E X$</th><th>Intuition</th><th>Proof technique</th></tr>
+    <tr><td>Bern($p$)</td><td>$p$</td><td>success rate per trial</td><td>definition</td></tr>
+    <tr><td>Bin($n, p$)</td><td>$np$</td><td>$n$ trials × $p$ successes each</td><td>p.m.f. matching</td></tr>
+    <tr><td>Geom($p$)</td><td>$1/p$</td><td>a 1-in-6 chance takes 6 tries on average</td><td>derivative trick</td></tr>
+    <tr><td>NB($r, p$)</td><td>$r/p$</td><td>$r$ waits of $1/p$ each</td><td>p.m.f. matching (exercise)</td></tr>
+    <tr><td>HG($r, b, n$)</td><td>$n\frac{r}{r+b}$</td><td>$n$ draws × red fraction, same as Bin</td><td>p.m.f. matching (exercise **)</td></tr>
+    <tr><td>Pois($\lambda$)</td><td>$\lambda$</td><td>limit of $np = \lambda$</td><td>re-index (exercise)</td></tr>
+  </table></div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the mean is the balance point of the p.m.f.</div>
+    <svg id="bpSvg" viewBox="0 0 640 300" role="img" aria-label="A pmf drawn as weights on a beam balanced on a fulcrum at the mean"></svg>
+    <div class="controls">
+      <label>Distribution
+        <select id="bpD">
+          <option value="bin" selected>Bin(n, p)</option>
+          <option value="geom">Geom(p)</option>
+          <option value="nb">NB(r, p)</option>
+          <option value="hg">HG(r, b, n)</option>
+          <option value="pois">Pois(λ)</option>
+        </select></label>
+      <label><span id="bpAl">a</span> <input type="range" id="bpA" min="1" max="30" step="1" value="10" data-out="bpAv" data-fmt="int"><span class="val" id="bpAv"></span></label>
+      <label><span id="bpBl">b</span> <input type="range" id="bpB" min="0.05" max="0.95" step="0.05" value="0.3" data-out="bpBv" data-dp="2"><span class="val" id="bpBv"></span></label>
+    </div>
+    <div class="caption" id="bpOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Think of each bar as a weight $p_X(x)$ sitting at position $x$ on a beam. $\E X = \sum x\,p_X(x)$ is exactly where the beam balances (its centre of mass), shown by the triangle. The readout compares the numerically summed $\sum x\,p_X(x)$ with the closed-form formula, so you can check each formula against brute force.
+    What to notice: for skewed distributions (geometric, Poisson with small λ) the balance point sits to the right of the tallest bar, because the long tail has leverage. (For HG, the sliders set $n$ and the red fraction, with $r + b = 40$.)</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="binomial">2. Binomial: np, by p.m.f. matching</h2>
+
+  <div class="box key"><span class="label">The technique: p.m.f. matching</span>
+    <p>Faced with a sum $\sum_x f(x)$ where $f(x)$ looks <em>almost</em> like a known p.m.f. $p(x)$, write</p>
+    $$ \sum_x f(x) = \sum_x p(x)\cdot\frac{f(x)}{p(x)}. $$
+    <p>If the ratio $\frac{f(x)}{p(x)} = c$ is a constant (it <strong>must not depend on $x$</strong>), pull it out: $\sum_x f(x) = c\sum_x p(x) = c$, because a p.m.f. sums to 1. All the work is recognising which p.m.f. is hiding in the sum.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof that E X = np for X ~ Bin(n, p) (lecture 20)</span>
+    $$ \begin{aligned} \E X &amp;= \sum_{x=0}^n x\binom nx p^x(1-p)^{n-x} = \sum_{x=1}^n x\frac{n!}{x!\,(n-x)!}p^x(1-p)^{n-x} &amp;&amp;(x = 0\text{ term is }0)\\
+    &amp;= \sum_{x=1}^n \frac{n!}{(x-1)!\,(n-x)!}p^x(1-p)^{n-x} &amp;&amp;\tfrac{x}{x!} = \tfrac1{(x-1)!}\\
+    &amp;= np\sum_{x=1}^n\frac{(n-1)!}{(x-1)!\,[(n-1)-(x-1)]!}p^{x-1}(1-p)^{(n-1)-(x-1)} &amp;&amp;\text{pull out } n \text{ and } p\\
+    &amp;= np\sum_{z=0}^{n-1}\underbrace{\binom{n-1}{z}p^z(1-p)^{n-1-z}}_{\text{p.m.f. of Bin}(n-1,\,p)} = np\cdot1 = np. &amp;&amp;z = x - 1 \end{aligned} $$
+    <p>In the language of the technique: $f(x) = x\binom nxp^x(1-p)^{n-x}$, $p(x) = \binom{n-1}{x-1}p^{x-1}(1-p)^{n-x}$ (the $\text{Bin}(n-1, p)$ p.m.f. at $x - 1$), and $f(x)/p(x) = np$, constant.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="geometric">3. Geometric: 1/p, by the derivative trick</h2>
+
+  <div class="box proof"><span class="label">Proof that E X = 1/p for X ~ Geom(p) (lecture 20; the "…" filled in)</span>
+    <p>Write $q = 1 - p$. The key observation: $x\,q^{x-1} = \frac{d}{dq}q^x$.</p>
+    $$ \begin{aligned} \E X &amp;= \sum_{x=1}^\infty x\,q^{x-1}p = p\sum_{x=1}^\infty\frac{d}{dq}q^x \overset{(*)}{=} p\,\frac{d}{dq}\sum_{x=1}^\infty q^x = p\,\frac{d}{dq}\Big(\frac{q}{1-q}\Big)\\
+    &amp;= p\cdot\frac{(1-q) - q\cdot(-1)}{(1-q)^2} = p\cdot\frac{1}{(1-q)^2} = p\cdot\frac1{p^2} = \frac1p. \end{aligned} $$
+    <p><strong>Step (*)</strong> swaps the derivative and the infinite sum. That's allowed for a power series strictly inside its radius of convergence, here $|q| &lt; 1$, i.e. $p &gt; 0$. The middle step is the quotient rule, and $\sum_{x\ge1}q^x = \frac{q}{1-q}$ is the geometric series.</p>
+  </div>
+
+  <div class="box intuition"><span class="label">A one-line proof by memorylessness <span class="pill">going deeper</span></span>
+    <p>Condition on the first trial. With probability $p$ it's a success and $X = 1$. With probability $1-p$ it fails, you've used one trial, and by memorylessness the rest of the wait is a fresh $\text{Geom}(p)$. So $\E X = p\cdot1 + (1-p)(1 + \E X)$, which solves to $\E X = 1/p$. (This conditioning argument is formalised later as the law of iterated expectations; HO6 Q6–Q7 in chapter 13 use it.)</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="negative-binomial">4. Negative binomial: r/p (the exercise: "same trick")</h2>
+
+  <div class="box proof"><span class="label">Proof by p.m.f. matching</span>
+    <p>The identity that makes it work: $x\binom{x-1}{r-1} = x\frac{(x-1)!}{(r-1)!\,(x-r)!} = r\frac{x!}{r!\,(x-r)!} = r\binom xr$.</p>
+    $$ \begin{aligned} \E X &amp;= \sum_{x=r}^\infty x\binom{x-1}{r-1}p^r(1-p)^{x-r} = \sum_{x=r}^\infty r\binom xr p^r(1-p)^{x-r}\\
+    &amp;= \frac rp\sum_{x=r}^\infty\binom{x}{r}p^{r+1}(1-p)^{x-r} = \frac rp\sum_{x'=r+1}^\infty\underbrace{\binom{x'-1}{(r+1)-1}p^{r+1}(1-p)^{x'-(r+1)}}_{\text{p.m.f. of NB}(r+1,\,p)\text{ at } x'} = \frac rp. \end{aligned} $$
+    <p>In the last step, $x' = x + 1$; then $x - r = x' - (r+1)$ and $\binom xr = \binom{x'-1}{(r+1)-1}$. The hidden p.m.f. is a negative binomial waiting for <em>one more</em> success.</p>
+  </div>
+  <div class="box intuition"><span class="label">The quicker route</span>
+    <p>$\text{NB}(r, p)$ is a sum of $r$ independent $\text{Geom}(p)$'s (chapter 6), each with mean $1/p$. If expectation is additive, $\E(X_1 + \cdots + X_r) = r/p$. It is; that's the "more general form" of linearity coming after Exam 2, and HO6 uses it.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hypergeometric">5. Hypergeometric: n·r/(r+b) (the "trickier exercise **")</h2>
+
+  <div class="box proof"><span class="label">Proof by p.m.f. matching</span>
+    <p>Two identities, both from writing out factorials:</p>
+    $$ x\binom rx = r\binom{r-1}{x-1},\qquad \binom{r+b}{n} = \frac{r+b}{n}\binom{r+b-1}{n-1}. $$
+    <p>Then</p>
+    $$ \begin{aligned} \E X &amp;= \sum_x x\,\frac{\binom rx\binom b{n-x}}{\binom{r+b}n} = \sum_x\frac{r\binom{r-1}{x-1}\binom b{n-x}}{\frac{r+b}n\binom{r+b-1}{n-1}} = \frac{nr}{r+b}\sum_x\frac{\binom{r-1}{x-1}\binom{b}{(n-1)-(x-1)}}{\binom{(r-1)+b}{n-1}}\\
+    &amp;= \frac{nr}{r+b}\sum_z\underbrace{\frac{\binom{r-1}{z}\binom{b}{(n-1)-z}}{\binom{(r-1)+b}{n-1}}}_{\text{p.m.f. of HG}(r-1,\,b,\,n-1)\text{ at } z} = \frac{nr}{r+b}. \qquad(z = x-1) \end{aligned} $$
+    <p>The hidden p.m.f.: one red ball and one draw fewer. Note that $n - x = (n-1) - (x-1)$ is what lets the blue factor match.</p>
+  </div>
+  <div class="box intuition"><span class="label">Why it's the same as the binomial</span>
+    <p>Each individual draw, viewed on its own, is red with probability $\frac r{r+b}$, even without replacement, because by symmetry the $k$-th ball drawn is equally likely to be any of the $r+b$. Dependence between draws changes the <em>spread</em> (chapter 12) but not the <em>average</em>. Check against HO5 Q4: $\text{HG}(18, 2, 5)$ has mean $5\cdot\frac{18}{20} = 4.5$, matching the direct sum in chapter 10.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="poisson">6. Poisson: λ (the exercise)</h2>
+
+  <div class="box proof"><span class="label">Proof by re-indexing (finishing the lecture's start)</span>
+    $$ \E X = \sum_{x=0}^\infty x\frac{e^{-\lambda}\lambda^x}{x!} = \sum_{x=1}^\infty\frac{e^{-\lambda}\lambda^x}{(x-1)!} = \lambda\sum_{z=0}^\infty\underbrace{\frac{e^{-\lambda}\lambda^z}{z!}}_{\text{p.m.f. of Pois}(\lambda)} = \lambda\cdot1 = \lambda. \qquad (z = x - 1) $$
+    <p>Quick intuition from lecture: $\text{Pois}(\lambda)$ is the limit of $\text{Bin}(n, p)$ with $np = \lambda$, and every one of those binomials has mean $np = \lambda$.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="practice">7. Practice</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Back to the blood bank (HO4 Q2–Q3)</div>
+    <div class="g-body"><p>$p = 0.55$. On average, how many donors enter until the first potential donor? Until the fourth?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\text{Geom}(0.55)$: $1/0.55\approx1.82$. $\text{NB}(4, 0.55)$: $4/0.55\approx7.27$. Four times the single wait, as the sum-of-geometrics picture says.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Expected cost with a fixed fee</div>
+    <div class="g-body"><p>A technician keeps testing chips until finding one that's defective; each chip independently is defective with probability 0.04. Each test costs <span>$</span>3, and there's a <span>$</span>20 call-out fee. Expected total cost?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$X\sim\text{Geom}(0.04)$, cost $C = 20 + 3X$. Linearity: $\E C = 20 + 3\cdot\frac{1}{0.04} = 20 + 75 = \$95$.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">Which sum is the p.m.f. you match to prove $\E X = np$ for the binomial?</div>
+    <button class="opt">Bin(n, p − 1)</button>
+    <button class="opt">Bin(n − 1, p), re-indexed by z = x − 1</button>
+    <button class="opt">Bin(n + 1, p)</button>
+    <button class="opt">Pois(np)</button>
+    <div class="why"><strong>Why:</strong> cancelling $x$ against $x!$ leaves $(x-1)!$; pulling out $n$ and $p$ leaves $\binom{n-1}{x-1}p^{x-1}(1-p)^{n-x}$, the $\text{Bin}(n-1, p)$ p.m.f. at $x-1$. The pattern repeats: NB matches NB with $r+1$, HG matches HG with $r-1$ and $n-1$, Poisson matches itself.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">8. Recap</h2>
+  <ol>
+    <li>$\E$: Bern $p$; Bin $np$; Geom $1/p$; NB $r/p$; HG $nr/(r+b)$; Pois $\lambda$.</li>
+    <li>p.m.f. matching: rewrite the sum as (constant) × (sum of a known p.m.f.) = constant. The ratio must not depend on $x$.</li>
+    <li>Derivative trick: $xq^{x-1} = \frac{d}{dq}q^x$, swap derivative and sum (valid for $|q| &lt; 1$), differentiate $\frac q{1-q}$.</li>
+    <li>Shortcuts: NB = sum of geometrics; HG draws are each red with probability $r/(r+b)$; Poisson = limit of binomials.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+  const lch = (n, k) => (k < 0 || k > n) ? -Infinity : lf(n) - lf(k) - lf(n - k);
+  (() => {
+    const svg = document.getElementById("bpSvg"), D = document.getElementById("bpD"), A = document.getElementById("bpA"), B = document.getElementById("bpB"), out = document.getElementById("bpOut");
+    const cfg = {
+      bin:  { al:"n", bl:"p", amin:1, amax:30, pmf:(a, b, x) => x > a ? 0 : Math.exp(lch(a, x) + x * Math.log(b) + (a - x) * Math.log(1 - b)), E:(a, b) => a * b, f:"np", M:(a) => a },
+      geom: { al:"(unused)", bl:"p", amin:1, amax:1, pmf:(a, b, x) => x < 1 ? 0 : Math.pow(1 - b, x - 1) * b, E:(a, b) => 1 / b, f:"1/p", M:(a, b) => Math.ceil(12 / b) + 2 },
+      nb:   { al:"r", bl:"p", amin:1, amax:10, pmf:(a, b, x) => x < a ? 0 : Math.exp(lch(x - 1, a - 1) + a * Math.log(b) + (x - a) * Math.log(1 - b)), E:(a, b) => a / b, f:"r/p", M:(a, b) => Math.ceil((a + 5 * Math.sqrt(a)) / b) + 2 },
+      hg:   { al:"n", bl:"red fraction", amin:1, amax:30, pmf:(a, b, x) => { const r = Math.round(40 * b), bb = 40 - r; return Math.exp(lch(r, x) + lch(bb, a - x) - lch(40, a)); }, E:(a, b) => a * Math.round(40 * b) / 40, f:"n·r/(r+b)", M:(a) => a },
+      pois: { al:"λ (integer)", bl:"(unused)", amin:1, amax:20, pmf:(a, b, x) => Math.exp(-a + x * Math.log(a) - lf(x)), E:(a) => a, f:"λ", M:(a) => Math.ceil(a + 5 * Math.sqrt(a)) + 2 },
+    };
+    function draw() {
+      const c = cfg[D.value]; A.min = c.amin; A.max = c.amax; if (+A.value > c.amax) A.value = c.amax; if (+A.value < c.amin) A.value = c.amin;
+      document.getElementById("bpAl").textContent = c.al; document.getElementById("bpBl").textContent = c.bl; document.getElementById("bpAv").textContent = A.value;
+      const a = +A.value, b = +B.value, M = Math.min(400, c.M(a, b));
+      const pm = [...Array(M + 1)].map((_, x) => c.pmf(a, b, x)), mx = Math.max(...pm), num = pm.reduce((s, v, x) => s + x * v, 0), E = c.E(a, b);
+      svg.innerHTML = "";
+      const x0 = 40, x1 = 620, beam = 230, H = 180, X = x => x0 + (x + 0.5) / (M + 1) * (x1 - x0), bw = (x1 - x0) / (M + 1);
+      svg.appendChild(SG.el("rect", {x:x0, y:beam, width:x1 - x0, height:6, fill:"var(--ink-soft)", rx:2}));
+      pm.forEach((v, x) => { const h = v / mx * H; if (h > 0.2) svg.appendChild(SG.el("rect", {x:X(x) - bw * 0.38, y:beam - h, width:bw * 0.76, height:h, fill:"var(--accent)", opacity:0.75, rx:2}));
+        if (M <= 30 || x % Math.ceil(M / 20) === 0) T(svg, X(x), beam + 22, String(x), {"font-size":10, fill:"var(--ink-mute)"}); });
+      const fx = X(E);
+      svg.appendChild(SG.el("path", {d:`M${fx},${beam + 6} L${fx - 14},${beam + 34} L${fx + 14},${beam + 34} Z`, fill:"var(--gold)"}));
+      T(svg, fx, 20, `E X = ${E.toFixed(3)}`, {"font-size":13, fill:"var(--gold)", "font-weight":700});
+      svg.appendChild(SG.el("line", {x1:fx, y1:28, x2:fx, y2:beam, stroke:"var(--gold)", "stroke-dasharray":"4 3"}));
+      out.textContent = `Σ x·p_X(x) (numeric, x ≤ ${M}) = ${num.toFixed(4)} · formula ${c.f} = ${E.toFixed(4)}`;
+    }
+    [A, B].forEach(e => e.addEventListener("input", draw)); D.addEventListener("change", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

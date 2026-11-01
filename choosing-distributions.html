@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing the Right Distribution · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="choosing-distributions">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 9 · Lectures 17–18, HO4 Q7–Q9</div>
+  <h1>Choosing the right distribution</h1>
+  <p class="subtitle">On the exam the hard part is rarely the formula; it's recognising which story you're in. This chapter has the lecture's family map, a clickable decision tree,
+  and HO4's "identify the distribution" and "model real-life phenomena" problems worked in full, including the parts left as exercises.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="family-map">1. How the distributions are related</h2>
+
+  <p>Lecture 17's summary slide draws every discrete distribution so far as variations on the binomial:</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the family tree (redrawn from lecture 17's summary slide)</div>
+    <svg id="mapSvg" viewBox="0 0 640 300" role="img" aria-label="Bin(n,p) at the centre; arrows to HG, Pois, Bern, NB, and from NB to Geom"></svg>
+    <div class="caption">Redrawn from the handwritten summary slide. What to notice: every arrow is a single change to the binomial story. Sample without replacement → hypergeometric. Many tiny trials → Poisson. One trial → Bernoulli. Fix the number of successes instead of trials → negative binomial, and with $r = 1$ → geometric.</div>
+  </div>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Distribution</th><th>Story: X counts…</th><th>Fixed in advance</th><th>p.m.f.</th><th>Range</th></tr>
+    <tr><td>Bern($p$)</td><td>success (1) or not (0) in one trial</td><td>1 trial</td><td>$p^x(1-p)^{1-x}$</td><td>$\{0, 1\}$</td></tr>
+    <tr><td>Bin($n, p$)</td><td>successes in $n$ independent trials</td><td>$n$ trials</td><td>$\binom nx p^x(1-p)^{n-x}$</td><td>$\{0, \dots, n\}$</td></tr>
+    <tr><td>Geom($p$)</td><td>trial of the 1st success</td><td>1 success</td><td>$(1-p)^{x-1}p$</td><td>$\{1, 2, \dots\}$</td></tr>
+    <tr><td>NB($r, p$)</td><td>trial of the $r$-th success</td><td>$r$ successes</td><td>$\binom{x-1}{r-1}p^r(1-p)^{x-r}$</td><td>$\{r, r+1, \dots\}$</td></tr>
+    <tr><td>HG($r, b, n$)</td><td>reds in $n$ draws without replacement</td><td>$n$ draws, finite urn</td><td>$\binom rx\binom b{n-x}/\binom{r+b}n$</td><td>$\max(0, n-b)..\min(r, n)$</td></tr>
+    <tr><td>Pois($\lambda$)</td><td>events in a continuous domain</td><td>the window</td><td>$e^{-\lambda}\lambda^x/x!$</td><td>$\{0, 1, 2, \dots\}$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="decision-tree">2. A decision tree you can click through</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: which distribution is it?</div>
+    <svg id="dtSvg" viewBox="0 0 640 260" role="img" aria-label="Interactive decision tree asking questions to identify a distribution"></svg>
+    <div class="controls">
+      <button class="btn" id="dtBack">← Back</button>
+      <button class="btn" id="dtReset">Start over</button>
+    </div>
+    <div class="caption" id="dtOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Click an answer to move down the tree. Each question tests one of the conditions from chapters 5–8. What to notice: the first question, whether the count is over a continuous window or over discrete trials, separates the Poisson from everything else. After that, the key question is <em>what's fixed in advance</em>.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="identify">3. HO4 Q7: identify the distribution</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q7</span>Five scenarios</div>
+    <div class="g-body"><p>Identify the distribution of $X$ and its parameters.<br>
+    (a) 10% of the population has a rare blood type. Volunteers are tested until 100 with that type are found. $X$ = number tested.<br>
+    (b) 500 numbers to call, each once; responses independent; 15% favourable. $X$ = favourable responses in the first 100 calls.<br>
+    (c) Customers arrive at an ATM independently at random, at 1 per minute on average at lunch. $X$ = arrivals between 12:15 and 12:30.<br>
+    (d) 20% of calls can't be completed, independently. A caller redials until connected. $X$ = number of dials.<br>
+    (e) 10 software packages ranked 1–10; a firm buys 4 at random. $X$ = number bought that rank in the top 5.</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Fixed number of successes (100), counting trials: $\text{NB}(r = 100, p = 0.1)$. The lecture's notes first wrote $\text{NB}(0.1, 100)$, then ticked the labelled versions $\text{NB}(r = 100, p = 0.1)$ and $\text{NB}(p = 0.1, r = 100)$. The course's standard order is $\text{NB}(r, p)$; if you write them in another order, <strong>label them</strong> so there's no ambiguity.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>Fixed 100 calls, independent, fixed $p$, counting successes: $\text{Bin}(100, 0.15)$. The 500 is a distractor; only the first 100 matter.</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>Events in a time window at rate 1/minute; the window is 15 minutes, so by scaling $\text{Pois}(15)$.</p></div></details>
+    <details class="step"><summary>(d)</summary><div><p>Dial until the first success; a "success" is a completed call, $p = 0.8$: $\text{Geom}(0.8)$, equivalently $\text{NB}(1, 0.8)$. Not $\text{Geom}(0.2)$, since 0.2 is the failure probability.</p></div></details>
+    <details class="step"><summary>(e)</summary><div><p>Finite population of two types (top 5 vs bottom 5), fixed sample of 4, no replacement: $\text{HG}(r = 5, b = 5, n = 4)$.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">A quality inspector checks bolts from a huge production line, where 2% are defective, until she finds 3 defective ones. $X$ = number of bolts checked. Distribution?</div>
+    <button class="opt">NB(3, 0.02)</button>
+    <button class="opt">Bin(3, 0.02)</button>
+    <button class="opt">Geom(0.02)</button>
+    <button class="opt">HG with a huge urn</button>
+    <div class="why"><strong>Why:</strong> fixed number of successes ($r = 3$ defectives), counting trials: negative binomial. Binomial would need a fixed number of bolts. Geometric is $r = 1$. The line is huge, so draws are effectively independent; there's no finite urn to model.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="modeling">4. HO4 Q8: one model, several questions</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q8</span>Accidents month by month</div>
+    <div class="g-body"><p>Accidents per month at an intersection: $X\sim\text{Pois}(2)$, independent across months.<br>
+    (a) $P(\text{no accidents in a month})$? $P(\text{at least one})$?<br>
+    (b) The intersection is observed monthly. (i) $P(\text{the first month with no accidents is the 4th})$? (ii) $P(\text{exactly 8 of the first 10 months have at least one accident})$? (iii) $P(\text{the 12th month is the 3rd month with no accidents})$?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>$P(X = 0) = e^{-2}\approx0.1353$; $P(X\ge1) = 1 - e^{-2}\approx0.8647$.</p></div></details>
+    <details class="step"><summary>The move that unlocks (b)</summary><div><p>Each <strong>month</strong> is now a Bernoulli trial. Call a month a "success" if it has no accidents: probability $q = e^{-2}$, independently across months. Each part asks a different question about this sequence of trials, and so needs a different distribution.</p></div></details>
+    <details class="step"><summary>(i) the first quiet month is month 4</summary><div><p>$\text{Geom}(e^{-2})$ at 4: $(1-e^{-2})^3e^{-2}\approx0.0875$.</p></div></details>
+    <details class="step"><summary>(ii) 8 of 10 months have an accident</summary><div><p>Fixed 10 months, counting. "8 months with an accident" is the same as "2 quiet months": $\text{Bin}(10, e^{-2})$ at 2, $\binom{10}{2}(e^{-2})^2(1-e^{-2})^8\approx0.2575$. (Equivalently $\text{Bin}(10, 1-e^{-2})$ at 8.)</p></div></details>
+    <details class="step"><summary>(iii) month 12 is the 3rd quiet month</summary><div><p>$\text{NB}(3, e^{-2})$ at 12: $\binom{11}{2}(e^{-2})^3(1-e^{-2})^9\approx0.0368$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>A Poisson inside, Bernoulli trials outside. Exam problems love this layering: a count per period defines a success probability, and the sequence of periods then gives a geometric, binomial or negative binomial.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="mixture">5. HO4 Q9: good drivers, bad drivers (a Poisson mixture)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q9</span>Accidents with an unknown driver type</div>
+    <div class="g-body"><p>A person's yearly accident count is $\text{Pois}(\lambda)$, independent across years for a given person. $\lambda = 2$ for 60% of drivers ("good", $G$) and $\lambda = 5$ for 40% ("bad", $B$). Pick a person at random; their type is unknown.<br>
+    (a) $P(0 \text{ accidents this year})$? (b) $P(3 \text{ accidents})$? (c) $P(3 \text{ this year}\mid 0 \text{ last year})$?</p></div>
+    <details class="step"><summary>(a) LoTP over driver type (lecture)</summary><div><p>$P(X = 0) = P(X = 0\mid G)P(G) + P(X = 0\mid B)P(B) = 0.6e^{-2} + 0.4e^{-5}\approx0.0839$.</p></div></details>
+    <details class="step"><summary>(b) the lecture's "exercise!"</summary><div><p>Same split: $P(X = 3) = 0.6\cdot\frac{e^{-2}2^3}{3!} + 0.4\cdot\frac{e^{-5}5^3}{3!}\approx0.6(0.1804) + 0.4(0.1404)\approx0.1644$.</p></div></details>
+    <details class="step"><summary>(c) set-up (the lecture's start)</summary><div><p>$Y$ = last year, $X$ = this year. $P(X = 3\mid Y = 0) = \dfrac{P(X = 3\cap Y = 0)}{P(Y = 0)}$. The denominator is (a). For the numerator, use LoTP over type, then <strong>conditional independence of the years given the type</strong> (chapter 3):</p>
+      $$ P(X = 3\cap Y = 0) = \underbrace{P(X = 3\mid G)P(Y = 0\mid G)}_{\text{cond. indep.}}P(G) + P(X = 3\mid B)P(Y = 0\mid B)P(B). $$</div></details>
+    <details class="step"><summary>(c) finish (left as "…" on the slide)</summary><div>
+      $$ P(X = 3\mid Y = 0) = \frac{0.6\cdot e^{-2}\cdot\frac{e^{-2}2^3}{6} + 0.4\cdot e^{-5}\cdot\frac{e^{-5}5^3}{6}}{0.6e^{-2} + 0.4e^{-5}}\approx0.1792. $$</div></details>
+    <details class="step"><summary>The takeaway, and a surprise</summary><div><p>The years are <strong>not</strong> independent: (c) ≠ (b). A quiet year makes it much more likely you're a good driver ($P(G\mid Y = 0)\approx0.968$), and that changes this year's prediction. The surprise is the direction. You might expect a clean record to make 3 accidents <em>less</em> likely, but 3 is closer to a good driver's typical count than a bad one's ($0.180$ vs $0.140$), so it goes slightly <em>up</em>. Don't trust intuition here; compute.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: what last year's record says about this year</div>
+    <svg id="mixSvg" viewBox="0 0 640 280" role="img" aria-label="Bar chart of this year's accident pmf unconditionally and given last year's count"></svg>
+    <div class="controls">
+      <label>last year's accidents y = <input type="range" id="mixY" min="0" max="8" step="1" value="0" data-out="mixYv" data-fmt="int"><span class="val" id="mixYv"></span></label>
+      <label>P(good) <input type="range" id="mixG" min="0" max="1" step="0.05" value="0.6" data-out="mixGv" data-dp="2"><span class="val" id="mixGv"></span></label>
+    </div>
+    <div class="caption" id="mixOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Outlined bars: $P(X = x)$ for a random driver (the mixture). Filled bars: $P(X = x\mid Y = y)$, computed exactly as in Q9(c) for each $x$. What to notice: $y = 0$ shifts the prediction toward the good-driver Poisson(2); a bad year (say $y = 6$) shifts it toward Poisson(5). Set $P(\text{good})$ to 0 or 1 and the type is known, so last year carries no information and the two sets of bars coincide. That's conditional independence becoming plain independence.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>Ask, in order: continuous window (Poisson)? Finite population without replacement (HG)? Fixed number of trials (Bin; Bern if one)? Fixed number of successes (NB; Geom if one)?</li>
+    <li>Parameter order matters: $\text{NB}(r, p)$, $\text{HG}(r, b, n)$.</li>
+    <li>Layered problems: a per-period probability (like $e^{-\lambda}$) becomes the $p$ of a Bernoulli sequence.</li>
+    <li>Mixtures (unknown type): LoTP over the type; within a type use (conditional) independence; the periods are dependent overall.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const defs = (svg, id) => { const d = SG.el("defs", {}), m = SG.el("marker", {id, viewBox:"0 0 10 10", refX:9, refY:5, markerWidth:6, markerHeight:6, orient:"auto-start-reverse"}); m.appendChild(SG.el("path", {d:"M0,0 L10,5 L0,10 z", fill:"var(--ink-soft)"})); d.appendChild(m); svg.appendChild(d); };
+  const box = (svg, x, y, w, h, s, col) => { svg.appendChild(SG.el("rect", {x:x - w / 2, y:y - h / 2, width:w, height:h, rx:8, fill:"var(--panel)", stroke:col || "var(--line-2)", "stroke-width":1.8})); T(svg, x, y + 5, s, {"font-weight":700}); };
+  const arrow = (svg, x1, y1, x2, y2, id, lab, lx, ly) => { svg.appendChild(SG.el("line", {x1, y1, x2, y2, stroke:"var(--ink-soft)", "stroke-width":1.6, "marker-end":`url(#${id})`})); if (lab) T(svg, lx, ly, lab, {"font-size":11, fill:"var(--ink-mute)"}); };
+
+  // ---------- Figure 1: map ----------
+  (() => {
+    const svg = document.getElementById("mapSvg"); defs(svg, "mA");
+    box(svg, 300, 140, 110, 38, "Bin(n, p)", "var(--accent)");
+    box(svg, 300, 35, 120, 36, "HG(r, b, n)", "var(--rose)");
+    box(svg, 545, 140, 110, 36, "Pois(λ)", "var(--gold)");
+    box(svg, 90, 230, 100, 36, "Bern(p)", "var(--accent-2)");
+    box(svg, 300, 220, 110, 36, "NB(r, p)", "var(--accent-3)");
+    box(svg, 300, 280, 110, 32, "Geom(p)", "var(--accent-3)");
+    arrow(svg, 300, 120, 300, 55, "mA", "finite sample, w/o replacement", 410, 92);
+    arrow(svg, 355, 140, 488, 140, "mA", "n → ∞, np = λ", 420, 130);
+    arrow(svg, 248, 155, 135, 215, "mA", "n = 1", 175, 175);
+    arrow(svg, 300, 160, 300, 200, "mA", "fix # of successes, wait for r", 410, 185);
+    arrow(svg, 300, 239, 300, 262, "mA", "r = 1", 330, 255);
+  })();
+
+  // ---------- Figure 2: decision tree ----------
+  (() => {
+    const svg = document.getElementById("dtSvg"), out = document.getElementById("dtOut");
+    const nodes = {
+      start: { q:"Is X a count of events over a continuous window (time, length, volume)?", a:[["Yes", "pois"], ["No: it's about discrete trials or draws", "pop"]] },
+      pop:   { q:"Are you drawing from a finite population WITHOUT replacement?", a:[["Yes", "hg"], ["No (independent trials, same p each time)", "fixed"]] },
+      fixed: { q:"What is fixed in advance?", a:[["The number of trials n", "nfix"], ["The number of successes r", "rfix"], ["Neither / p changes", "none"]] },
+      nfix:  { q:"Is n = 1?", a:[["Yes", "bern"], ["No", "bin"]] },
+      rfix:  { q:"Is r = 1 (waiting for the first success)?", a:[["Yes", "geom"], ["No", "nb"]] },
+      pois:  { r:"Pois(λ): λ = rate × window size (scaling). Sub-types? thin it: Pois(pλ)." },
+      hg:    { r:"HG(r, b, n): r of one type, b of the other, n drawn. ≈ Bin(n, r/(r+b)) if r, b ≫ n." },
+      bern:  { r:"Bern(p): one trial, X ∈ {0, 1}." },
+      bin:   { r:"Bin(n, p): successes in n independent trials (check all four conditions)." },
+      geom:  { r:"Geom(p): trial number of the first success. P(X > a) = (1−p)^a." },
+      nb:    { r:"NB(r, p): trial number of the r-th success; sum of r independent Geom(p)." },
+      none:  { r:"None of the named ones. Build the p.m.f. directly (e.g. a sum of different binomials, as in HO4 Q1(d))." },
+    };
+    let path = ["start"];
+    function draw() {
+      svg.innerHTML = ""; const cur = nodes[path[path.length - 1]];
+      T(svg, 20, 22, "path: " + path.length + " step(s)", {"font-size":11, fill:"var(--ink-mute)", "text-anchor":"start"});
+      if (cur.q) {
+        T(svg, 320, 60, cur.q, {"font-size":14.5, "font-weight":700});
+        cur.a.forEach(([lab, nxt], i) => {
+          const w = 560 / cur.a.length, x = 40 + i * w + w / 2, g = SG.el("g", {style:"cursor:pointer"});
+          g.appendChild(SG.el("rect", {x:x - w / 2 + 10, y:110, width:w - 20, height:60, rx:10, fill:"var(--bg-soft)", stroke:"var(--accent)", "stroke-width":1.8}));
+          const t = SG.el("text", {x, y:145, "text-anchor":"middle", fill:"var(--ink)", "font-size":12.5}); t.textContent = lab; g.appendChild(t);
+          g.addEventListener("click", () => { path.push(nxt); draw(); }); svg.appendChild(g);
+        });
+        out.textContent = "Q: " + cur.q;
+      } else {
+        svg.appendChild(SG.el("rect", {x:40, y:80, width:560, height:100, rx:12, fill:"var(--bg-soft)", stroke:"var(--accent-2)", "stroke-width":2.5}));
+        const parts = cur.r.split(": "); T(svg, 320, 118, parts[0], {"font-size":20, "font-weight":700, fill:"var(--accent-2)"}); T(svg, 320, 152, parts.slice(1).join(": "), {"font-size":12.5});
+        out.textContent = "Answer: " + cur.r;
+      }
+    }
+    document.getElementById("dtBack").addEventListener("click", () => { if (path.length > 1) path.pop(); draw(); });
+    document.getElementById("dtReset").addEventListener("click", () => { path = ["start"]; draw(); });
+    draw();
+  })();
+
+  // ---------- Figure 3: mixture ----------
+  (() => {
+    const svg = document.getElementById("mixSvg"), Y = document.getElementById("mixY"), G = document.getElementById("mixG"), out = document.getElementById("mixOut");
+    const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; };
+    const po = (l, x) => Math.exp(-l + x * Math.log(l) - lf(x));
+    function draw() {
+      svg.innerHTML = ""; const y = +Y.value, g = +G.value, M = 12;
+      const den = g * po(2, y) + (1 - g) * po(5, y), pg = g * po(2, y) / den;
+      const unc = [...Array(M + 1)].map((_, x) => g * po(2, x) + (1 - g) * po(5, x));
+      const cond = [...Array(M + 1)].map((_, x) => (g * po(2, y) * po(2, x) + (1 - g) * po(5, y) * po(5, x)) / den);
+      const mx = Math.max(...unc, ...cond), x0 = 50, y0 = 240, H = 200, bw = 570 / (M + 1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:620, y2:y0, stroke:"var(--line-2)"}));
+      for (let x = 0; x <= M; x++) { const X = x0 + x * bw;
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.15, y:y0 - cond[x] / mx * H, width:bw * 0.7, height:cond[x] / mx * H, fill:"var(--accent-2)", opacity:0.7, rx:2}));
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.15, y:y0 - unc[x] / mx * H, width:bw * 0.7, height:unc[x] / mx * H, fill:"none", stroke:"var(--ink)", "stroke-dasharray":"3 2", "stroke-width":1.3}));
+        T(svg, X + bw / 2, y0 + 15, String(x), {"font-size":11, fill:"var(--ink-mute)"}); }
+      T(svg, 330, 268, "this year's accidents x", {"font-size":11.5, fill:"var(--ink-mute)"});
+      T(svg, 420, 22, `P(good | Y = ${y}) = ${pg.toFixed(3)}`, {"font-size":13, "font-weight":700, "text-anchor":"start"});
+      out.textContent = `P(X=3) = ${unc[3].toFixed(4)} · P(X=3 | Y=${y}) = ${cond[3].toFixed(4)} · P(X=0 | Y=${y}) = ${cond[0].toFixed(4)}`;
+    }
+    [Y, G].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+});
+</script>
+</body>
+</html>

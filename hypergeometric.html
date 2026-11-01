@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypergeometric · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="hypergeometric">
+<main>
+
+  <div class="eyebrow">Part II · Chapter 7 · Lectures 16–17</div>
+  <h1>The hypergeometric distribution: sampling without replacement</h1>
+  <p class="subtitle">The binomial's finite-population cousin. When you draw from an urn without putting anything back, the trials stop being independent, and this is the distribution you get.
+  This chapter covers its p.m.f. by counting, the fiddly range formula explained bound by bound, and when it's safe to swap in a binomial (HO4 Q4).</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="story">1. The story: an urn, no replacement</h2>
+
+  <p>A pool of 120 job applicants contains 80 qualified ones; you interview 5 at random. How many qualified people do you see? Each pick changes the pool: after choosing one qualified applicant, the next pick is slightly less likely to be qualified. The picks aren't independent, so chapter 5's check 3 fails and it isn't binomial.</p>
+
+  <div class="box defn"><span class="label">Hypergeometric: X ~ HG(r, b, n), 0 ≤ n ≤ r + b</span>
+    <p>An urn contains $r$ red balls and $b$ blue balls. Draw $n$ balls at random <strong>without replacement</strong>. $X$ = number of red balls drawn.</p>
+    $$ p_X(x) = \frac{\binom rx\binom b{n-x}}{\binom{r+b}n},\qquad \operatorname{ran}(X) = \{\text{integers } x: \max(0, n-b)\le x\le\min(r, n)\}. $$
+    <p>Some books write $\text{HG}(N, r, n)$ with $N = r + b$ the population size. Same distribution, different parameter list, so check which convention a problem uses.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Where the p.m.f. comes from (combinations, two-stage experiment, uniform probability)</span>
+    <p>Every set of $n$ balls is equally likely to be the one drawn, and there are $\binom{r+b}{n}$ such sets. That's the denominator, a <strong>uniform discrete probability</strong> on $n$-subsets.</p>
+    <p>Count the sets with exactly $x$ reds as a <strong>two-stage experiment</strong>: choose which $x$ of the $r$ reds ($\binom rx$ ways), then which $n-x$ of the $b$ blues ($\binom b{n-x}$ ways). Multiply. Favourable over total gives the formula.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the two-stage count behind the numerator</div>
+    <svg id="urnSvg" viewBox="0 0 640 210" role="img" aria-label="An urn of red and blue balls; a sample of n contains x chosen from the reds and n minus x from the blues"></svg>
+    <div class="caption">An urn with $r = 6$ red and $b = 8$ blue; a sample of $n = 5$ with $x = 2$ reds. The numerator counts the ways to pick the outlined reds ($\binom62 = 15$) times the ways to pick the outlined blues ($\binom83 = 56$), giving 840 of the $\binom{14}{5} = 2002$ equally likely samples. What to notice: the outlined sample is just one of the 840; any choice of 2 reds paired with any choice of 3 blues counts.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="range">2. The range, bound by bound</h2>
+
+  <p>The range formula looks arbitrary but each bound is one common-sense constraint:</p>
+  <ul>
+    <li>$x\le r$: you can't draw more reds than exist.</li>
+    <li>$x\le n$: you can't draw more reds than balls.</li>
+    <li>$x\ge0$: obviously.</li>
+    <li>$x\ge n - b$: the $n - x$ blues drawn can't exceed $b$, so $n - x\le b$. If you draw more balls than there are blues, the excess <em>must</em> be red.</li>
+  </ul>
+  <p>Together: $\max(0, n-b)\le x\le\min(r, n)$, all integers in between, inclusive. (The slide writes $0\vee(n-b)$ and $n\wedge r$; $\vee$ means max and $\wedge$ means min.) Outside this range the formula still gives 0, since $\binom kj = 0$ when $j &gt; k$ or $j &lt; 0$. But a complete answer states the range.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>A range that doesn't start at 0</div>
+    <div class="g-body"><p>$r = 3$, $b = 5$, $n = 6$. Give $\operatorname{ran}(X)$ and the p.m.f.</p></div>
+    <details class="step"><summary>Range</summary><div><p>$\max(0, 6-5) = 1$ to $\min(3, 6) = 3$: $\{1, 2, 3\}$. Six draws but only five blues, so at least one red is guaranteed.</p></div></details>
+    <details class="step"><summary>p.m.f.</summary><div><p>$\binom86 = 28$. $p_X(1) = \frac{\binom31\binom55}{28} = \frac3{28}$, $p_X(2) = \frac{\binom32\binom54}{28} = \frac{15}{28}$, $p_X(3) = \frac{\binom33\binom53}{28} = \frac{10}{28}$. Sum $= 1$ ✓.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q1(f)</span>Two cards, no replacement</div>
+    <div class="g-body"><p>Draw 2 cards without replacement; $X$ = number of hearts. The lecture's exercise: identify the distribution and compare with (e), the with-replacement version.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$X\sim\text{HG}(13, 39, 2)$. $p_X(0) = \frac{\binom{39}2}{\binom{52}2} = \frac{19}{34}\approx0.559$, $p_X(1) = \frac{13\cdot39}{1326} = \frac{13}{34}\approx0.382$, $p_X(2) = \frac{\binom{13}2}{1326} = \frac1{17}\approx0.059$.
+    With replacement (Bin(2, ¼)): $0.5625, 0.375, 0.0625$. Close, but drawing two hearts is a bit less likely without replacement, since the first heart leaves only 12.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="vs-binomial">3. Hypergeometric vs binomial</h2>
+
+  <p>The lecture asks: what if we draw <strong>with</strong> replacement? Then every draw is red with probability $\frac r{r+b}$, independently, so $X\sim\text{Bin}\big(n, \frac r{r+b}\big)$. The hypergeometric is the <strong>finite-sample variant</strong> of that binomial.</p>
+
+  <div class="box key"><span class="label">The approximation</span>
+    <p>When $r\gg n$ and $b\gg n$ ("large population, small sample size"),</p>
+    $$ \text{p.m.f. of HG}(r, b, n)\ \approx\ \text{p.m.f. of Bin}\Big(n, \frac r{r+b}\Big). $$
+    <p>Removing a handful of balls from a huge urn barely changes the proportions, so the draws are <em>nearly</em> independent. Rules of thumb from lecture: lecture 17's recap says "say 20 times" ($r, b$ at least about $20n$); lecture 16 wrote a more cautious $\min(r, b)\gtrsim100n$. Both are rough guides, not theorems. Figure 2 shows how good the approximation actually is.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: HG(r, b, n) vs Bin(n, r/(r+b))</div>
+    <svg id="hgSvg" viewBox="0 0 640 300" role="img" aria-label="Paired bars comparing hypergeometric and binomial pmfs"></svg>
+    <div class="controls">
+      <label>r <input type="range" id="hgR" min="1" max="200" step="1" value="4" data-out="hgRv" data-fmt="int"><span class="val" id="hgRv"></span></label>
+      <label>b <input type="range" id="hgB" min="1" max="200" step="1" value="6" data-out="hgBv" data-fmt="int"><span class="val" id="hgBv"></span></label>
+      <label>n <input type="range" id="hgN" min="1" max="20" step="1" value="4" data-out="hgNv" data-fmt="int"><span class="val" id="hgNv"></span></label>
+    </div>
+    <div class="caption" id="hgOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left bar of each pair: hypergeometric; right bar: binomial with the same red fraction. The readout's "TV distance" is half the summed absolute differences, i.e. the largest amount by which the two can disagree on the probability of any event. What to notice: at $r = 4$, $b = 6$, $n = 4$ the two differ noticeably (TV ≈ 0.12). Keep the 40/60 split and scale the urn up 20× ($r = 80$, $b = 120$) and the TV drops to about 0.005.
+    Now push $n$ toward $r + b$: when you draw the whole urn, the hypergeometric becomes certain ($X = r$) while the binomial stays spread out.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO4 Q4</span>Interviewing applicants</div>
+    <div class="g-body"><p>120 applicants, $r = 80$ qualified, $b = 40$ not; $n = 5$ interviewed at random. Find $p_X(2)$ and compare it with the binomial approximation.</p></div>
+    <details class="step"><summary>Exact</summary><div><p>$X\sim\text{HG}(80, 40, 5)$: $p_X(2) = \dfrac{\binom{80}2\binom{40}3}{\binom{120}5}\approx0.1638$.</p></div></details>
+    <details class="step"><summary>Approximation</summary><div><p>$\text{Bin}(5, \frac{80}{120}) = \text{Bin}(5, \frac23)$: $\binom52(\frac23)^2(\frac13)^3 = \frac{40}{243}\approx0.1646$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>They agree to about 0.001, even though $\min(r, b) = 40 = 8n$ is below both rules of thumb. The rules are conservative. You can confirm this in Figure 2 with $r = 80$, $b = 40$, $n = 5$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>A committee</div>
+    <div class="g-body"><p>A committee of 4 is chosen at random from 5 women and 7 men. $P(\text{exactly 2 women})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\text{HG}(5, 7, 4)$: $\dfrac{\binom52\binom72}{\binom{12}4} = \dfrac{10\cdot21}{495} = \dfrac{14}{33}\approx0.424$. "Women" plays the role of "red"; which group you call red doesn't matter as long as $x$ counts that group.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">A shipment of 1,000 chips has 50 defective. You test 10 chosen at random without replacement. Which model is exact, and which is a good approximation?</div>
+    <button class="opt">Exact: Bin(10, 0.05); approximation: HG(50, 950, 10)</button>
+    <button class="opt">Exact: HG(50, 950, 10); approximation: Bin(10, 0.05)</button>
+    <button class="opt">Exact: Poisson(0.5); approximation: Bin(10, 0.05)</button>
+    <button class="opt">Exact: Geom(0.05); approximation: HG(50, 950, 10)</button>
+    <div class="why"><strong>Why:</strong> without replacement from a finite lot, so the hypergeometric is exact. $r = 50 = 5n$ is below the rules of thumb, but $b = 950$ is huge, and the binomial is still close (the slight dependence barely matters at a 1% sampling fraction). Poisson(0.5) is a further approximation to the binomial (chapter 8), not exact. Geometric counts trials until a success, which is the wrong question.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>$\text{HG}(r, b, n)$: number of reds in $n$ draws without replacement from $r$ red + $b$ blue.</li>
+    <li>$p_X(x) = \binom rx\binom b{n-x}/\binom{r+b}n$ on integers $\max(0, n-b)\le x\le\min(r, n)$.</li>
+    <li>With replacement → $\text{Bin}(n, \frac r{r+b})$. Large population, small sample → HG ≈ that binomial.</li>
+    <li>Recognise it by: a fixed finite population of two types, a fixed sample size, no replacement, counting one type.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const lch = (n, k) => { if (k < 0 || k > n) return -Infinity; let s = 0; for (let i = 1; i <= k; i++) s += Math.log(n - k + i) - Math.log(i); return s; };
+  const hg = (r, b, n, x) => Math.exp(lch(r, x) + lch(b, n - x) - lch(r + b, n));
+  const bin = (n, p, x) => Math.exp(lch(n, x) + x * Math.log(p) + (n - x) * Math.log(1 - p));
+
+  // ---------- Figure 1: urn ----------
+  (() => {
+    const svg = document.getElementById("urnSvg");
+    svg.appendChild(SG.el("path", {d:"M40,40 L40,180 Q40,195 55,195 L235,195 Q250,195 250,180 L250,40", fill:"none", stroke:"var(--ink-mute)", "stroke-width":2}));
+    T(svg, 145, 28, "urn: r = 6 red, b = 8 blue", {"font-size":12, fill:"var(--ink-mute)"});
+    const picks = new Set([0, 3, 7, 9, 12]);
+    for (let i = 0; i < 14; i++) { const red = i < 6, cx = 70 + (i % 5) * 40, cy = 70 + Math.floor(i / 5) * 42;
+      svg.appendChild(SG.el("circle", {cx, cy, r:15, fill: red ? "var(--rose)" : "var(--accent-2)", opacity:0.75}));
+      if (picks.has(i)) svg.appendChild(SG.el("circle", {cx, cy, r:19, fill:"none", stroke:"var(--ink)", "stroke-width":2.5})); }
+    T(svg, 445, 50, "sample of n = 5 (outlined): x = 2 red, n − x = 3 blue", {"font-size":12.5});
+    T(svg, 445, 95, "ways to pick the reds:  C(6, 2) = 15", {"font-size":13, fill:"var(--rose)"});
+    T(svg, 445, 122, "ways to pick the blues: C(8, 3) = 56", {"font-size":13, fill:"var(--accent-2)"});
+    T(svg, 445, 158, "p_X(2) = 15 × 56 / C(14, 5) = 840 / 2002 ≈ 0.420", {"font-size":13.5, "font-weight":700});
+  })();
+
+  // ---------- Figure 2: HG vs Bin ----------
+  (() => {
+    const svg = document.getElementById("hgSvg"), R = document.getElementById("hgR"), B = document.getElementById("hgB"), N = document.getElementById("hgN"), out = document.getElementById("hgOut");
+    function draw() {
+      svg.innerHTML = ""; const r = +R.value, b = +B.value; N.max = Math.min(20, r + b); if (+N.value > +N.max) N.value = N.max; const n = +N.value; document.getElementById("hgNv").textContent = n;
+      const p = r / (r + b), lo = Math.max(0, n - b), hi = Math.min(r, n);
+      const H = [...Array(n + 1)].map((_, x) => (x >= lo && x <= hi) ? hg(r, b, n, x) : 0), Bn = [...Array(n + 1)].map((_, x) => bin(n, p, x));
+      const mx = Math.max(...H, ...Bn), x0 = 50, x1 = 620, y0 = 250, Hh = 210, bw = (x1 - x0) / (n + 1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      for (let x = 0; x <= n; x++) { const X = x0 + x * bw;
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.1, y:y0 - H[x] / mx * Hh, width:bw * 0.38, height:H[x] / mx * Hh, fill:"var(--rose)", opacity:0.85, rx:2}));
+        svg.appendChild(SG.el("rect", {x:X + bw * 0.52, y:y0 - Bn[x] / mx * Hh, width:bw * 0.38, height:Bn[x] / mx * Hh, fill:"var(--accent-2)", opacity:0.7, rx:2}));
+        T(svg, X + bw / 2, y0 + 15, String(x), {"font-size":11, fill:"var(--ink-mute)"}); }
+      T(svg, 480, 20, "■ HG(r, b, n)", {"font-size":12, fill:"var(--rose)", "text-anchor":"start"}); T(svg, 480, 38, "■ Bin(n, r/(r+b))", {"font-size":12, fill:"var(--accent-2)", "text-anchor":"start"});
+      const tv = 0.5 * H.reduce((s, v, x) => s + Math.abs(v - Bn[x]), 0);
+      out.textContent = `HG(${r}, ${b}, ${n}) vs Bin(${n}, ${p.toFixed(3)}) · ran(X) = {${lo},…,${hi}} · TV distance = ${tv.toFixed(4)} · min(r,b)/n = ${(Math.min(r, b) / n).toFixed(1)}`;
+    }
+    [R, B, N].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+});
+</script>
+</body>
+</html>

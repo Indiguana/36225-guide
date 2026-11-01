@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joint Distributions · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="joint-distributions">
+<main>
+
+  <div class="eyebrow">Beyond Exam 2 · Chapter 13 · Lecture 21 (end), Handout 6</div>
+  <h1>Joint distributions: two random variables at once</h1>
+  <p class="subtitle"><strong>Not on Exam 2</strong>: lecture 21 marks the cutoff just before this material. It's here because Handout 6 covers it, and it's where the course goes next. The chapter covers joint, marginal and conditional p.m.f.s, independence of random variables,
+  linearity for sums (with indicator tricks), conditioning arguments for expectations, and all eleven HO6 problems solved.</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">Scope</span>
+    <p>Lecture 21 only gets as far as the <em>definition</em> of a joint p.m.f. Everything else here goes past the slides. It follows the standard development that Handout 6's problems assume, and each new tool is flagged where it first appears.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="joint-pmf">1. The joint p.m.f.</h2>
+
+  <p>Often two numbers come from the same experiment: seat-belt use <em>and</em> whether an injury was fatal; the number of type-I and type-II events. Each has its own p.m.f., but those two p.m.f.s can't tell you how the numbers relate. For that you need their joint behaviour.</p>
+
+  <div class="box defn"><span class="label">Joint p.m.f. (lecture 21)</span>
+    <p>Let $X, Y$ be discrete random variables defined on the <strong>same sample space and the same experiment</strong>. Their joint p.m.f. is $p_{X,Y}:\operatorname{ran}(X)\times\operatorname{ran}(Y)\to[0, 1]$,</p>
+    $$ p_{X,Y}(x, y) = P(X = x\cap Y = y) = P\big(\{\omega: X(\omega) = x\text{ and }Y(\omega) = y\}\big). $$
+    <p>$A\times B = \{(a, b): a\in A, b\in B\}$ is the set of all pairs.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Marginals, conditionals, independence</span>
+    <ul>
+      <li><strong>Marginal</strong> p.m.f.s (LoTP over the other variable): $p_X(x) = \sum_y p_{X,Y}(x, y)$, $p_Y(y) = \sum_x p_{X,Y}(x, y)$. They're row and column sums of the table.</li>
+      <li><strong>Conditional</strong> p.m.f.: $p_{Y\mid X}(y\mid x) = \dfrac{p_{X,Y}(x, y)}{p_X(x)}$ for $p_X(x) &gt; 0$. Take one row, rescale it to sum to 1.</li>
+      <li><strong>Independence:</strong> $X\perp\!\!\!\perp Y$ if $p_{X,Y}(x, y) = p_X(x)\,p_Y(y)$ for <strong>every</strong> pair $(x, y)$. That's chapter 2's definition, applied to every pair of events $\{X = x\}, \{Y = y\}$.</li>
+    </ul>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: HO6's seat-belt table as a joint p.m.f.</div>
+    <svg id="jtSvg" viewBox="0 0 640 280" role="img" aria-label="Two by two joint pmf table with marginals and conditional probabilities"></svg>
+    <div class="controls">
+      <label>Show
+        <select id="jtM">
+          <option value="joint" selected>joint p.m.f.</option>
+          <option value="row">conditional P(Y | X): rows rescaled</option>
+          <option value="indep">what independence would predict</option>
+        </select></label>
+    </div>
+    <div class="caption" id="jtOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Florida 1998 injury accidents (HO6 Q1): $X = 1$ if no seat belt, $Y = 1$ if fatal; 577,006 accidents. Cell shading is proportional to the displayed probability within its view. What to notice: switch to "conditional" and the fatality rate in the no-belt row is about 8 times the belted row's. Switch to "independence" and the predicted fatal/no-belt cell is far smaller than the observed one.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q1, Q3, Q5</span>Seat belts and fatalities</div>
+    <div class="g-body"><p>Counts: no belt & fatal 1,601; no belt & non-fatal 162,527; belt & fatal 510; belt & non-fatal 412,368. Total 577,006.<br>
+    Q1 (a) $P(\text{fatal}\cap\text{no belt})$; (b) $P(\text{fatal}\cap\text{belt})$; (c) marginal of $X$; (d) marginal of $Y$.<br>
+    Q3 (a) $P(\text{fatal}\mid\text{belt})$; (b) $P(\text{fatal}\mid\text{no belt})$. Q5: are $X, Y$ independent?</p></div>
+    <details class="step"><summary>Q1</summary><div><p>(a) $1601/577006\approx0.00277$. (b) $510/577006\approx0.00088$.<br>
+      (c) $P(X = 1) = (1601 + 162527)/577006 = 164128/577006\approx0.2844$; $P(X = 0)\approx0.7156$.<br>
+      (d) $P(Y = 1) = (1601 + 510)/577006 = 2111/577006\approx0.00366$; $P(Y = 0)\approx0.99634$.</p></div></details>
+    <details class="step"><summary>Q3</summary><div><p>(a) $P(Y = 1\mid X = 0) = 510/412878\approx0.00124$. (b) $P(Y = 1\mid X = 1) = 1601/164128\approx0.00975$. Not wearing a belt is associated with a fatality rate about 7.9 times higher.</p></div></details>
+    <details class="step"><summary>Q5</summary><div><p>No: $p_{X,Y}(1, 1)\approx0.00277$ but $p_X(1)p_Y(1)\approx0.2844\times0.00366\approx0.00104$. One failing cell is enough to show dependence. (Equivalently, Q3's two conditionals differ.)</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="sums">2. Expectation of a sum, and the indicator trick</h2>
+
+  <div class="box key"><span class="label">Linearity for sums <span class="pill">past the slides</span></span>
+    <p>For any random variables on the same experiment, $\E(X + Y) = \E X + \E Y$. <strong>No independence needed.</strong> More generally $\E\sum_i X_i = \sum_i\E X_i$. (This is the "more general form" lecture 20 promised.)</p>
+    <p>Why: $\E(X + Y) = \sum_{x,y}(x + y)p_{X,Y}(x, y) = \sum_x x\sum_y p_{X,Y}(x, y) + \sum_y y\sum_x p_{X,Y}(x, y) = \sum_x x\,p_X(x) + \sum_y y\,p_Y(y)$.</p>
+  </div>
+  <p>Combined with chapter 10's $\E\1(A) = P(A)$, this gives the most powerful counting trick in the course: <strong>write a count as a sum of indicators, then add their probabilities.</strong></p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q2(a)</span>The hat problem</div>
+    <div class="g-body"><p>$n$ people throw their hats in a box and each draws one at random (all assignments equally likely). $X$ = number of people who get their own hat back. $\E X$?</p></div>
+    <details class="step"><summary>Step 1: Indicators</summary><div><p>$X = \sum_{i=1}^n I_i$, with $I_i = 1$ if person $i$ gets their own hat. By symmetry person $i$ is equally likely to get any of the $n$ hats, so $P(I_i = 1) = \frac1n$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$\E X = \sum_{i=1}^n\frac1n = 1$, for every $n$. The $I_i$ are dependent (if $n-1$ people match, so does the last), and it doesn't matter. Finding the p.m.f. of $X$ is genuinely hard; the expectation is one line.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q2(b)</span>The coupon collector</div>
+    <div class="g-body"><p>There are $N$ coupon types, each new coupon equally likely to be any type. Expected number of coupons to collect all $N$ types?</p></div>
+    <details class="step"><summary>Step 1: Split into stages</summary><div><p>Let $T_k$ = number of coupons needed to go from $k-1$ distinct types to $k$. While you hold $k-1$ types, each new coupon is new with probability $\frac{N-(k-1)}{N}$, independently, so $T_k\sim\text{Geom}\big(\frac{N-k+1}N\big)$ with mean $\frac N{N-k+1}$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>Total $T = T_1 + \cdots + T_N$; linearity: $\E T = \sum_{k=1}^N\frac N{N-k+1} = N\Big(\frac11 + \frac12 + \cdots + \frac1N\Big) = N H_N$. For $N = 10$: $\approx29.3$. For $N = 50$: $\approx225$. The last few types dominate: the final one alone takes $N$ coupons on average.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="conditional">3. Conditioning arguments</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q4</span>Given k successes, all orderings are equally likely</div>
+    <div class="g-body"><p>$n$ independent trials with success probability $p$. Given exactly $k$ successes, show every ordering of the $k$ successes and $n-k$ failures is equally likely.</p></div>
+    <details class="step"><summary>Proof</summary><div><p>Fix one sequence $s$ with $k$ successes. Since $s$ implies "$k$ successes", $P(s\mid k\text{ successes}) = \dfrac{P(s)}{P(k\text{ successes})} = \dfrac{p^k(1-p)^{n-k}}{\binom nk p^k(1-p)^{n-k}} = \dfrac1{\binom nk}$, the same for every $s$ and free of $p$. $\blacksquare$</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">Conditioning on the first step <span class="pill">past the slides</span></span>
+    <p>The law of iterated expectations, in the form you need: if $\{A_i\}$ is a partition, $\E X = \sum_i\E[X\mid A_i]\,P(A_i)$, where $\E[X\mid A_i]$ is the expectation computed with the conditional probabilities $P(\cdot\mid A_i)$. It's LoTP for expectations.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q6</span>The trapped miner</div>
+    <div class="g-body"><p>Door 1: safety after 3 hours. Door 2: back to the mine after 5 hours. Door 3: back after 7 hours. The miner always picks a door uniformly at random (no memory). Expected time to safety?</p></div>
+    <details class="step"><summary>Condition on the first door</summary><div><p>Let $m = \E T$. After door 2 or 3 he's back where he started, so the remaining time again has mean $m$:</p>
+      $$ m = \tfrac13(3) + \tfrac13(5 + m) + \tfrac13(7 + m)\ \Rightarrow\ m - \tfrac23m = 5\ \Rightarrow\ m = 15\text{ hours}. $$</div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q7</span>First 6 vs first 5</div>
+    <div class="g-body"><p>Roll a fair die repeatedly. $X$ = rolls to the first 6, $Y$ = rolls to the first 5. (a) $\E X$. (b) $\E[X\mid Y = 1]$.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>(a) $X\sim\text{Geom}(\frac16)$, so $\E X = 6$. (b) $Y = 1$ means roll 1 was a 5, so not a 6. After it, by memorylessness, the wait for a 6 restarts: $X = 1 + X'$ with $X'\sim\text{Geom}(\frac16)$. So $\E[X\mid Y = 1] = 1 + 6 = 7$. Conditioning on $Y$ changed the expectation of $X$, so $X$ and $Y$ are dependent.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q8</span>Two misshapen coins</div>
+    <div class="g-body"><p>Coin 1: $P(H) = 0.4$; coin 2: $P(H) = 0.7$. Pick one at random and flip it 10 times. Given 2 of the first 3 flips are heads, what's the expected number of heads in all 10?</p></div>
+    <details class="step"><summary>Step 1: Update the coin (Bayes)</summary><div><p>$P(\text{data}\mid c_1) = \binom32 0.4^2(0.6) = 0.288$, $P(\text{data}\mid c_2) = \binom32 0.7^2(0.3) = 0.441$. With equal priors, $P(c_1\mid\text{data}) = \frac{0.288}{0.729}\approx0.395$ and $P(c_2\mid\text{data})\approx0.605$.</p></div></details>
+    <details class="step"><summary>Step 2: The remaining 7 flips</summary><div><p>Given the coin, flips are independent (chapter 3's conditional independence), so the expected heads in the last 7 is $7\times$ (posterior-weighted head probability) $= 7(0.395\cdot0.4 + 0.605\cdot0.7)\approx4.07$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$2 + 4.07\approx6.07$ heads. The two observed heads count as they are; only the future flips are uncertain.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="sums-of-rvs">4. Sums, random sums, maxima</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q9</span>Sums of independent Poissons</div>
+    <div class="g-body"><p>$X\sim\text{Pois}(\lambda_1)$ and $Y\sim\text{Pois}(\lambda_2)$, independent. (a) Distribution of $X + Y$? (b) Distribution of $X$ given $X + Y = n$?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>$P(X + Y = n) = \sum_{k=0}^n\frac{e^{-\lambda_1}\lambda_1^k}{k!}\frac{e^{-\lambda_2}\lambda_2^{n-k}}{(n-k)!} = \frac{e^{-(\lambda_1+\lambda_2)}}{n!}\sum_k\binom nk\lambda_1^k\lambda_2^{n-k} = \frac{e^{-(\lambda_1+\lambda_2)}(\lambda_1+\lambda_2)^n}{n!}$, by the binomial theorem. So $X + Y\sim\text{Pois}(\lambda_1 + \lambda_2)$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>$P(X = k\mid X + Y = n) = \frac{P(X = k)P(Y = n-k)}{P(X+Y = n)} = \binom nk\Big(\frac{\lambda_1}{\lambda_1+\lambda_2}\Big)^k\Big(\frac{\lambda_2}{\lambda_1+\lambda_2}\Big)^{n-k}$: $\text{Bin}\big(n, \frac{\lambda_1}{\lambda_1+\lambda_2}\big)$. This is chapter 8's thinning run backwards.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q10</span>A random sum</div>
+    <div class="g-body"><p>The number of customers $N$ has mean 50; each spends an amount with mean <span>$</span>8, independent of $N$. Expected total spent?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Condition on $N = n$: the expected total is $8n$ by linearity. Average over $N$: $\E[\text{total}] = \E[8N] = 8\times50 = \$400$. (This is Wald's identity, $\E[\sum_{i=1}^N X_i] = \E N\cdot\E X_1$.) Independence of $N$ from the amounts is what lets you treat $n$ as fixed inside the condition.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO6 Q11</span>The best of three attempts</div>
+    <div class="g-body"><p>$X = \max(X_1, X_2, X_3)$ with $X_i$ independent and uniform on $\{1, \dots, 10\}$. Find $p_X$.</p></div>
+    <details class="step"><summary>Use the CDF</summary><div><p>$\max\le k$ iff all three are $\le k$: $P(X\le k) = (k/10)^3$ by independence. Then $p_X(k) = P(X\le k) - P(X\le k-1) = \dfrac{k^3 - (k-1)^3}{1000}$ for $k\in\{1, \dots, 10\}$: $\frac1{1000}, \frac7{1000}, \frac{19}{1000}, \dots, \frac{271}{1000}$. (Mean $\approx7.98$.)</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>For a max (or min), go through $P(X\le k)$ (or $P(X &gt; k)$), where independence turns "all of them" into a product. Then take differences to get the p.m.f.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: coupon collecting, simulated</div>
+    <svg id="ccSvg" viewBox="0 0 640 260" role="img" aria-label="Histogram of simulated coupon-collection times with the expected value marked"></svg>
+    <div class="controls">
+      <label>N types <input type="range" id="ccN" min="2" max="60" step="1" value="10" data-out="ccNv" data-fmt="int"><span class="val" id="ccNv"></span></label>
+      <button class="btn primary" id="ccGo">Simulate 2,000 collections</button>
+    </div>
+    <div class="caption" id="ccOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each run draws random coupons until all $N$ types appear. The dashed line is $\E T = NH_N$. What to notice: the distribution is right-skewed, because occasionally the last type takes a very long time to show up, and the sample mean lands near $NH_N$, which grows a bit faster than linearly in $N$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">5. Recap</h2>
+  <ol>
+    <li>$p_{X,Y}(x, y) = P(X = x\cap Y = y)$; marginals are row/column sums; conditionals are rescaled rows; independence means every cell equals the product of its marginals.</li>
+    <li>$\E\sum X_i = \sum\E X_i$ always; count with indicators (hats: 1; coupons: $NH_N$).</li>
+    <li>Condition on the first step to get an equation for an expectation (miner: 15 hours; geometric: $1/p$).</li>
+    <li>Independent Poissons add; the max goes through the CDF.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: joint table ----------
+  (() => {
+    const svg = document.getElementById("jtSvg"), M = document.getElementById("jtM"), out = document.getElementById("jtOut");
+    const c = {"1,1":1601, "1,0":162527, "0,1":510, "0,0":412368}, N = 577006;
+    const px = {1:(c["1,1"] + c["1,0"]) / N, 0:(c["0,1"] + c["0,0"]) / N}, py = {1:(c["1,1"] + c["0,1"]) / N, 0:(c["1,0"] + c["0,0"]) / N};
+    function draw() {
+      svg.innerHTML = ""; const m = M.value;
+      const val = (x, y) => m === "joint" ? c[x + "," + y] / N : m === "row" ? c[x + "," + y] / N / px[x] : px[x] * py[y];
+      const ox = 170, oy = 50, cw = 170, ch = 70;
+      T(svg, ox + cw / 2, oy - 12, "Y = 1 (fatal)", {"font-size":12.5, "font-weight":700}); T(svg, ox + cw * 1.5, oy - 12, "Y = 0 (non-fatal)", {"font-size":12.5, "font-weight":700});
+      [[1, "X = 1 (no belt)"], [0, "X = 0 (belt)"]].forEach(([x, lab], i) => {
+        T(svg, ox - 10, oy + i * ch + ch / 2 + 4, lab, {"font-size":12.5, "font-weight":700, "text-anchor":"end"});
+        [1, 0].forEach((y, j) => { const v = val(x, y), cx = ox + j * cw, cy = oy + i * ch;
+          const shade = y === 1 ? Math.min(1, v / (m === "row" ? 0.012 : 0.003)) : Math.min(1, v / (m === "row" ? 1 : 0.75));
+          svg.appendChild(SG.el("rect", {x:cx, y:cy, width:cw - 4, height:ch - 4, rx:6, fill: y === 1 ? "var(--rose)" : "var(--accent)", opacity:0.12 + 0.6 * shade}));
+          T(svg, cx + cw / 2 - 2, cy + ch / 2 + 2, v.toFixed(m === "joint" || m === "indep" ? 5 : 5), {"font-size":15, "font-family":"var(--mono)", "font-weight":700});
+          if (m === "joint") T(svg, cx + cw / 2 - 2, cy + ch / 2 + 20, c[x + "," + y].toLocaleString(), {"font-size":11, fill:"var(--ink-mute)"});
+        });
+        if (m !== "row") T(svg, ox + 2 * cw + 50, oy + i * ch + ch / 2 + 4, "p_X = " + px[x].toFixed(4), {"font-size":12, fill:"var(--ink-soft)"});
+        else T(svg, ox + 2 * cw + 50, oy + i * ch + ch / 2 + 4, "row sums to 1", {"font-size":12, fill:"var(--ink-soft)"});
+      });
+      if (m !== "row") [1, 0].forEach((y, j) => T(svg, ox + j * cw + cw / 2, oy + 2 * ch + 22, "p_Y = " + py[y].toFixed(5), {"font-size":12, fill:"var(--ink-soft)"}));
+      out.textContent = m === "joint" ? `observed p(1,1) = ${(c["1,1"] / N).toFixed(5)} · p_X(1)p_Y(1) = ${(px[1] * py[1]).toFixed(5)} → dependent`
+        : m === "row" ? `P(fatal | no belt) = ${(c["1,1"] / N / px[1]).toFixed(5)} · P(fatal | belt) = ${(c["0,1"] / N / px[0]).toFixed(5)} · ratio ${((c["1,1"] / N / px[1]) / (c["0,1"] / N / px[0])).toFixed(2)}`
+        : `if independent, p(1,1) would be ${(px[1] * py[1]).toFixed(5)}; observed ${(c["1,1"] / N).toFixed(5)}`;
+    }
+    M.addEventListener("change", draw); draw();
+  })();
+
+  // ---------- Figure 2: coupon collector ----------
+  (() => {
+    const svg = document.getElementById("ccSvg"), Ns = document.getElementById("ccN"), out = document.getElementById("ccOut");
+    function sim() {
+      const N = +Ns.value, R = 2000, ts = [];
+      for (let r = 0; r < R; r++) { const seen = new Uint8Array(N); let k = 0, t = 0; while (k < N) { const c = Math.floor(Math.random() * N); t++; if (!seen[c]) { seen[c] = 1; k++; } } ts.push(t); }
+      let H = 0; for (let k = 1; k <= N; k++) H += 1 / k; const E = N * H;
+      const lo = Math.min(...ts), hi = Math.max(...ts), nb = 40, bw = Math.max(1, Math.ceil((hi - lo + 1) / nb)), bins = Array(Math.ceil((hi - lo + 1) / bw)).fill(0);
+      ts.forEach(t => bins[Math.floor((t - lo) / bw)]++);
+      svg.innerHTML = ""; const x0 = 50, x1 = 620, y0 = 220, mx = Math.max(...bins), X = v => x0 + (v - lo) / (hi - lo + 1) * (x1 - x0);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      bins.forEach((b, i) => svg.appendChild(SG.el("rect", {x:X(lo + i * bw), y:y0 - b / mx * 180, width:Math.max(1, X(lo + (i + 1) * bw) - X(lo + i * bw) - 1), height:b / mx * 180, fill:"var(--accent)", opacity:0.75})));
+      svg.appendChild(SG.el("line", {x1:X(E), y1:20, x2:X(E), y2:y0, stroke:"var(--gold)", "stroke-dasharray":"6 4", "stroke-width":2}));
+      T(svg, X(E), 15, "N·H_N = " + E.toFixed(1), {"font-size":12, fill:"var(--gold)", "font-weight":700});
+      [lo, Math.round((lo + hi) / 2), hi].forEach(v => T(svg, X(v), y0 + 16, String(v), {"font-size":10.5, fill:"var(--ink-mute)"}));
+      T(svg, 335, y0 + 34, "coupons needed to collect all N types", {"font-size":11.5, fill:"var(--ink-mute)"});
+      const mean = ts.reduce((a, b) => a + b) / R;
+      out.textContent = `N = ${N} · simulated mean ${mean.toFixed(2)} · N·H_N = ${E.toFixed(2)} · range ${lo}–${hi}`;
+    }
+    Ns.addEventListener("input", sim); document.getElementById("ccGo").addEventListener("click", sim); sim();
+  })();
+});
+</script>
+</body>
+</html>

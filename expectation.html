@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expectation · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="expectation">
+<main>
+
+  <div class="eyebrow">Part III · Chapter 10 · Lectures 18–20, HO5</div>
+  <h1>Expectation: the average value of a random variable</h1>
+  <p class="subtitle">The definition, the "fair price" intuition, the cases where it's infinite or undefined, the theorem for $\E f(X)$ with the lecture's four-step proof, linearity, indicators,
+  and all four Handout 5 problems, including the quiz-order decision, the roulette "winning strategy" and the St. Petersburg paradox.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="definition">1. The definition</h2>
+
+  <p>A p.m.f. is a whole table of numbers. Often you want a single number that summarises it: what you'd get "on average". A weighted average does that, with each value weighted by how likely it is.</p>
+
+  <div class="box defn"><span class="label">Expected value</span>
+    <p>The <strong>expected value</strong> (expectation, mean) of a discrete random variable $X$ is the number</p>
+    $$ \E(X) = \sum_{x\in\operatorname{ran}(X)}x\cdot p_X(x), $$
+    <p>a <strong>weighted average</strong> of the possible values, with weights $p_X(x)$. It's a number, not a random variable.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="box example"><span class="label">Bernoulli</span>
+      <p>$X\sim\text{Bern}(p)$: $\E X = 1\cdot p + 0\cdot(1-p) = p$.</p>
+      <p>If $p = 0.3$, $\E X = 0.3$, which is <strong>not a possible value</strong> of $X$. Remark from lecture: $\E(X)$ doesn't have to be in $\operatorname{ran}(X)$. The average family has 2.4 children; no family does.</p>
+    </div>
+    <div class="box example"><span class="label">Bin(2, 3/4) (lecture 19)</span>
+      <p>$\E X = 0\cdot\frac1{16} + 1\cdot\frac6{16} + 2\cdot\frac9{16} = \frac{24}{16} = \frac32$.</p>
+      <p>That's $np = 2\cdot\frac34$. In general $X\sim\text{Bin}(n, p)\Rightarrow\E X = np$; chapter 11 proves it.</p>
+    </div>
+  </div>
+
+  <div class="box intuition"><span class="label">Two ways to think about it</span>
+    <p><strong>A fair price.</strong> Expected value is the price at which a bet is fair. The lecture's example: a game pays $X = 2, 1, -1$ dollars, each with probability $\frac13$. $\E X = \frac{2 + 1 - 1}{3} = \frac23$, so paying $\frac23$ dollars to play would make it fair: on average neither side gains.</p>
+    <p><strong>A long-run average.</strong> Play many independent rounds and the average of your winnings settles near $\E X$, when $\E X$ exists. Figure 1 shows it settling, and also shows the cases where it doesn't.</p>
+  </div>
+
+  <h3>When the expectation is infinite or undefined</h3>
+  <p>The sum in the definition can fail to be an ordinary number:</p>
+  <ul>
+    <li><strong>$\E X = \infty$ (or $-\infty$).</strong> HO5 Q3 below: values $2, 4, 8, \dots$ with probabilities $\frac12, \frac14, \frac18, \dots$ give terms $1 + 1 + 1 + \cdots = \infty$.</li>
+    <li><strong>$\E X$ undefined.</strong> The lecture's example: $p_X(x) = 2^{-k}$ at $x = 2^k(-1)^k$, $k = 1, 2, \dots$, i.e. values $-2, 4, -8, 16, \dots$ with probabilities $\frac12, \frac14, \frac18, \frac1{16}, \dots$. The terms $x\,p_X(x)$ are $-1, +1, -1, +1, \dots$.
+    The positive terms add to $+\infty$ and the negative ones to $-\infty$, and $\infty - \infty$ has no meaning. (Rearranging the terms could make the partial sums approach anything, so no single answer is "the" sum.)</li>
+  </ul>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the running average of independent draws, and when it fails to settle</div>
+    <svg id="raSvg" viewBox="0 0 640 300" role="img" aria-label="Running average of simulated draws on a log-scale x axis, with the expected value marked"></svg>
+    <div class="controls">
+      <label>X is
+        <select id="raD">
+          <option value="die" selected>a fair die (E = 3.5)</option>
+          <option value="bet">the lecture's bet: 2, 1, −1 (E = 2/3)</option>
+          <option value="roul">HO5 Q2 roulette strategy (E ≈ −0.108)</option>
+          <option value="stp">St. Petersburg, HO5 Q3 (E = ∞)</option>
+          <option value="alt">lecture's undefined example</option>
+        </select></label>
+      <button class="btn primary" id="raGo">New 100,000 draws</button>
+    </div>
+    <div class="caption" id="raOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The line is $\frac1n(X_1 + \cdots + X_n)$ after $n$ independent draws, on a log-scale $n$ axis; the dashed line is $\E X$ when it exists. What to notice: for the die, the bet and the roulette strategy, the average settles near $\E X$. For St. Petersburg it spikes up whenever a rare huge payout lands, decays slowly in between, and never settles; over longer and longer runs the spikes keep getting bigger. For the undefined example it lurches up and down, ever more violently. Click "New" a few times: those two look different on every run.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="function">2. The expectation of a function of X</h2>
+
+  <p>Chapter 4 showed how to find the p.m.f. of $Y = f(X)$. To get $\E Y$ you could do that first and then average. The theorem says you don't have to.</p>
+
+  <div class="box defn"><span class="label">Theorem: expectation of a function</span>
+    <p>For any function $f$ and $Y = f(X)$,</p>
+    $$ \E Y = \E f(X) = \sum_{x\in\operatorname{ran}(X)}f(x)\,p_X(x). $$
+    <p>Average $f(x)$ using $X$'s weights. There's no need to find $p_Y$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the lecture's four steps)</span>
+    $$ \begin{aligned} \E Y &amp;= \sum_{y\in\operatorname{ran}(Y)}y\,p_Y(y) &amp;&amp;\text{definition}\\
+    &amp;\overset{①}= \sum_{y}y\Big[\sum_{\substack{x\in\operatorname{ran}(X)\\ f(x) = y}}p_X(x)\Big] &amp;&amp;\text{p.m.f. of } f(X)\text{ (chapter 4)}\\
+    &amp;\overset{②}= \sum_{y}\sum_{\substack{x: f(x) = y}}y\,p_X(x) &amp;&amp;\text{move } y \text{ inside}\\
+    &amp;\overset{③}= \sum_{y}\sum_{\substack{x: f(x) = y}}f(x)\,p_X(x) &amp;&amp;y = f(x)\text{ on those terms}\\
+    &amp;\overset{④}= \sum_{x\in\operatorname{ran}(X)}f(x)\,p_X(x) &amp;&amp;\text{every } x \text{ appears in exactly one } y\text{-group} \end{aligned} $$
+    <p>Step ④ is the key: grouping the $x$'s by their value of $f$ and then summing over all groups is the same as summing over all $x$ once.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake: E f(X) = f(E X)</span>
+    <p>In general $\E f(X)\ne f(\E X)$. Example: $X$ uniform on $\{-1, 1\}$. $\E X = 0$, so $(\E X)^2 = 0$, but $X^2 = 1$ always, so $\E X^2 = 1$. The exception is linear functions (next section). Chapter 12's variance is built on exactly this gap: $\E X^2 - (\E X)^2$.</p>
+  </div>
+
+  <h3>Linearity</h3>
+  <div class="box defn"><span class="label">Linearity of expectation</span>
+    <p>If $Y = aX + b$ with $a, b\in\R$ non-random constants, then</p>
+    $$ \E Y = a\,\E X + b. $$
+  </div>
+  <div class="box proof"><span class="label">Proof (the lecture's exercise)</span>
+    <p>Use the theorem with $f(x) = ax + b$:</p>
+    $$ \E(aX + b) = \sum_x(ax + b)p_X(x) = a\underbrace{\sum_x x\,p_X(x)}_{\E X} + b\underbrace{\sum_x p_X(x)}_{=1} = a\,\E X + b.\qquad\blacksquare $$
+    <p>(The lecture hints at another route: for $a\ne0$, $x\mapsto ax + b$ is a bijection, so $p_Y(ax + b) = p_X(x)$ and you can substitute directly. A more general form, $\E(X + Y) = \E X + \E Y$, comes later.)</p>
+  </div>
+
+  <h3>Indicators: probability is an expectation</h3>
+  <p>For a set $A\subseteq\operatorname{ran}(X)$, the <strong>indicator</strong> $\1(X\in A)$ is 1 if $X\in A$ and 0 otherwise. By the theorem,</p>
+  $$ \E\big[\1(X\in A)\big] = \sum_{x}\1(x\in A)\,p_X(x) = \sum_{x\in A}p_X(x) = P(X\in A). $$
+  <p>The expectation of an indicator is the probability of its event. That turns probability questions into expectation questions, a trick HO6 uses to great effect (chapter 13).</p>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$X$ takes values $-1, 0, 2$ with probabilities $0.2, 0.5, 0.3$. What is $\E(X^2)$?</div>
+    <button class="opt">$0.16$</button>
+    <button class="opt">$0.4$</button>
+    <button class="opt">$1.4$</button>
+    <button class="opt">$0.16 + 1.2$</button>
+    <div class="why"><strong>Why:</strong> $\E X^2 = (-1)^2(0.2) + 0^2(0.5) + 2^2(0.3) = 0.2 + 1.2 = 1.4$. Option A is $(\E X)^2 = 0.4^2$, the $f(\E X)$ mistake. Option B is $\E X$. Option D mixes the two.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="handout-5">3. Handout 5, worked</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO5 Q1</span>Which question first?</div>
+    <div class="g-body"><p>A quiz game has two questions. Q1: answered correctly with probability 0.8, prize <span>$</span>100. Q2: probability 0.5, prize <span>$</span>200. If the first question attempted is wrong, the game ends; if it's right, you may attempt the other. Which question should you attempt first to maximise expected winnings?</p></div>
+    <details class="step"><summary>Step 1: Set up X (lecture)</summary><div><p>$X$ = total prize. $\operatorname{ran}(X) = \{0, 100, 200, 300\}$. The p.m.f. depends on the order.</p></div></details>
+    <details class="step"><summary>Step 2: Q1 first (lecture)</summary><div><p>$p_X(0) = 0.2$ (Q1 wrong). $p_X(100) = 0.8\times0.5 = 0.4$ (Q1 right, Q2 wrong). $p_X(300) = 0.8\times0.5 = 0.4$ (both right). $p_X(200) = 0$. So $\E X = 100(0.4) + 300(0.4) = 160$.</p></div></details>
+    <details class="step"><summary>Step 3: Q2 first (the lecture's exercise)</summary><div><p>$p_X(0) = 0.5$. $p_X(200) = 0.5\times0.2 = 0.1$ (Q2 right, Q1 wrong). $p_X(300) = 0.5\times0.8 = 0.4$. So $\E X = 200(0.1) + 300(0.4) = 140$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the general rule</summary><div><p>Answer Q1 first: $\$160 &gt; \$140$. In general, answer question $i$ first when $\frac{p_iv_i}{1 - p_i}$ is larger (expected prize per unit of "risk of ending the game"): Q1 gives $\frac{0.8\cdot100}{0.2} = 400$, Q2 gives $\frac{0.5\cdot200}{0.5} = 200$. The safer question goes first, because failing it ends the game cheaply. (The lecture labels this a tiny Markov decision process.)</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO5 Q2</span>A "winning" roulette strategy</div>
+    <div class="g-body"><p>Bet <span>$</span>1 on red; red has probability $\frac{18}{38}$. If you win, quit with <span>$</span>1 profit. If you lose (probability $\frac{20}{38}$), bet <span>$</span>1 on red on each of the next two spins, then quit. $X$ = winnings. (a) $P(X &gt; 0)$? (b) $\E X$? (c) Is it a winning strategy?</p></div>
+    <details class="step"><summary>Step 1: The range (lecture)</summary><div><p>Win first: $+1$. Lose first ($-1$), then two more bets: win both $+1$, split $-1$, lose both $-3$. So $\operatorname{ran}(X) = \{-3, -1, 1\}$; $+3$ is impossible (the lecture crossed it out).</p></div></details>
+    <details class="step"><summary>Step 2: The p.m.f. (exercise)</summary><div><p>Write $w = \frac{18}{38}$, $\ell = \frac{20}{38}$.<br>
+      $p_X(1) = w + \ell w^2 = \frac{4059}{6859}\approx0.5918$<br>
+      $p_X(-1) = \ell\cdot2w\ell = \frac{1800}{6859}\approx0.2624$<br>
+      $p_X(-3) = \ell^3 = \frac{1000}{6859}\approx0.1458$. These sum to 1 ✓.</p></div></details>
+    <details class="step"><summary>(a) and (b)</summary><div><p>(a) $P(X &gt; 0) = p_X(1)\approx0.592$. You win more often than not!<br>(b) $\E X = 1(0.5918) - 1(0.2624) - 3(0.1458) = -\frac{39}{361}\approx-0.108$ dollars.</p></div></details>
+    <details class="step"><summary>(c) The takeaway</summary><div><p>No. It wins 59% of the time but loses <span>$</span>0.108 per play on average, because the losses (up to <span>$</span>3) are bigger than the wins (always <span>$</span>1). <strong>Probability of winning and expected winnings are different questions.</strong> Figure 1's roulette option shows the running average drifting below zero.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO5 Q3</span>The St. Petersburg paradox</div>
+    <div class="g-body"><p>Toss a fair coin until the first tail. If it appears on toss $n$, you win $2^n$ dollars. (a) Show $\E X = \infty$. (b) Would you pay <span>$</span>1,000 to play? (c) Would you pay <span>$</span>10,000 per game if you could play as many games as you like and settle up only when you stop?</p></div>
+    <details class="step"><summary>(a) (lecture)</summary><div><p>$\operatorname{ran}(X) = \{2, 4, 8, \dots\}$ with $P(X = 2^k) = 2^{-k}$. $\E X = \sum_{k\ge1}2^k\cdot2^{-k} = 1 + 1 + 1 + \cdots = \infty$.</p></div></details>
+    <details class="step"><summary>(b) (lecture)</summary><div><p>No! $P(X &gt; 1000) = P(\text{first tail on toss}\ge10) = \sum_{k\ge10}2^{-k} = 2^{-9}\approx0.002$. You'd lose money with probability about 99.8%. The infinite expectation comes entirely from astronomically rare, astronomically large payouts.</p></div></details>
+    <details class="step"><summary>(c) the part left open in lecture</summary><div><p>The lecture's comment is that you can't just follow $\E X$ here, for two reasons: ① <strong>boundedness</strong> (no casino can pay $2^{50}$ dollars, so the real game has a finite expectation) and ② <strong>variability</strong> (the outcome is wildly spread out).
+    For (c): in the idealised maths, yes, eventually. Because $\E X = \infty$, the average payout per game grows without bound as you play more games, so it eventually exceeds any fixed fee. But it grows very slowly: after $n$ games the average payout is typically around $\log_2 n$ dollars. Averaging <span>$</span>10,000 per game needs on the order of $2^{10{,}000}$ games, far more than could ever be played. Practically: no.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO5 Q4</span>Installing gearboxes</div>
+    <div class="g-body"><p>A gearbox installs in 1 minute if properly drilled and 10 minutes if not. 20 are in stock, 2 badly drilled. 5 are chosen at random. $X$ = number that fit properly. (a) Write $p_X(x)$ with its range. (b) $P(\text{all 5 fit})$? (c) Expected installation time?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Without replacement from 18 good + 2 bad: $X\sim\text{HG}(r = 18, b = 2, n = 5)$. Range: $\max(0, 5-2) = 3$ to $\min(18, 5) = 5$, so $\{3, 4, 5\}$. $p_X(x) = \binom{18}{x}\binom2{5-x}/\binom{20}5$: $p_X(3) = \frac1{19}$, $p_X(4) = \frac{15}{38}$, $p_X(5) = \frac{21}{38}$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>$p_X(5) = \binom{18}5/\binom{20}5 = 8568/15504 = \frac{21}{38}\approx0.553$.</p></div></details>
+    <details class="step"><summary>(c) a function of X, then linearity (lecture)</summary><div><p>Time $Y = 1\cdot X + 10(5 - X) = 50 - 9X$ minutes. By linearity, $\E Y = 50 - 9\,\E X$. $\E X = 3\cdot\frac1{19} + 4\cdot\frac{15}{38} + 5\cdot\frac{21}{38} = \frac92$ (or use $\E X = n\frac{r}{r+b} = 5\cdot\frac{18}{20} = 4.5$ from chapter 11). So $\E Y = 50 - 40.5 = 9.5$ minutes.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Write the quantity you care about as a function of a standard random variable, then use linearity. You never need the p.m.f. of $Y$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>$\E X = \sum_x x\,p_X(x)$, a weighted average and the fair price of a bet. It need not be a possible value.</li>
+    <li>It can be $\pm\infty$ (St. Petersburg) or undefined ($\infty - \infty$).</li>
+    <li>$\E f(X) = \sum_x f(x)p_X(x)$, and in general $\E f(X)\ne f(\E X)$.</li>
+    <li>Linearity: $\E(aX + b) = a\E X + b$. Indicator: $\E\1(X\in A) = P(X\in A)$.</li>
+    <li>Winning probability ≠ expected winnings (roulette); infinite expectation ≠ worth any price (St. Petersburg).</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  (() => {
+    const svg = document.getElementById("raSvg"), D = document.getElementById("raD"), out = document.getElementById("raOut");
+    const w = 18 / 38;
+    const gens = {
+      die: [() => 1 + Math.floor(Math.random() * 6), 3.5],
+      bet: [() => [2, 1, -1][Math.floor(Math.random() * 3)], 2 / 3],
+      roul: [() => { if (Math.random() < w) return 1; let s = -1; for (let i = 0; i < 2; i++) s += Math.random() < w ? 1 : -1; return s; }, -39 / 361],
+      stp: [() => { let k = 1; while (Math.random() < 0.5 && k < 60) k++; return Math.pow(2, k); }, Infinity],
+      alt: [() => { let k = 1; while (Math.random() < 0.5 && k < 60) k++; return Math.pow(2, k) * (k % 2 ? -1 : 1); }, NaN],
+    };
+    function run() {
+      const [g, E] = gens[D.value], N = 100000, pts = []; let s = 0;
+      for (let i = 1; i <= N; i++) { s += g(); const lg = Math.log10(i); if (i < 20 || Math.abs(lg * 60 - Math.round(lg * 60)) < 1e-9 || i % Math.max(1, Math.floor(i / 300)) === 0) pts.push([i, s / i]); }
+      svg.innerHTML = "";
+      const vals = pts.map(p => p[1]).filter(v => isFinite(v));
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (isFinite(E)) { lo = Math.min(lo, E); hi = Math.max(hi, E); }
+      if (D.value === "die") { lo = 1; hi = 6; }
+      if (D.value === "bet" || D.value === "roul") { lo = Math.min(lo, -1.5); hi = Math.max(hi, 2); }
+      const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+      const x0 = 70, x1 = 620, y0 = 250, y1 = 20, X = n => x0 + Math.log10(n) / 5 * (x1 - x0), Y = v => y0 - (v - lo) / (hi - lo) * (y0 - y1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"})); svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0, y2:y1, stroke:"var(--line-2)"}));
+      [1, 10, 100, 1000, 10000, 100000].forEach(n => T(svg, X(n), y0 + 16, n.toLocaleString(), {"font-size":10.5, fill:"var(--ink-mute)"}));
+      T(svg, (x0 + x1) / 2, y0 + 36, "number of draws n (log scale)", {"font-size":11.5, fill:"var(--ink-mute)"});
+      for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; T(svg, x0 - 8, Y(v) + 4, Math.abs(v) >= 1000 ? v.toExponential(1) : v.toFixed(2), {"font-size":10, fill:"var(--ink-mute)", "text-anchor":"end"}); }
+      if (isFinite(E)) { svg.appendChild(SG.el("line", {x1:x0, y1:Y(E), x2:x1, y2:Y(E), stroke:"var(--gold)", "stroke-dasharray":"6 4", "stroke-width":1.8})); T(svg, x1 - 4, Y(E) - 6, "E X", {"font-size":11.5, fill:"var(--gold)", "text-anchor":"end"}); }
+      let d = ""; pts.forEach(([n, v], i) => { d += (i ? "L" : "M") + X(n).toFixed(1) + "," + Y(v).toFixed(1); });
+      svg.appendChild(SG.el("path", {d, fill:"none", stroke:"var(--accent)", "stroke-width":1.8}));
+      const fin = pts[pts.length - 1][1];
+      out.textContent = `average after 100,000 draws = ${Math.abs(fin) >= 1e4 ? fin.toExponential(3) : fin.toFixed(4)} · E X = ${isFinite(E) ? E.toFixed(4) : (isNaN(E) ? "undefined" : "∞")}`;
+    }
+    D.addEventListener("change", run); document.getElementById("raGo").addEventListener("click", run); run();
+  })();
+});
+</script>
+</body>
+</html>

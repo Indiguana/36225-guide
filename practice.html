@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed Practice Exam · 36-225 Exam 2 Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="practice">
+<main>
+
+  <div class="eyebrow">Exam prep</div>
+  <h1>Mixed practice exam</h1>
+  <p class="subtitle">Thirteen new problems covering everything up to the Exam 2 cutoff, in roughly the order the material was taught, plus a rapid-fire "name that distribution" drill.
+  Work each one on paper before opening the steps. The final step of each says which idea the problem was testing, so you know which chapter to revisit if you missed it.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="drill">1. Drill: name that distribution</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: flash cards: pick the distribution and parameters</div>
+    <svg id="fcSvg" viewBox="0 0 640 250" role="img" aria-label="A scenario card with four answer buttons"></svg>
+    <div class="controls">
+      <button class="btn primary" id="fcNext">Next card</button>
+      <button class="btn" id="fcReset">Reset score</button>
+    </div>
+    <div class="caption" id="fcOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Click an answer on the card. Cards come in a shuffled order and each one says why after you answer. What to notice: most wrong answers come from one of three slips: counting trials vs successes, missing "without replacement", or using the failure probability as $p$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="part-1">2. Events: independence and conditioning</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P1</span>Recover a probability from independence</div>
+    <div class="g-body"><p>$A\perp\!\!\!\perp B$, $P(A) = 0.4$, $P(A\cup B) = 0.7$. Find $P(B)$.</p></div>
+    <details class="step"><summary>Step 1: What do we know?</summary><div><p>Inclusion–exclusion plus independence: $P(A\cup B) = P(A) + P(B) - P(A)P(B)$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$0.4 + b - 0.4b = 0.7\Rightarrow0.6b = 0.3\Rightarrow P(B) = 0.5$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Using $P(A\cap B) = P(A)P(B)$ inside inclusion–exclusion (chapter 2).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P2</span>Pairwise or mutual?</div>
+    <div class="g-body"><p>Roll two fair dice. $A$ = first roll even, $B$ = second roll even, $C$ = sum even. Are $A, B, C$ pairwise independent? Mutually independent?</p></div>
+    <details class="step"><summary>Step 1: Singles and pairs</summary><div><p>$P(A) = P(B) = P(C) = \frac12$. $A\cap B$ (both even): $\frac14$ ✓. $A\cap C$: first even and sum even forces second even, so it's both even: $\frac14$ ✓. Likewise $B\cap C = \frac14$ ✓.</p></div></details>
+    <details class="step"><summary>Step 2: The triple</summary><div><p>$A\cap B\cap C$ = both even (then the sum is automatically even) $= \frac14\ne\frac18$.</p></div></details>
+    <details class="step"><summary>Answer &amp; what it tested</summary><div><p>Pairwise yes, mutually no. Any two of the events determine the third. Same structure as the lecture's two-coin example (chapter 2, §3).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P3</span>A machine fault as a hidden cause</div>
+    <div class="g-body"><p>A machine is faulty with probability 0.1. If faulty, each item is defective with probability 0.3; if not, 0.02. Items are conditionally independent given the machine's state. Two items are inspected. Find $P(\text{first defective})$, $P(\text{both defective})$, and $P(\text{second defective}\mid\text{first defective})$.</p></div>
+    <details class="step"><summary>Step 1: LoTP for one item</summary><div><p>$P(D_1) = 0.1(0.3) + 0.9(0.02) = 0.048$.</p></div></details>
+    <details class="step"><summary>Step 2: Both, multiplying inside each case</summary><div><p>$P(D_1\cap D_2) = 0.1(0.3^2) + 0.9(0.02^2) = 0.009 + 0.00036 = 0.00936$. Not $0.048^2 = 0.0023$.</p></div></details>
+    <details class="step"><summary>Answer &amp; what it tested</summary><div><p>$P(D_2\mid D_1) = 0.00936/0.048 = 0.195$, four times the unconditional 0.048, because one defect is evidence of a fault. Conditional independence ≠ independence (chapter 3).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="part-2">3. Random variables and named distributions</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P4</span>p.m.f. of a function</div>
+    <div class="g-body"><p>$X\sim\text{Unif}\{-2, -1, 0, 1, 2\}$ and $Y = X^2$. Give $p_Y$ with its range, then $\E Y$.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\operatorname{ran}(Y) = \{0, 1, 4\}$; $p_Y(0) = \frac15$, $p_Y(1) = \frac25$, $p_Y(4) = \frac25$. $\E Y = 0 + \frac25 + \frac85 = 2$, the same as $\sum x^2p_X(x) = \frac{4+1+0+1+4}5$ directly.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>$p_Y(y) = \sum_{x:f(x) = y}p_X(x)$ (chapter 4), and that $\E f(X)$ needs no $p_Y$ (chapter 10). Also: $\E X = 0$, so $V(X) = \E X^2 = 2$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P5</span>Guessing on 8 questions</div>
+    <div class="g-body"><p>8 multiple-choice questions with 4 options each, all guessed independently. $P(\text{at least 6 right})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$X\sim\text{Bin}(8, \frac14)$. $P(X\ge6) = \sum_{k=6}^8\binom8k(\frac14)^k(\frac34)^{8-k}\approx0.00385 + 0.00037 + 0.00002\approx0.0042$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>The four binomial checks, then a short tail sum (chapter 5).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P6</span>Free throws until the first miss</div>
+    <div class="g-body"><p>A player makes each free throw with probability 0.7, independently. (a) $P(\text{first miss is on shot 5})$? (b) Given the first 3 shots went in, $P(\text{the first miss comes after shot 5})$?</p></div>
+    <details class="step"><summary>Step 1: What's the "success"?</summary><div><p>We're waiting for a <em>miss</em>, so a miss is the success: $p = 0.3$, $X\sim\text{Geom}(0.3)$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>(a) $0.7^4(0.3)\approx0.0720$. (b) $P(X &gt; 5\mid X &gt; 3) = P(X &gt; 2) = 0.7^2 = 0.49$ by memorylessness.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Choosing $p$ as the probability of the event you're waiting for, and the tail formula plus memorylessness (chapter 6).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P7</span>The third miss</div>
+    <div class="g-body"><p>Same player. $P(\text{the 3rd miss is on shot 10})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\text{NB}(3, 0.3)$ at 10: $\binom92(0.3)^3(0.7)^7 = 36\times0.027\times0.7^7\approx0.0800$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>$\binom{x-1}{r-1}$, not $\binom xr$: shot 10 is forced to be the 3rd miss (chapter 6).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P8</span>A 6/49 lottery</div>
+    <div class="g-body"><p>6 numbers are drawn from 1–49 without replacement; you picked 6. $P(\text{exactly 3 of yours are drawn})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Your 6 numbers are the "red" balls, the other 43 are "blue", 6 drawn: $\text{HG}(6, 43, 6)$. $\dfrac{\binom63\binom{43}3}{\binom{49}6} = \dfrac{20\times12341}{13{,}983{,}816}\approx0.0177$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Spotting a two-type finite population sampled without replacement (chapter 7). The binomial approximation would be poor here: $r = 6 = n$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P9</span>Emails</div>
+    <div class="g-body"><p>Emails arrive as a Poisson process at 6 per hour, and each is spam with probability $\frac13$ independently. (a) $P(\text{no email in 20 minutes})$? (b) $P(\text{exactly 3 emails in 30 minutes})$? (c) $P(\text{no spam in an hour})$?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>(a) Scaling: $\text{Pois}(6\cdot\frac13) = \text{Pois}(2)$, so $e^{-2}\approx0.135$. (b) $\text{Pois}(3)$: $e^{-3}\frac{3^3}{3!} = 4.5e^{-3}\approx0.224$. (c) Thinning: spam per hour $\sim\text{Pois}(6\cdot\frac13) = \text{Pois}(2)$, so $e^{-2}\approx0.135$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Scaling and thinning (chapter 8). (a) and (c) have the same answer for different reasons.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P10</span>A rare reaction: exact vs Poisson</div>
+    <div class="g-body"><p>1000 people get a vaccine; each independently has a rare reaction with probability 0.002. $P(\text{at most 1 reaction})$, exactly and by the Poisson approximation?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Exact $\text{Bin}(1000, 0.002)$: $0.998^{1000} + 1000(0.002)(0.998)^{999}\approx0.40573$. Poisson with $\lambda = np = 2$: $e^{-2}(1 + 2) = 3e^{-2}\approx0.40601$. They agree to about 0.0003.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>The $n$ large, $p$ small regime where Bin ≈ Pois(np) (chapter 8, Figure 1).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="part-3">4. Expectation and variance</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P11</span>A fair price</div>
+    <div class="g-body"><p>Roll a fair die and win $(X - 3)^2$ dollars. What price makes the game fair?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\E(X-3)^2 = \frac{4 + 1 + 0 + 1 + 4 + 9}{6} = \frac{19}6\approx\$3.17$. Not $(\E X - 3)^2 = 0.25$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>$\E f(X) = \sum f(x)p_X(x)$ and $\E f(X)\ne f(\E X)$ (chapter 10).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P12</span>Linear transformations</div>
+    <div class="g-body"><p>$X\sim\text{Bin}(20, 0.3)$. Find $\E(2X - 5)$, $V(2X - 5)$, $\text{SD}(2X - 5)$.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\E X = 6$, $V(X) = 20(0.3)(0.7) = 4.2$. $\E(2X - 5) = 7$; $V(2X - 5) = 4\times4.2 = 16.8$; $\text{SD}\approx4.10$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Linearity of $\E$, $V(aX + b) = a^2V(X)$, and the binomial formulas (chapters 11–12).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P13</span>Fair coin or biased coin?</div>
+    <div class="g-body"><p>A coin is either fair or biased with $P(H) = 0.8$, each with prior probability $\frac12$. It's flipped 10 times and shows 8 heads. $P(\text{biased}\mid\text{data})$?</p></div>
+    <details class="step"><summary>Step 1: Likelihoods</summary><div><p>Given the coin, the count is binomial. $P(8\mid\text{biased}) = \binom{10}8 0.8^8 0.2^2$; $P(8\mid\text{fair}) = \binom{10}8 0.5^{10}$. The $\binom{10}8$ cancels in Bayes.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$\dfrac{0.8^8\,0.2^2}{0.8^8\,0.2^2 + 0.5^{10}}\approx\dfrac{0.00671}{0.00671 + 0.00098}\approx0.873$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Combining a binomial likelihood with Bayes' rule (chapters 1 and 5), and noticing common factors that cancel.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Last one. $X\sim\text{Pois}(4)$. Which is $\E(X^2)$?</div>
+    <button class="opt">16</button>
+    <button class="opt">4</button>
+    <button class="opt">20</button>
+    <button class="opt">8</button>
+    <div class="why"><strong>Why:</strong> $\E X^2 = V(X) + (\E X)^2 = 4 + 16 = 20$ (chapter 12's $\lambda^2 + \lambda$). 16 is $(\E X)^2$, the $f(\E X)$ mistake; 4 is the variance alone.</div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const cards = [
+    ["A die is rolled 12 times. X = number of sixes.", ["Bin(12, 1/6)", "Geom(1/6)", "NB(12, 1/6)", "Pois(2)"], 0, "Fixed 12 rolls, independent, same p, counting successes."],
+    ["A die is rolled until the first six. X = number of rolls.", ["Bin(6, 1/6)", "Geom(1/6)", "Geom(5/6)", "NB(6, 1/6)"], 1, "Waiting for the first success; p is P(six), not P(not six)."],
+    ["Typos in a 300-page book average 1 per 50 pages. X = typos in the whole book.", ["Bin(300, 1/50)", "Pois(1/50)", "Pois(6)", "Geom(1/50)"], 2, "Rate 1 per 50 pages × 300 pages = λ = 6 (scaling)."],
+    ["A hand of 5 cards from a standard deck. X = number of aces.", ["Bin(5, 1/13)", "HG(4, 48, 5)", "HG(5, 47, 4)", "NB(4, 1/13)"], 1, "4 aces (red), 48 others (blue), 5 drawn without replacement."],
+    ["A salesperson calls until making the 3rd sale; each call sells with p = 0.2. X = number of calls.", ["NB(3, 0.2)", "Bin(3, 0.2)", "Geom(0.2)", "NB(0.2, 3)"], 0, "Fixed number of successes (3), counting trials. Order: NB(r, p)."],
+    ["Cars pass a sensor at 3 per minute. X = cars in the next 10 seconds.", ["Pois(3)", "Pois(30)", "Pois(0.5)", "Bin(10, 0.3)"], 2, "10 s = 1/6 min; λt = 3 × 1/6 = 0.5."],
+    ["A fair coin is tossed once; X = 1 if heads.", ["Bin(1, 1/2) = Bern(1/2)", "Geom(1/2)", "Unif[0, 1]", "Pois(1/2)"], 0, "One trial: Bernoulli, range {0, 1}."],
+    ["20 light bulbs, 4 defective. You test 5 at random (no replacement). X = defective ones found.", ["Bin(5, 0.2)", "HG(4, 16, 5)", "HG(16, 4, 5)", "NB(4, 0.2)"], 1, "Count defectives: r = 4 defective, b = 16 good, n = 5."],
+    ["Each of 1000 people has a 0.001 chance of winning, independently. X = winners (approximately).", ["Pois(1)", "Geom(0.001)", "Bin(1, 0.001)", "Pois(1000)"], 0, "n large, p small: Bin(1000, 0.001) ≈ Pois(np = 1)."],
+    ["Calls fail 30% of the time. You redial until connected. X = number of dials.", ["Geom(0.3)", "Geom(0.7)", "Bin(1, 0.7)", "NB(1, 0.3)"], 1, "Success = connected, probability 0.7."],
+  ];
+  let order = [], idx = -1, right = 0, done = 0, answered = false;
+  const svg = document.getElementById("fcSvg"), out = document.getElementById("fcOut");
+  const shuffle = () => { order = cards.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } };
+  function show(pick) {
+    svg.innerHTML = ""; const [q, opts, ans, why] = cards[order[idx]];
+    svg.appendChild(SG.el("rect", {x:20, y:10, width:600, height:70, rx:10, fill:"var(--bg-soft)", stroke:"var(--line-2)"}));
+    T(svg, 320, 50, q, {"font-size":13.5});
+    opts.forEach((o, i) => {
+      const x = 20 + (i % 2) * 305, y = 95 + Math.floor(i / 2) * 60, g = SG.el("g", {style: answered ? "" : "cursor:pointer"});
+      let stroke = "var(--accent)", fill = "var(--panel)";
+      if (answered && i === ans) { stroke = "var(--accent-2)"; fill = "var(--accent-2)"; }
+      if (answered && pick === i && i !== ans) { stroke = "var(--rose)"; fill = "var(--rose)"; }
+      g.appendChild(SG.el("rect", {x, y, width:295, height:48, rx:8, fill, "fill-opacity": answered && (i === ans || pick === i) ? 0.25 : 1, stroke, "stroke-width":1.8}));
+      const t = SG.el("text", {x:x + 147, y:y + 29, "text-anchor":"middle", fill:"var(--ink)", "font-size":14, "font-family":"var(--mono)"}); t.textContent = o; g.appendChild(t);
+      if (!answered) g.addEventListener("click", () => { answered = true; done++; if (i === ans) right++; show(i); });
+      svg.appendChild(g);
+    });
+    if (answered) T(svg, 320, 238, why, {"font-size":12.5, fill:"var(--ink-soft)"});
+    out.textContent = `card ${idx + 1} of ${cards.length} · score ${right}/${done}`;
+  }
+  function next() { idx++; if (idx >= order.length) { shuffle(); idx = 0; } answered = false; show(-1); }
+  document.getElementById("fcNext").addEventListener("click", next);
+  document.getElementById("fcReset").addEventListener("click", () => { right = done = 0; shuffle(); idx = -1; next(); });
+  shuffle(); next();
+});
+</script>
+</body>
+</html>
