@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formula Sheet · 36-225 Exam 2 Guide</title>
+<title>Formula Sheet · 36-225 Final Exam Guide</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,7 +12,7 @@
 
   <div class="eyebrow">Reference</div>
   <h1>Formula sheet</h1>
-  <p class="subtitle">Everything on Exam 2 on one page, plus a calculator for checking your hand-worked answers. Each line links back to the chapter that explains it.</p>
+  <p class="subtitle">Everything for the cumulative final on one page: the Exam 2 material (sections 1–4) and everything after it (sections 5–9), plus a calculator for checking hand-worked answers. Each line links back to the chapter that explains it.</p>
 
   <div data-toc></div>
 
@@ -47,11 +47,11 @@
     <tr><td>Bern($p$)</td><td>one trial</td><td>$p$ at 1, $1-p$ at 0</td><td>$\{0, 1\}$</td><td>$p$</td><td>$p(1-p)$</td></tr>
     <tr><td>Bin($n, p$)</td><td>successes in $n$ trials</td><td>$\binom nxp^x(1-p)^{n-x}$</td><td>$\{0..n\}$</td><td>$np$</td><td>$np(1-p)$</td></tr>
     <tr><td>Geom($p$)</td><td>trial of 1st success</td><td>$(1-p)^{x-1}p$</td><td>$\{1, 2, ..\}$</td><td>$1/p$</td><td class="muted">$(1-p)/p^2$*</td></tr>
-    <tr><td>NB($r, p$)</td><td>trial of $r$-th success</td><td>$\binom{x-1}{r-1}p^r(1-p)^{x-r}$</td><td>$\{r, r+1, ..\}$</td><td>$r/p$</td><td></td></tr>
-    <tr><td>HG($r, b, n$)</td><td>reds in $n$ draws w/o repl.</td><td>$\binom rx\binom b{n-x}/\binom{r+b}n$</td><td>$\max(0,n-b)..\min(r,n)$</td><td>$n\frac r{r+b}$</td><td></td></tr>
+    <tr><td>NB($r, p$)</td><td>trial of $r$-th success</td><td>$\binom{x-1}{r-1}p^r(1-p)^{x-r}$</td><td>$\{r, r+1, ..\}$</td><td>$r/p$</td><td>$r(1-p)/p^2$</td></tr>
+    <tr><td>HG($r, b, n$)</td><td>reds in $n$ draws w/o repl.</td><td>$\binom rx\binom b{n-x}/\binom{r+b}n$</td><td>$\max(0,n-b)..\min(r,n)$</td><td>$n\frac r{r+b}$</td><td>$n\frac{r}{N}\frac{b}{N}\frac{N-n}{N-1}$, $N=r+b$</td></tr>
     <tr><td>Pois($\lambda$)</td><td>events in a window</td><td>$e^{-\lambda}\lambda^x/x!$</td><td>$\{0, 1, ..\}$</td><td>$\lambda$</td><td>$\lambda$</td></tr>
   </table></div>
-  <p class="tiny">* Not on the lecture slides; included for completeness.</p>
+  <p class="tiny">* Not on the lecture slides; included for completeness. NB variance: sum of $r$ independent geometrics (<a href="conditional-expectation.html">ch 14</a>). HG variance: indicators plus covariance (<a href="covariance.html">ch 19</a>).</p>
   <ul>
     <li>Geometric tail: $P(X &gt; a) = (1-p)^a$. Memoryless: $P(X &gt; a+b\mid X &gt; a) = P(X &gt; b)$.</li>
     <li>$\text{NB}(1, p) = \text{Geom}(p)$; sum of $r$ independent Geom($p$) is NB($r, p$); $r\cdot$Geom is not.</li>
@@ -73,7 +73,74 @@
   </table></div>
 
   <!-- ============================================================ -->
-  <h2 id="calculator">5. Check-your-answer calculator</h2>
+  <h2 id="several-rvs">5. Several random variables (chapters 13–14)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td><a href="joint-distributions.html">Joint / marginal p.m.f.</a></td><td>$p_{X,Y}(x,y) = P(X=x\cap Y=y)$; $p_X(x) = \sum_y p_{X,Y}(x,y)$. Joint determines marginals, not conversely.</td></tr>
+    <tr><td>Multinomial</td><td>$\dfrac{n!}{x_1!\cdots x_r!}p_1^{x_1}\cdots p_r^{x_r}$, $\sum x_i = n$; each $X_i\sim\text{Bin}(n,p_i)$</td></tr>
+    <tr><td>Linearity</td><td>$\E(\sum a_iX_i + b) = \sum a_i\E X_i + b$, <em>with or without independence</em></td></tr>
+    <tr><td><a href="conditional-expectation.html">Conditional p.m.f.</a></td><td>$p_{X|Y}(x\mid y) = p_{X,Y}(x,y)/p_Y(y)$</td></tr>
+    <tr><td>Conditional expectation</td><td>$\E(X\mid Y=y) = \sum_x x\,p_{X|Y}(x\mid y) =: g(y)$; $\E(X\mid Y) = g(Y)$ is a random variable, the best predictor of $X$ from $Y$ in mean squared error</td></tr>
+    <tr><td>Towering</td><td>$\E X = \E[\E(X\mid Y)]$; $\E[f(X)g(Y)\mid Y] = g(Y)\E[f(X)\mid Y]$</td></tr>
+    <tr><td>Independence</td><td>$p_{X,Y} = p_Xp_Y$ ⇒ $\E[f(X)g(Y)] = \E f(X)\,\E g(Y)$, $V(X\pm Y) = V(X)+V(Y)$, $\E(X\mid Y) = \E X$</td></tr>
+    <tr><td>Random sum</td><td>$S = \sum_{i=1}^N X_i$, $N\perp\!\!\!\perp X_i$, $\E X_i = \mu$ ⇒ $\E S = \mu\,\E N$</td></tr>
+    <tr><td>Poisson facts</td><td>$\text{Pois}(\lambda_1)+\text{Pois}(\lambda_2) = \text{Pois}(\lambda_1+\lambda_2)$; $X\mid X+Y=n\sim\text{Bin}(n,\frac{\lambda_1}{\lambda_1+\lambda_2})$; thinning gives independent Pois($p\lambda$), Pois($(1-p)\lambda$)</td></tr>
+    <tr><td>Sample proportion</td><td>$\hat p = X/n$: $\E\hat p = p$, $V(\hat p) = p(1-p)/n\le 1/(4n)$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="continuous">6. Continuous random variables (chapters 15–16)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td><a href="continuous-rvs.html">p.d.f.</a></td><td>$P(X\in A) = \int_A f_X$, $f_X\ge0$, $\int f_X = 1$; $f$ may exceed 1; $P(X=a) = 0$ so endpoints don't matter</td></tr>
+    <tr><td>CDF</td><td>$F_X(x) = P(X\le x) = \int_{-\infty}^x f_X$, $f_X = F_X'$; non-decreasing; <em>state it on all of $\R$</em></td></tr>
+    <tr><td>E, LOTUS, V</td><td>$\E g(X) = \int g(x)f_X(x)\,dx$; $V(X) = \E X^2 - (\E X)^2$</td></tr>
+    <tr><td>Tail formula</td><td>$X\ge0$: $\E X = \int_0^\infty(1 - F_X(t))\,dt$ (discrete: $\sum_{i\ge1}P(X\ge i)$)</td></tr>
+    <tr><td>CDF method</td><td>$Y = g(X)$: find $F_Y(y) = P(g(X)\le y)$ from $F_X$, then $f_Y = F_Y'$</td></tr>
+    <tr><td>Inverse CDF</td><td>$U\sim\text{Unif}(0,1)$ ⇒ $F_X^{-1}(U)\sim X$; e.g. $-\ln(1-U)/\lambda\sim\text{Exp}(\lambda)$</td></tr>
+    <tr><td>Mixture</td><td>$F = pF_1 + (1-p)F_2$, $f = pf_1 + (1-p)f_2$</td></tr>
+  </table></div>
+  <div class="scroll-x"><table class="tight">
+    <tr><th>X ∼</th><th>$f_X(x)$</th><th>$F_X(x)$</th><th>$\E X$</th><th>$V(X)$</th></tr>
+    <tr><td><a href="exponential-normal.html">Unif($a,b$)</a></td><td>$\frac1{b-a}$ on $[a,b]$</td><td>$0$, $\frac{x-a}{b-a}$, $1$</td><td>$\frac{a+b}2$</td><td>$\frac{(b-a)^2}{12}$</td></tr>
+    <tr><td>Exp($\lambda$)</td><td>$\lambda e^{-\lambda x}$, $x\ge0$</td><td>$1-e^{-\lambda x}$ ($x\ge0$), 0 else</td><td>$1/\lambda$</td><td>$1/\lambda^2$</td></tr>
+    <tr><td>N($\mu,\sigma^2$)</td><td>$\frac1{\sqrt{2\pi}\sigma}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\Phi\big(\frac{x-\mu}\sigma\big)$</td><td>$\mu$</td><td>$\sigma^2$</td></tr>
+  </table></div>
+  <ul>
+    <li>Exponential is memoryless: $P(X&gt;x+y\mid X&gt;x) = e^{-\lambda y}$. Gaps between Pois($\lambda$)-rate events are Exp($\lambda$).</li>
+    <li>$\min(\text{Exp}(\lambda_1),\text{Exp}(\lambda_2)) \sim \text{Exp}(\lambda_1+\lambda_2)$; $P(X_1&lt;X_2) = \lambda_1/(\lambda_1+\lambda_2)$.</li>
+    <li>$\Phi(-c) = 1-\Phi(c)$; $\Phi(1)\approx0.8413$, $\Phi(2)\approx0.9772$, $\Phi(3)\approx0.9987$ (68/95/99.7 rule).</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="joint-continuous">7. Joint densities, conditioning, covariance (chapters 17–19)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td><a href="joint-continuous.html">Joint p.d.f.</a></td><td>$P((X,Y)\in A) = \iint_A f_{X,Y}$; uniform on $A$: $f = 1/\text{area}(A)$</td></tr>
+    <tr><td>Marginal</td><td>$f_X(x) = \int f_{X,Y}(x,y)\,dy$ over the $y$'s in the support <em>at that $x$</em></td></tr>
+    <tr><td>Recipe</td><td>draw the support → shade the event → choose the order → read limits off the picture</td></tr>
+    <tr><td><a href="continuous-conditioning.html">Conditional p.d.f.</a></td><td>$f_{X|Y}(x\mid y) = f_{X,Y}(x,y)/f_Y(y)$; $\E(X\mid Y=y) = \int x f_{X|Y}(x\mid y)\,dx$</td></tr>
+    <tr><td>LoTP (densities)</td><td>$f_Y = f_{Y|A}P(A) + f_{Y|A^c}P(A^c)$; $P(X\in A) = \E[P(X\in A\mid Y)]$</td></tr>
+    <tr><td>Total variance</td><td>$V(X) = \E[V(X\mid Y)] + V(\E[X\mid Y])$</td></tr>
+    <tr><td>Independence</td><td>$f_{X,Y} = f_Xf_Y$ for all $x,y$. A support that isn't a rectangle means dependent.</td></tr>
+    <tr><td>Max / min of iid</td><td>$F_{\max}(x) = F(x)^n$; $F_{\min}(x) = 1-(1-F(x))^n$</td></tr>
+    <tr><td><a href="covariance.html">Covariance</a></td><td>$\text{cov}(X,Y) = \E[(X-\E X)(Y-\E Y)] = \E XY - \E X\E Y$; independent ⇒ 0, but not conversely</td></tr>
+    <tr><td>Bilinearity</td><td>$V(\sum a_iX_i) = \sum a_i^2V(X_i) + 2\sum_{i&lt;j}a_ia_j\text{cov}(X_i,X_j)$</td></tr>
+    <tr><td>Correlation</td><td>$\rho = \text{cov}/\sqrt{V(X)V(Y)}\in[-1,1]$; $|\rho| = 1$ iff $X = aY + b$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="markov">8. Markov chains (chapters 20–21)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td><a href="markov-chains.html">Markov property</a></td><td>$P(X_n = j\mid X_{n-1}=i, \dots, X_0) = P(X_n=j\mid X_{n-1}=i) = p_{ij}$ (first-order, time-homogeneous)</td></tr>
+    <tr><td>Transition matrix</td><td>$P = (p_{ij})$; each row is a p.m.f. and sums to 1</td></tr>
+    <tr><td>Path</td><td>$P(X_0=i_0,\dots,X_n=i_n) = P(X_0=i_0)\,p_{i_0i_1}\cdots p_{i_{n-1}i_n}$</td></tr>
+    <tr><td>n-step</td><td>$r_{ij}(n) = (P^n)_{ij}$; $r_{ij}(n+1) = \sum_k r_{ik}(n)p_{kj}$; distribution at time $n$ is $\pi_0P^n$</td></tr>
+    <tr><td><a href="markov-long-run.html">Recurrent / transient</a></td><td>$i$ recurrent iff every $j$ accessible from $i$ can reach $i$ again. Name the recurrent class.</td></tr>
+    <tr><td>Period</td><td>gcd of possible return times; a self-loop in the class makes it aperiodic</td></tr>
+    <tr><td>Steady state</td><td>one recurrent class, aperiodic ⇒ $r_{ij}(n)\to\pi_j$ regardless of $i$, where $\pi = \pi P$, $\sum\pi_j = 1$</td></tr>
+    <tr><td>Absorption</td><td>$a_s = 1$, $a_i = 0$ (other absorbing), $a_i = \sum_j p_{ij}a_j$ (transient)</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="calculator">9. Check-your-answer calculator</h2>
 
   <div class="viz">
     <div class="viz-title">Figure 1: distribution calculator</div>

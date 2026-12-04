@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditioning &amp; Independence (Continuous) · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="continuous-conditioning">
+<main>
+
+  <div class="eyebrow">Part V · Chapter 18 · Lectures 29–31, Handout 8 Q4–10, HW8–9</div>
+  <h1>Conditioning and independence for continuous random variables</h1>
+  <p class="subtitle">Everything from the discrete chapters (conditional p.m.f.s, LoTP, towering, independence) comes back, now with densities. One thing is genuinely new: you condition on events like $\{Y = y\}$ that have probability zero. This chapter explains why that still makes sense, proves the variance decomposition formula (the lecture's "exercise *"), and works HO8 Q4–Q10 plus the related problems from HW8 and HW9.</p>
+
+  <div data-toc></div>
+
+  <div class="box key"><span class="label">The one-line version</span>
+    <p><strong>Conditioning on $Y = y$ means taking a horizontal slice of the joint density at height $y$ and rescaling it so it integrates to 1.</strong> Every formula on this page is that sentence written out, either for a single slice or averaged over all of them.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="given-an-event">1. Conditioning on an event</h2>
+
+  <p>Start with the easy case, an event $A$ with $P(A) &gt; 0$, such as "the commuter arrived before 7:15" or "the part came from supplier 1". Once you know $A$ happened, probabilities about $X$ change, so $X$ gets a new density.</p>
+
+  <div class="box defn"><span class="label">Conditional p.d.f. given an event (lecture 29)</span>
+    <p>Let $X$ be continuous and $P(A) &gt; 0$. The conditional p.d.f. of $X$ given $A$ is a function $f_{X\mid A}$ with</p>
+    <ol>
+      <li>$f_{X\mid A}(x)\ge0$ for all $x$;</li>
+      <li>$P(X\in S\mid A) = \displaystyle\int_S f_{X\mid A}(x)\,dx$ for every $S\subseteq\R$.</li>
+    </ol>
+    <p>Taking $S = \R$ gives $\int_{-\infty}^\infty f_{X\mid A}(x)\,dx = 1$: it's an honest density.</p>
+  </div>
+
+  <p>The most common case is $A = \{X\in B\}$, an event about $X$ itself. Then the conditional density is the original density cut down to $B$ and scaled up:</p>
+  $$ f_{X\mid X\in B}(x) = \begin{cases}\dfrac{f_X(x)}{P(X\in B)} &amp; x\in B\\[4pt] 0 &amp; \text{otherwise.}\end{cases} $$
+  <p>Check property 2: for $S\subseteq\R$, $\int_S f_{X\mid X\in B} = \frac{\int_{S\cap B}f_X}{P(X\in B)} = \frac{P(X\in S\cap B)}{P(X\in B)} = P(X\in S\mid X\in B)$. ✓</p>
+
+  <div class="box key"><span class="label">LoTP with densities (lecture 30)</span>
+    <p>If $A_1,\dots,A_n$ partition $\Omega$, then</p>
+    $$ f_Y(y) = \sum_{i=1}^n f_{Y\mid A_i}(y)\,P(A_i). $$
+    <p><strong>Why</strong> (the lecture's sketch, filled in): LoTP for the event $\{Y\le y\}$ gives $F_Y(y) = P(Y\le y) = \sum_i P(Y\le y\mid A_i)P(A_i) = \sum_i F_{Y\mid A_i}(y)P(A_i)$. Differentiate both sides in $y$; the $P(A_i)$ are constants, and $\frac{d}{dy}F_{Y\mid A_i} = f_{Y\mid A_i}$.</p>
+    <p>A density built this way is called a <strong>mixture</strong>: flip a (many-sided) coin to pick $A_i$, then draw from that group's density. HW8 Q3 proves the same statement for CDFs.</p>
+  </div>
+
+  <div class="box key"><span class="label">Bayes with a continuous observation</span>
+    <p>Turning LoTP around gives Bayes' rule. For an event about $Y$, it's chapter 1's Bayes unchanged: $P(A_i\mid Y\in S) = \frac{P(Y\in S\mid A_i)P(A_i)}{\sum_j P(Y\in S\mid A_j)P(A_j)}$. If you observe the exact value $Y = y$, the densities play the role of the likelihoods:</p>
+    $$ P(A_i\mid Y = y) = \frac{f_{Y\mid A_i}(y)\,P(A_i)}{\sum_j f_{Y\mid A_j}(y)\,P(A_j)}. $$
+    <p>This is a limit statement, the same kind as in section 2: condition on $y\le Y\le y+\delta$, use ordinary Bayes, and the $\delta$s cancel.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q5 (lecture 30)</span>Waiting for the metro</div>
+    <div class="g-body"><p>Trains arrive every quarter hour starting at 6:00 (so 7:00, 7:15, 7:30, …). You arrive uniformly at random between 7:10 and 7:30. Find the p.d.f. of your waiting time $X$.</p></div>
+    <details class="step"><summary>Step 1: What are we actually being asked?</summary><div><p>The density of $X$, specified for every real $x$. The arrival time is the random input; the wait is a function of it that has <em>two different formulas</em> depending on which train you catch. That's the cue to condition.</p></div></details>
+    <details class="step"><summary>Step 2: Set up (as in lecture)</summary><div><p>Let $Y$ = minutes after 7:00 that you arrive, so $Y\sim\text{Unif}(10, 30)$. Then</p>
+      $$ X = \begin{cases}15 - Y &amp; Y\le15\ \text{(catch the 7:15)}\\ 30 - Y &amp; Y &gt; 15\ \text{(catch the 7:30).}\end{cases} $$
+      <p>Let $A = \{Y\le15\}$: $P(A) = \frac{15-10}{20} = \frac14$, $P(A^c) = \frac34$.</p></div></details>
+    <details class="step"><summary>Step 3: The two conditional densities (the lecture's "exercise!")</summary><div><p>Given $A$, $Y$ is uniform on $[10, 15]$ (a uniform conditioned on a sub-interval is uniform on it, by the formula above). So $X = 15 - Y\sim\text{Unif}(0, 5)$: $f_{X\mid A}(x) = \frac15$ on $[0, 5]$.<br>
+      Given $A^c$, $Y\sim\text{Unif}(15, 30)$, so $X = 30 - Y\sim\text{Unif}(0, 15)$: $f_{X\mid A^c}(x) = \frac1{15}$ on $[0, 15]$.</p></div></details>
+    <details class="step"><summary>Step 4: LoTP</summary><div>
+      $$ f_X(x) = \tfrac14 f_{X\mid A}(x) + \tfrac34 f_{X\mid A^c}(x) = \begin{cases}\frac14\cdot\frac15 + \frac34\cdot\frac1{15} = \frac1{10} &amp; 0\le x\le5\\[3pt] \frac34\cdot\frac1{15} = \frac1{20} &amp; 5 &lt; x\le15\\[3pt] 0 &amp; \text{otherwise.}\end{cases} $$
+      <p>Check: $5\cdot\frac1{10} + 10\cdot\frac1{20} = \frac12 + \frac12 = 1$. ✓ Mean wait: $\int_0^5\frac x{10}dx + \int_5^{15}\frac x{20}dx = 1.25 + 5 = 6.25$ minutes.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>A step-shaped density, twice as high on $[0, 5]$ as on $(5, 15]$ (figure 1). Short waits are more likely because <em>both</em> trains can produce them. What it tested: when a variable is defined piecewise, condition on which piece you're in, then use LoTP for densities. Don't forget the "0 otherwise" line.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: HO8 Q5's waiting-time density as a mixture</div>
+    <svg id="trainSvg" viewBox="0 0 640 250" role="img" aria-label="Step density of the waiting time: height one tenth on zero to five, one twentieth on five to fifteen, built from two stacked uniform pieces"></svg>
+    <div class="caption">The rose layer is $\frac14 f_{X\mid A}$ (caught the 7:15) and the blue layer is $\frac34 f_{X\mid A^c}$ (caught the 7:30). Each layer's area is its $P(A_i)$: $\frac14$ and $\frac34$. Stacked, they give $f_X$. What to notice: the jump at $x = 5$ is where the 7:15 stops being possible.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q5</span>Two suppliers: mixing a discrete choice with a continuous lifetime</div>
+    <div class="g-body"><p>A mechanic picks one of two parts, each with probability $\frac12$. Given supplier 1, the lifetime $T$ (years) has density $f(t\mid1) = 2t$ on $[0, 1]$. Given supplier 2, $f(t\mid2) = e^{-t}$ for $t\ge0$.<br>
+    (a) $F_T(t\mid1)$ and $F_T(t\mid2)$ on all of $\R$. (b) $F_T(t)$. (c) Given $T &gt; \frac12$, the probability each supplier was used. (d) $\E[T\mid1]$, $\E[T\mid2]$. (e) $f_T$. (f) $\E T$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked</summary><div><p>A mixture with a discrete label (supplier) and a continuous measurement (lifetime). Each part is "condition on the label, then combine": LoTP for (b), (e), (f); Bayes for (c).</p></div></details>
+    <details class="step"><summary>(a) Conditional CDFs</summary><div>
+      $$ F_T(t\mid1) = \begin{cases}0 &amp; t &lt; 0\\ t^2 &amp; 0\le t\le1\\ 1 &amp; t &gt; 1\end{cases}\qquad F_T(t\mid2) = \begin{cases}0 &amp; t &lt; 0\\ 1 - e^{-t} &amp; t\ge0.\end{cases} $$
+      <p>($\int_0^t 2s\,ds = t^2$; supplier 2 is $\text{Exp}(1)$.)</p></div></details>
+    <details class="step"><summary>(b) Unconditional CDF: three intervals</summary><div><p>$F_T(t) = \frac12F_T(t\mid1) + \frac12F_T(t\mid2)$:</p>
+      $$ F_T(t) = \begin{cases}0 &amp; t &lt; 0\\ \tfrac12\big(t^2 + 1 - e^{-t}\big) &amp; 0\le t\le1\\ 1 - \tfrac12e^{-t} &amp; t &gt; 1.\end{cases} $$
+      <p>The break at $t = 1$ is where supplier 1's CDF hits 1.</p></div></details>
+    <details class="step"><summary>(c) Bayes given $T &gt; \frac12$</summary><div><p>$P(T &gt; \frac12\mid1) = 1 - \frac14 = \frac34$ and $P(T &gt; \frac12\mid2) = e^{-1/2}\approx0.6065$. So</p>
+      $$ P(1\mid T &gt; \tfrac12) = \frac{\frac34\cdot\frac12}{\frac34\cdot\frac12 + e^{-1/2}\cdot\frac12} = \frac{0.75}{0.75 + 0.6065}\approx0.553,\qquad P(2\mid T &gt; \tfrac12)\approx0.447. $$
+      <p>Surviving 6 months is slightly more typical of supplier 1, so the evidence tilts toward it.</p></div></details>
+    <details class="step"><summary>(d), (f) Expectations</summary><div><p>$\E[T\mid1] = \int_0^1 t\cdot2t\,dt = \frac23$; $\E[T\mid2] = 1$ (mean of $\text{Exp}(1)$). By the towering rule (section 3), $\E T = \frac12\cdot\frac23 + \frac12\cdot1 = \frac56$.</p></div></details>
+    <details class="step"><summary>(e) The density, and a check</summary><div><p>Differentiate (b), or use LoTP for densities directly:</p>
+      $$ f_T(t) = \begin{cases}t + \tfrac12e^{-t} &amp; 0\le t\le1\\ \tfrac12e^{-t} &amp; t &gt; 1\\ 0 &amp; t &lt; 0.\end{cases} $$
+      <p>Check: $\int_0^1(t + \frac12e^{-t})dt + \int_1^\infty\frac12e^{-t}dt = \frac12 + \frac12(1 - e^{-1}) + \frac12e^{-1} = 1$. ✓ And $\int t f_T(t)\,dt = \frac56$ again (checked numerically), so (f) agrees both ways.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>What it tested: discrete-and-continuous mixtures follow the same LoTP/Bayes rules. Condition on the discrete label, and every piece becomes a familiar density. The usual lost marks are a CDF not specified on all of $\R$, and the three-interval split in (b).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="given-y">2. Conditioning on $Y = y$: slicing the joint density</h2>
+
+  <p>Now the genuinely new problem. $P(Y = y) = 0$ for a continuous $Y$, so $P(X\le x\mid Y = y) = \frac{P(X\le x,\ Y = y)}{P(Y = y)}$ is $\frac00$. But the question clearly makes sense: "given the cleaner-stack reading was exactly 0.5, how likely is the other stack to exceed 1.5?" (HW8 Q6). We need a definition that doesn't divide by zero.</p>
+
+  <div class="box analogy"><span class="label">Intuition</span>
+    <p>Picture the joint density as a hill over the plane. Slicing it with a horizontal knife at height $y$ leaves a cross-section, a curve $x\mapsto f_{X,Y}(x, y)$. Its <em>shape</em> says which $x$ values are relatively likely when $Y = y$. Its total area isn't 1, though; it's $f_Y(y)$. Divide by that and you have a density.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Conditional p.d.f. given $Y = y$ (lecture 30)</span>
+    <p>For continuous $X, Y$ and any $y$ with $f_Y(y) &gt; 0$,</p>
+    $$ f_{X\mid Y}(x\mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}. $$
+    <p>Here $f_{X,Y}$ is the joint density, $f_Y(y) = \int f_{X,Y}(x, y)\,dx$ is the marginal density of $Y$ at the fixed value $y$, and $x$ is the free variable. For each fixed $y$ it is a density in $x$:</p>
+    <ol>
+      <li>$f_{X\mid Y}(x\mid y)\ge0$;</li>
+      <li>$\int_S f_{X\mid Y}(x\mid y)\,dx = P(X\in S\mid Y = y)$. In particular it integrates to 1.</li>
+    </ol>
+    <p>It's often used backwards, to <em>build</em> a joint density from a two-stage experiment: $f_{X,Y}(x, y) = f_{Y\mid X}(y\mid x)\,f_X(x)$.</p>
+  </div>
+
+  <h3>Where the formula comes from</h3>
+  <p>The lecture: "the limit of $f_{X\mid Y\in[y-\delta, y+\delta]}(x)$ when $\delta\downarrow0$." Condition on a thin strip of positive probability instead of a line, then shrink the strip. Using the one-sided strip $[y, y+\delta]$ to keep the algebra short:</p>
+  $$ P(X\le x\mid y\le Y\le y+\delta) = \frac{\int_{-\infty}^x\int_y^{y+\delta}f_{X,Y}(s, t)\,dt\,ds}{\int_y^{y+\delta}f_Y(t)\,dt}\approx\frac{\int_{-\infty}^x\delta\,f_{X,Y}(s, y)\,ds}{\delta\,f_Y(y)} = \int_{-\infty}^x\frac{f_{X,Y}(s, y)}{f_Y(y)}\,ds. $$
+  <p>The approximation replaces an integral over a width-$\delta$ interval by width × height, which becomes exact as $\delta\to0$ (when the densities are continuous there). The $\delta$s cancel, so the limit is an ordinary CDF in $x$, and differentiating it gives $f_{X,Y}(x, y)/f_Y(y)$.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: conditioning on a thin strip, then shrinking it</div>
+    <svg id="stripSvg" viewBox="0 0 640 260" role="img" aria-label="A triangular support region with a thin horizontal strip between y and y plus delta; the strip shrinks toward a line"></svg>
+    <div class="controls">
+      <label>Strip width δ <input type="range" id="stripD" min="0.01" max="0.4" step="0.01" value="0.25" data-out="stripDv" data-dp="2"><span class="val" id="stripDv"></span></label>
+    </div>
+    <div class="caption" id="stripOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Support of HO8 Q4's density, $0\le x\le y\le1$, with the strip $0.5\le Y\le0.5+\delta$. The right panel plots the conditional density of $X$ given the strip (computed numerically from $f_{X,Y} = \frac1{1-x}$) next to the limit $f_{X\mid Y}(x\mid0.5)$. What to notice: for a wide strip the conditional density spills past $x = 0.5$; as $\delta\to0$ it collapses onto the limit curve, which lives on $[0, 0.5]$ only.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 30</span>The Tetris shape</div>
+    <div class="g-body"><p>$(X, Y)$ is uniform on the region $A = [1,2]\times[1,4]\ \cup\ [2,3]\times[2,3]$ (a vertical bar with a bump on the right). Find $f_{X\mid Y}(x\mid3.5)$, $\E(X\mid Y = 3.5)$, $f_{X\mid Y}(x\mid2.5)$, $\E(X\mid Y = 2.5)$.</p></div>
+    <details class="step"><summary>Step 1: The joint density</summary><div><p>Area of $A$ is $1\cdot3 + 1\cdot1 = 4$, so $f_{X,Y} = \frac14$ on $A$, $0$ elsewhere.</p></div></details>
+    <details class="step"><summary>Step 2: Slice at $y = 3.5$ (worked in lecture)</summary><div><p>The horizontal line $y = 3.5$ crosses $A$ only in $x\in[1, 2]$. The slice is flat ($\frac14$) there, with area $f_Y(3.5) = \frac14$. Rescaled: $f_{X\mid Y}(x\mid3.5) = 1$ for $x\in[1, 2]$, 0 otherwise. So $X\mid Y = 3.5\sim\text{Unif}(1, 2)$ and $\E(X\mid Y = 3.5) = 1.5$.</p></div></details>
+    <details class="step"><summary>Step 3: Slice at $y = 2.5$ (the lecture's "exercise!")</summary><div><p>Now the line crosses both the bar and the bump: $x\in[1, 3]$. $f_Y(2.5) = 2\cdot\frac14 = \frac12$, so $f_{X\mid Y}(x\mid2.5) = \frac{1/4}{1/2} = \frac12$ on $[1, 3]$: $\text{Unif}(1, 3)$, with $\E(X\mid Y = 2.5) = 2$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>For a <strong>uniform</strong> joint, every slice is uniform on whatever the line cuts out of the region. The conditional is uniform even though the marginal of $X$ isn't. What it tested: conditionals come from the slice, not from the marginal. Try both heights in figure 3's Tetris option.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: slice the joint density, rescale the slice</div>
+    <svg id="sliceSvg" viewBox="0 0 640 300" role="img" aria-label="Left: a joint density shaded over the plane with a horizontal line at height y. Right: the slice of the joint density and the rescaled conditional density with its mean marked"></svg>
+    <div class="controls">
+      <label>Joint density
+        <select id="sliceD">
+          <option value="ho8q4" selected>HO8 Q4: 1/(1−x) on 0 ≤ x ≤ y ≤ 1</option>
+          <option value="hw9q9">HW9 Q9: 3x on 0 ≤ y ≤ x ≤ 1</option>
+          <option value="tetris">Lecture 30: uniform on the Tetris shape</option>
+        </select></label>
+      <label>Height y (as a fraction of the axis) <input type="range" id="sliceY" min="0" max="1" step="0.005" value="0.5"></label>
+    </div>
+    <div class="caption" id="sliceOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: shading is proportional to $f_{X,Y}$ (capped so the spike near $x = 1$ in HO8 Q4 doesn't wash out the rest). Right: the dashed curve is the raw slice $x\mapsto f_{X,Y}(x, y)$ and the solid curve is $f_{X\mid Y}(x\mid y)$; the gold line is $\E(X\mid Y = y)$. The readout compares the numeric mean with the exact formula from the text. What to notice: the dashed and solid curves have the same <em>shape</em>; only the scale changes, by the factor $f_Y(y)$. Push $y$ to 1 in HO8 Q4 and the conditional piles up near $x = 1$. Move it outside the Tetris shape and $f_Y(y) = 0$, so the conditional is undefined.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q4 (a), lecture 30</span>A uniform point, then a uniform point to its right</div>
+    <div class="g-body"><p>$X\sim\text{Unif}[0, 1]$. Given $X = x$, $Y\sim\text{Unif}[x, 1]$. Find $f_{X\mid Y}$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked</summary><div><p>We're given things the "natural" way round ($f_X$ and $f_{Y\mid X}$) and asked for the reverse conditional, $X$ given $Y$. This is Bayes for densities: build the joint, get $f_Y$, divide.</p></div></details>
+    <details class="step"><summary>Step 2: Joint density</summary><div><p>$f_{X,Y}(x, y) = f_{Y\mid X}(y\mid x)f_X(x) = \frac1{1-x}\cdot1$ for $0\le x\le y\le1$, 0 otherwise. The support is the triangle above the diagonal. Draw it!</p></div></details>
+    <details class="step"><summary>Step 3: Marginal of $Y$</summary><div><p>Fix $y\in[0, 1]$. The slice runs over $x\in[0, y]$ (the left edge up to the diagonal):</p>
+      $$ f_Y(y) = \int_0^y\frac{dx}{1-x} = \big[-\ln(1-x)\big]_0^y = -\ln(1-y),\qquad 0\le y &lt; 1. $$</div></details>
+    <details class="step"><summary>Step 4: Divide</summary><div>
+      $$ f_{X\mid Y}(x\mid y) = \frac{1/(1-x)}{-\ln(1-y)} = \frac1{(1-x)\,[-\ln(1-y)]},\quad 0\le x\le y;\qquad 0\ \text{otherwise.} $$
+      <p>Its mean, for figure 3's check: $\int_0^y\frac{x\,dx}{(1-x)L} = \frac{-y + L}{L} = 1 - \frac{y}{L}$ with $L = -\ln(1-y)$, using $\frac x{1-x} = \frac1{1-x} - 1$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The limits of integration come from the picture of the support, and they depend on $y$. Writing $\int_0^1$ for the marginal here is the most common error on these problems. What it tested: reversing a conditional with $f_{X,Y} = f_{Y\mid X}f_X$ and the support drawn.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q6 (d)</span>Smokestacks: given the cleaner reads exactly 1/2</div>
+    <div class="g-body"><p>$X$ = pollutant without a cleaner, $Y$ = with one. $f_{X,Y}(x, y) = 1$ on $\{0\le x\le2,\ 0\le y\le1,\ x\ge2y\}$ and 0 otherwise. Given $Y = \frac12$, find $P(X &gt; 1.5\mid Y = \frac12)$.</p></div>
+    <details class="step"><summary>Step 1: The slice</summary><div><p>At $y = \frac12$, the constraint $x\ge2y$ becomes $x\ge1$, and $x\le2$. So the slice is the segment $x\in[1, 2]$ with constant height 1, and $f_Y(\frac12) = 1$.</p></div></details>
+    <details class="step"><summary>Step 2: Rescale and integrate</summary><div><p>$f_{X\mid Y}(x\mid\frac12) = 1$ on $[1, 2]$: $\text{Unif}(1, 2)$. So $P(X &gt; 1.5\mid Y = \frac12) = \int_{1.5}^2 1\,dx = \frac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Same lesson as the Tetris example: a uniform joint gives uniform slices. Since the slice's range depends on $y$ (it's $[2y, 2]$), $X$ and $Y$ are dependent, which answers part (e) (section 5's rectangle test). For the other parts: $C = 1$ because the region's area is $\int_0^2\frac x2dx = 1$; $P(X\ge3Y) = \int_0^2\frac x3dx = \frac23$; $f_Y(y) = 2 - 2y$ on $[0, 1]$, so $P(Y &gt; \frac12) = \int_{1/2}^1(2 - 2y)\,dy = \frac14$.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">For the HO8 Q4 density, someone computes $f_{X\mid Y}(x\mid y) = \frac{1}{1-x}$ on $0\le x\le y$. What went wrong?</div>
+    <button class="opt">Nothing: that's $f_{Y\mid X}$, and the two are equal</button>
+    <button class="opt">They should have integrated over $x\in[0, 1]$</button>
+    <button class="opt">They forgot to divide by $f_Y(y) = -\ln(1-y)$, so it doesn't integrate to 1 in $x$</button>
+    <button class="opt">Conditional densities must be uniform</button>
+    <div class="why"><strong>Why:</strong> $\int_0^y\frac{dx}{1-x} = -\ln(1-y)\ne1$. The raw slice has the right shape but the wrong area; dividing by $f_Y(y)$ fixes the area. The first option is tempting because $\frac1{1-x}$ <em>is</em> the joint density, but $f_{X\mid Y}\ne f_{Y\mid X}$ in general (one's a density in $x$, the other in $y$). Uniform conditionals only happen when the joint is uniform.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="conditional-expectation">3. Conditional expectation and the towering rule</h2>
+
+  <p>Once $f_{X\mid Y}(\cdot\mid y)$ is a density, its mean is the conditional expectation, exactly as in the discrete chapter, with a sum turned into an integral.</p>
+
+  <div class="box defn"><span class="label">Conditional expectation (lecture 30)</span>
+    $$ \E(X\mid Y = y) = \int_{-\infty}^\infty x\,f_{X\mid Y}(x\mid y)\,dx =: g(y). $$
+    <p>$g(y)$ is an ordinary function of the number $y$. Plugging in the random variable gives $\E(X\mid Y) := g(Y)$, which <strong>is a random variable</strong>, a function of $Y$. Chapter 14's "best guess of $X$ from $Y$" interpretation carries over unchanged.</p>
+  </div>
+
+  <div class="box key"><span class="label">Towering rule (continuous)</span>
+    $$ \E X = \E\big[\E(X\mid Y)\big] = \int_{-\infty}^\infty\E(X\mid Y = y)\,f_Y(y)\,dy. $$
+    <p><strong>Proof.</strong> $\E[g(Y)] = \int g(y)f_Y(y)\,dy = \int\Big(\int x\frac{f_{X,Y}(x, y)}{f_Y(y)}dx\Big)f_Y(y)\,dy = \iint x\,f_{X,Y}(x, y)\,dx\,dy = \E X.$ The $f_Y(y)$ cancels, which is why the definition divides by it. $\blacksquare$</p>
+    <p>The same works with conditioning on a discrete $Y$ or on a partition (HW9 Q5(f) above used $\E T = \sum_i\E[T\mid i]P(i)$).</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q4 (b), lecture 30</span>$\E Y$ two ways</div>
+    <div class="g-body"><p>Same setup: $X\sim\text{Unif}[0, 1]$, $Y\mid X = x\sim\text{Unif}[x, 1]$. Compute $\E Y$.</p></div>
+    <details class="step"><summary>Way 1: from the marginal (integration by parts)</summary><div><p>$\E Y = \int_0^1 y\,[-\ln(1-y)]\,dy$. This works but needs integration by parts and a careful limit at $y = 1$. Avoid it if you can.</p></div></details>
+    <details class="step"><summary>Way 2: tower on $X$ (the lecture's route)</summary><div><p>Given $X = x$, $Y$ is uniform on $[x, 1]$, so $\E(Y\mid X = x) = \frac{x + 1}2$. Equivalently, as the lecture wrote, $Y - X\mid X = x\sim\text{Unif}(0, 1-x)$ with mean $\frac{1-X}2$. Then</p>
+      $$ \E Y = \E X + \E\Big[\frac{1 - X}2\Big] = \frac12 + \frac{1 - \frac12}2 = \frac34. $$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>$\frac34$ both ways (way 1 checked numerically). Condition on whichever variable makes the inside expectation a <em>known</em> one. Here $Y$ given $X$ is a uniform, whose mean you know without integrating. That's the whole trick of towering.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q8</span>Probabilities are expectations of indicators</div>
+    <div class="g-body"><p>For continuous $X, Y$ and $A\subseteq\R$, show $P(X\in A) = \E\big[P(X\in A\mid Y)\big]$.</p></div>
+    <details class="step"><summary>Step 1: Turn the probability into an expectation</summary><div><p>Let $1_A(x) = 1$ if $x\in A$ and 0 otherwise. $1_A(X)$ is a Bernoulli random variable that equals 1 exactly when $X\in A$, so $\E[1_A(X)] = 1\cdot P(X\in A) + 0 = P(X\in A)$. In the same way $\E[1_A(X)\mid Y = y] = \int_A f_{X\mid Y}(x\mid y)\,dx = P(X\in A\mid Y = y)$.</p></div></details>
+    <details class="step"><summary>Step 2: Tower</summary><div><p>$P(X\in A) = \E[1_A(X)] = \E\big[\E(1_A(X)\mid Y)\big] = \E\big[P(X\in A\mid Y)\big]$. $\blacksquare$</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>This is LoTP for a continuous conditioning variable: $P(X\in A) = \int P(X\in A\mid Y = y)f_Y(y)\,dy$. You'll use it in HO8 Q8 (section 5): $P(X\le Y) = \int P(X\le y)f_Y(y)\,dy$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="total-variance">4. The variance decomposition formula</h2>
+
+  <p>Towering tells you the average of $X$ from conditional averages. What about the spread? Your first guess, "average the conditional variances", is wrong, and seeing why is the point of the theorem.</p>
+
+  <div class="box analogy"><span class="label">Intuition</span>
+    <p>Heights of all students in a school, split by grade. The overall spread comes from two places: students <em>within</em> a grade differ from each other (the average within-grade variance), and the grades themselves have different average heights (the variance of the grade means). The total is the sum of the two. If you only averaged within-grade variances, you'd miss that 6th graders and 12th graders are centred in different places.</p>
+  </div>
+
+  <div class="box key"><span class="label">Theorem: variance decomposition (lecture 30)</span>
+    $$ V(X) = \underbrace{\E\big[V(X\mid Y)\big]}_{\text{"approximation error"}} + \underbrace{V\big[\E(X\mid Y)\big]}_{\text{"uncertainty in }Y\text{"}} $$
+    <p>where $V(X\mid Y = y) = \int\big[x - \E(X\mid Y = y)\big]^2f_{X\mid Y}(x\mid y)\,dx =: h(y)$ is the variance of the slice, and $V(X\mid Y) = h(Y)$ is a random variable. The labels are the lecture's: $\E(X\mid Y)$ is the best guess of $X$ from $Y$, the first term is how far off that guess is on average, and the second is how much the guess itself moves around because $Y$ is random.</p>
+    <p>Equivalently, $V(X\mid Y = y) = \E(X^2\mid Y = y) - [\E(X\mid Y = y)]^2$: the short-cut formula, applied inside the slice.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the lecture's exercise *)</span>
+    <p>Write $g(Y) = \E(X\mid Y)$ and $\mu = \E X$. By towering, $\E[g(Y)] = \mu$. Add and subtract $g(Y)$ inside the square:</p>
+    $$ V(X) = \E\big[(X - \mu)^2\big] = \E\Big[\big(\underbrace{X - g(Y)}_{a} + \underbrace{g(Y) - \mu}_{b}\big)^2\Big] = \E[a^2] + \E[b^2] + 2\E[ab]. $$
+    <p><strong>First term.</strong> Tower on $Y$: $\E[a^2] = \E\big[\E\big((X - g(Y))^2\mid Y\big)\big]$. Given $Y = y$, $g(y)$ is the mean of the slice, so the inner expectation is exactly $V(X\mid Y = y) = h(y)$. Hence $\E[a^2] = \E[h(Y)] = \E[V(X\mid Y)]$.</p>
+    <p><strong>Second term.</strong> $b = g(Y) - \E[g(Y)]$, so $\E[b^2] = V(g(Y)) = V[\E(X\mid Y)]$.</p>
+    <p><strong>Cross term.</strong> Tower again, and use the lecture 25 formula $\E[f(X)\,k(Y)\mid Y] = k(Y)\,\E[f(X)\mid Y]$ (a function of $Y$ acts as a constant once $Y$ is known), with $k(Y) = g(Y) - \mu$:</p>
+    $$ \E[ab] = \E\Big[(g(Y) - \mu)\,\E\big(X - g(Y)\mid Y\big)\Big] = \E\Big[(g(Y) - \mu)\big(g(Y) - g(Y)\big)\Big] = 0. $$
+    <p>Adding up: $V(X) = \E[V(X\mid Y)] + V[\E(X\mid Y)]$. $\blacksquare$ (The proof never used continuity; the same theorem holds for discrete variables.)</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li>Writing $V(X) = \E[V(X\mid Y)]$ alone. It's always <em>at least</em> that, but the second term is missing.</li>
+      <li>Writing $V[\E(X\mid Y)]$ as $\E[\E(X\mid Y)]^2$, forgetting to subtract the squared mean. $V(g(Y)) = \E[g(Y)^2] - (\E X)^2$.</li>
+      <li>Treating $V(X\mid Y)$ as a number. It's a function of $Y$; you take its expectation over $Y$.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q4 (c), lecture 30</span>$V(Y)$ by decomposition</div>
+    <div class="g-body"><p>Same setup: $X\sim\text{Unif}[0, 1]$, $Y\mid X = x\sim\text{Unif}[x, 1]$. Find $V(Y)$. (Lecture: "$V(Y) = \E(V(Y\mid X)) + V[\E(Y\mid X)] = \cdots$ exercise!")</p></div>
+    <details class="step"><summary>Step 1: The two conditional pieces</summary><div><p>Given $X = x$, $Y\sim\text{Unif}[x, 1]$, so by the uniform formulas $\E(Y\mid X = x) = \frac{1 + x}2$ and $V(Y\mid X = x) = \frac{(1 - x)^2}{12}$.</p></div></details>
+    <details class="step"><summary>Step 2: Average of the conditional variance</summary><div><p>$\E\Big[\frac{(1 - X)^2}{12}\Big] = \frac1{12}\int_0^1(1 - x)^2dx = \frac1{12}\cdot\frac13 = \frac1{36}$.</p></div></details>
+    <details class="step"><summary>Step 3: Variance of the conditional mean</summary><div><p>$V\Big(\frac{1 + X}2\Big) = \frac14V(X) = \frac14\cdot\frac1{12} = \frac1{48}$, using $V(aX + b) = a^2V(X)$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$V(Y) = \frac1{36} + \frac1{48} = \frac{4 + 3}{144} = \frac7{144}\approx0.0486$, which matches $\E Y^2 - (\E Y)^2$ computed numerically from $f_Y(y) = -\ln(1-y)$. What it tested: conditioning on the variable that makes both inner quantities known formulas, so no integration by parts is needed.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q7</span>Defectives when the defect rate itself varies day to day</div>
+    <div class="g-body"><p>The daily defect proportion is $Y\sim\text{Beta}(1, 9)$. Each day 100 products are inspected; $X$ = number defective. Find $\E X$ and $V(X)$.</p>
+    <p class="tiny muted">Facts used: if $Y\sim\text{Beta}(a, b)$, then $\E Y = \frac a{a+b}$ and $V(Y) = \frac{ab}{(a+b)^2(a+b+1)}$. ($\text{Beta}(1, 9)$ has density $9(1-y)^8$ on $[0, 1]$, so you can also check these by integrating.)</p></div>
+    <details class="step"><summary>Step 1: What's random, in what order</summary><div><p>Two stages: first the day's rate $Y$, then, given $Y = y$, the count $X\mid Y = y\sim\text{Bin}(100, y)$ (100 independent inspections with defect probability $y$). So condition on $Y$.</p></div></details>
+    <details class="step"><summary>Step 2: Mean</summary><div><p>$\E(X\mid Y) = 100Y$, so $\E X = 100\,\E Y = 100\cdot\frac1{10} = 10$.</p></div></details>
+    <details class="step"><summary>Step 3: The Beta facts</summary><div><p>$\E Y = \frac1{10}$, $V(Y) = \frac{1\cdot9}{10^2\cdot11} = \frac9{1100}$, so $\E Y^2 = V(Y) + (\E Y)^2 = \frac9{1100} + \frac{11}{1100} = \frac1{55}$.</p></div></details>
+    <details class="step"><summary>Step 4: Decompose</summary><div><p>$V(X\mid Y) = 100Y(1 - Y)$, so</p>
+      $$ \E[V(X\mid Y)] = 100(\E Y - \E Y^2) = 100\Big(\frac1{10} - \frac1{55}\Big) = \frac{90}{11}\approx8.18, $$
+      $$ V[\E(X\mid Y)] = V(100Y) = 10^4\cdot\frac9{1100} = \frac{900}{11}\approx81.82. $$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$V(X) = \frac{90}{11} + \frac{900}{11} = 90$. Compare a plain $\text{Bin}(100, 0.1)$ with the same mean: variance 9. The day-to-day variation in the rate makes the count <strong>ten times</strong> more variable, and 91% of the variance comes from the second term. What it tested: two-stage models and the term people forget. Figure 4 lets you vary how much the rate fluctuates.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: where the variance comes from (HO8 Q7, generalised)</div>
+    <svg id="ltvSvg" viewBox="0 0 640 330" role="img" aria-label="Top: a bar split into the two parts of the variance decomposition. Bottom: the distribution of the defect count compared with a plain binomial"></svg>
+    <div class="controls">
+      <label>Inspected n <input type="range" id="ltvN" min="5" max="200" step="1" value="100" data-out="ltvNv" data-fmt="int"><span class="val" id="ltvNv"></span></label>
+      <label>Rate stability α <input type="range" id="ltvA" min="0.1" max="30" step="0.1" value="1" data-out="ltvAv" data-dp="1"><span class="val" id="ltvAv"></span></label>
+    </div>
+    <div class="caption" id="ltvOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The daily rate is $Y\sim\text{Beta}(\alpha, 9\alpha)$, which always has mean 0.1; larger $\alpha$ means the rate barely changes from day to day. $\alpha = 1$, $n = 100$ is HO8 Q7. The bars use the formulas from the text. The bottom plot is the exact p.m.f. of $X$ (a "beta-binomial", computed from $P(X = k) = \int\binom nk y^k(1-y)^{n-k}f_Y(y)\,dy$) against $\text{Bin}(n, 0.1)$. What to notice: at $\alpha = 1$, $n = 100$ the readout shows a total of 90 against the binomial's 9. Drag $\alpha$ up and the rose "between days" bar shrinks until $X$ is nearly binomial. Drag $\alpha$ down to 0.1 and the count spreads across almost the whole range.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q8</span>Passengers boarding a train that arrives at a random time</div>
+    <div class="g-body"><p>By time $t$, the number of people who have arrived at a depot is Poisson with mean $\lambda t$. The train arrives at time $U\sim\text{Unif}(0, T)$, independent of the passengers. Find the mean and variance of the number $N$ who board.</p></div>
+    <details class="step"><summary>Step 1: Condition on the train time</summary><div><p>Given $U = u$, $N\sim\text{Pois}(\lambda u)$, so $\E(N\mid U) = \lambda U$ and $V(N\mid U) = \lambda U$ (Poisson mean = variance).</p></div></details>
+    <details class="step"><summary>Step 2: Mean</summary><div><p>$\E N = \E[\lambda U] = \lambda\frac T2$.</p></div></details>
+    <details class="step"><summary>Step 3: Variance</summary><div>
+      $$ V(N) = \E[\lambda U] + V(\lambda U) = \frac{\lambda T}2 + \lambda^2\frac{T^2}{12}. $$
+      <p>(Uniform variance $\frac{T^2}{12}$.) A simulation with $\lambda = 2$, $T = 3$ gives mean ≈ 3.00 and variance ≈ 6.01; the formulas give 3 and 6.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>$N$ is <em>not</em> Poisson: its variance exceeds its mean by $\frac{\lambda^2T^2}{12}$, the term contributed by the random train time. Same structure as HO8 Q7. What it tested: recognising "a parameter is itself random" as the cue for towering plus the decomposition.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="independence">5. Independence</h2>
+
+  <p>Two continuous variables are independent when learning one tells you nothing about the other. In slice language: every horizontal slice has the same shape, so $f_{X\mid Y}(\cdot\mid y)$ doesn't depend on $y$.</p>
+
+  <div class="box defn"><span class="label">Definition (lecture 30)</span>
+    $$ X\perp\!\!\!\perp Y\iff f_{X,Y}(x, y) = f_X(x)\,f_Y(y)\quad\text{for all }x, y\in\R. $$
+    <p>"For all" is circled in the lecture, including points <em>outside</em> the support, where both sides must be 0. The lecture's margin note: in particular $\operatorname{ran}(X, Y) = \operatorname{ran}(X)\times\operatorname{ran}(Y)$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Consequences (lecture 30; all also true for discrete r.v.s)</span>
+    <ol>
+      <li>$P(X\in A\cap Y\in B) = P(X\in A)P(Y\in B)$ for all $A, B$.</li>
+      <li>$\E[f(X)g(Y)] = \E f(X)\cdot\E g(Y)$ for all $f, g$ with finite expectations.</li>
+      <li>$V(X\pm Y) = V(X) + V(Y)$ (note: <strong>plus</strong> for both signs).</li>
+      <li>$f_{X\mid Y}(x\mid y) = f_X(x)$ for all $x$ and all $y$ with $f_Y(y) &gt; 0$.</li>
+      <li>$\E(X\mid Y) = \E X$ and $V(X\mid Y) = V(X)$.</li>
+    </ol>
+  </div>
+
+  <div class="box key"><span class="label">The rectangle test: a fast way to prove dependence</span>
+    <p>If $X\perp\!\!\!\perp Y$, the set where $f_{X,Y} &gt; 0$ is $\{f_X &gt; 0\}\times\{f_Y &gt; 0\}$, a product set (a rectangle, if each range is an interval). So <strong>if the support is not a product set, $X$ and $Y$ are dependent.</strong> Triangles ($0\le y\le x\le1$), discs and the Tetris shape are all dependent, whatever the formula for the density.</p>
+    <p>Why it works: take a point $(x_0, y_0)$ outside the support with $f_X(x_0) &gt; 0$ and $f_Y(y_0) &gt; 0$. Then $f_{X,Y}(x_0, y_0) = 0\ne f_X(x_0)f_Y(y_0)$. In slice terms, the slices have different ranges, so they can't all be the same density.</p>
+    <p>Conversely, if the support <em>is</em> a rectangle and $f_{X,Y}(x, y) = a(x)\,b(y)$ factors, then $X\perp\!\!\!\perp Y$ (normalise $a$ and $b$ to get the marginals). A rectangle alone isn't enough: $f = x + y$ on $[0, 1]^2$ is dependent.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q4</span>Proving the consequences</div>
+    <div class="g-body"><p>$X, Y$ independent and continuous with marginals $f_X, f_Y$. Show: (a) $P(X\in A, Y\in B) = P(X\in A)P(Y\in B)$; (b) $f_{X\mid Y}(x\mid y) = f_X(x)$ and $f_{Y\mid X}(y\mid x) = f_Y(y)$; (c) $P(X\le Y\mid Y = y) = P(X\le y)$; (d) $\E[g(X)h(Y)] = \E g(X)\,\E h(Y)$, and explain why (a) is a special case.</p></div>
+    <details class="step"><summary>(a) Factor the double integral</summary><div>
+      $$ P(X\in A, Y\in B) = \int_B\int_A f_X(x)f_Y(y)\,dx\,dy = \Big(\int_A f_X(x)\,dx\Big)\Big(\int_B f_Y(y)\,dy\Big) = P(X\in A)P(Y\in B). $$
+      <p>The inner integral doesn't involve $y$, so it pulls out as a constant.</p></div></details>
+    <details class="step"><summary>(b) Divide</summary><div><p>$f_{X\mid Y}(x\mid y) = \frac{f_X(x)f_Y(y)}{f_Y(y)} = f_X(x)$ wherever $f_Y(y) &gt; 0$; symmetrically for $f_{Y\mid X}$.</p></div></details>
+    <details class="step"><summary>(c) Plug in the conditional</summary><div><p>Given $Y = y$, the event $\{X\le Y\}$ is $\{X\le y\}$, so $P(X\le Y\mid Y = y) = \int_{-\infty}^y f_{X\mid Y}(x\mid y)\,dx = \int_{-\infty}^yf_X(x)\,dx = P(X\le y)$ by (b).</p></div></details>
+    <details class="step"><summary>(d) Same factoring, then indicators</summary><div>
+      $$ \E[g(X)h(Y)] = \iint g(x)h(y)f_X(x)f_Y(y)\,dx\,dy = \int g(x)f_X(x)\,dx\int h(y)f_Y(y)\,dy = \E g(X)\,\E h(Y). $$
+      <p>Taking $g = 1_A$ and $h = 1_B$: $1_A(X)1_B(Y) = 1$ exactly when $X\in A$ and $Y\in B$, so $\E[1_A(X)1_B(Y)] = P(X\in A, Y\in B)$ and $\E 1_A(X) = P(X\in A)$. That's (a).</p></div></details>
+    <details class="step"><summary>The takeaway, plus consequence 3</summary><div><p>Every consequence comes from "the double integral factors". For consequence 3: $V(X\pm Y) = V(X) + V(Y)\pm2[\E(XY) - \E X\,\E Y]$ by the short-cut formula, and the bracket is 0 by (d) with $g, h$ the identity. Chapter 19 calls that bracket the covariance.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q8 (lecture 30)</span>$P(X\le Y)$ for i.i.d. continuous variables</div>
+    <div class="g-body"><p>$X$ and $Y$ are independent with the same density $f$. Compute $P(X\le Y)$.</p></div>
+    <details class="step"><summary>Way 1: symmetry</summary><div><p>$(X, Y)$ and $(Y, X)$ have the same joint density $f(x)f(y)$, so $P(X &lt; Y) = P(Y &lt; X)$. And $P(X = Y) = 0$ for continuous variables (the line $x = y$ has zero area). The three probabilities sum to 1, so each strict one is $\frac12$, and $P(X\le Y) = \frac12$.</p></div></details>
+    <details class="step"><summary>Way 2: the lecture's "axiomatic approach"</summary><div><p>Condition on $Y$ (HW8 Q8 and HW9 Q4(c)):</p>
+      $$ P(X\le Y) = \int_{-\infty}^\infty\Big[\int_{-\infty}^y f_X(x)\,dx\Big]f_Y(y)\,dy = \int F_X(y)f_Y(y)\,dy = \E\big[F_Y(Y)\big], $$
+      <p>using $F_X = F_Y$. The lecture then cites the fact $F_Y(Y)\sim\text{Unif}(0, 1)$ ("pf: exercise!"). Proof: for $u\in(0, 1)$, if $F_Y$ is strictly increasing on the range, $P(F_Y(Y)\le u) = P(Y\le F_Y^{-1}(u)) = F_Y(F_Y^{-1}(u)) = u$, the Unif(0,1) CDF. (This is HW8 Q4 run backwards.) So $P(X\le Y) = \E[\text{Unif}(0,1)] = \frac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Both routes rely on continuity. For discrete i.i.d. variables, ties have positive probability and $P(X\le Y) &gt; \frac12$ (HW7 Q8(c): two independent $\text{Unif}\{1..10\}$ have $P(X_1 &gt; X_2) = 0.45$, not 0.5). What it tested: symmetry arguments, and where continuity is used.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q9 · HW9 Q3</span>Meeting for dinner</div>
+    <div class="g-body"><p>Two friends each arrive independently and uniformly between 5:00 and 6:00 (HO8 says noon to 1). (a) (HW9) $P(\text{Mark arrives after 5:10}\mid\text{he arrives by 5:40})$. (b) The probability that the first to arrive waits more than 10 minutes.</p></div>
+    <details class="step"><summary>(a) A conditional uniform</summary><div><p>With $Y$ = Mark's arrival in minutes after 5:00, $Y\sim\text{Unif}(0, 60)$. Given $Y\le40$, $Y\sim\text{Unif}(0, 40)$, so $P(Y &gt; 10\mid Y\le40) = \frac{30}{40} = \frac34$.</p></div></details>
+    <details class="step"><summary>(b) Step 1: Write it as a region</summary><div><p>$(X, Y)$ is uniform on $[0, 60]^2$ (independence makes the joint density $\frac1{60}\cdot\frac1{60}$). The first to arrive waits more than 10 minutes exactly when $|X - Y| &gt; 10$: the two corner triangles in figure 5.</p></div></details>
+    <details class="step"><summary>(b) Step 2: Area ÷ area</summary><div><p>Each triangle has legs $50$, so area $\frac12\cdot50^2 = 1250$; both together $2500$. Probability $= \frac{2500}{3600} = \frac{25}{36}$.</p></div></details>
+    <details class="step"><summary>Wait: check the event</summary><div><p>$\frac{25}{36}$ is $P(|X - Y| &gt; 10)$, which is the event asked. The often-quoted $\frac{11}{36}$ is the complement, $P(|X - Y|\le10)$: "they meet" if each waits at most 10 minutes. Read the question: "the first to arrive has to wait <em>longer</em> than 10 minutes" means $|X - Y| &gt; 10$, so the answer is $\frac{25}{36}\approx0.694$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>For uniform pairs, probability = area of the event ÷ total area. Draw the square, shade the event, and only then pick the triangles. Getting the complement by mistake is exactly the error this problem catches.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 5: the meeting problem as a region in the square</div>
+    <svg id="meetSvg" viewBox="0 0 640 300" role="img" aria-label="Unit square of arrival times with the band where the arrival times differ by at most w minutes, and two shaded corner triangles"></svg>
+    <div class="controls">
+      <label>Waiting threshold w (minutes) <input type="range" id="meetW" min="0" max="60" step="1" value="10" data-out="meetWv" data-fmt="int"><span class="val" id="meetWv"></span></label>
+    </div>
+    <div class="caption" id="meetOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Rose corners: first arrival waits more than $w$ minutes, $|X - Y| &gt; w$, area $(60 - w)^2$. Blue band: $|X - Y|\le w$. What to notice: at $w = 10$ the corners are $\frac{25}{36}$ of the square and the band is $\frac{11}{36}$. At $w = 0$ the band has zero area, which is $P(X = Y) = 0$ from HO8 Q8.</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">$f_{X,Y}(x, y) = 8xy$ on $0\le y\le x\le1$. The formula factors as $(8x)(y)$. Are $X$ and $Y$ independent?</div>
+    <button class="opt">Yes: the density factors into a function of $x$ times a function of $y$</button>
+    <button class="opt">No: the support is a triangle, not a product set</button>
+    <button class="opt">Yes, if we check $\E(XY) = \E X\,\E Y$</button>
+    <button class="opt">Can't tell without the marginals</button>
+    <div class="why"><strong>Why:</strong> The factorization criterion needs the factorization to hold <em>everywhere, including the support</em>. Written properly, $f = 8xy\cdot1\{y\le x\}$, and the indicator ties $x$ to $y$. Given $Y = 0.9$, $X$ must be at least 0.9; given $Y = 0.1$ it needn't be. Checking $\E(XY) = \E X\,\E Y$ can't prove independence (chapter 19), and you don't need marginals to see a non-rectangular support.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="max-min">6. Maximum and minimum of i.i.d. variables</h2>
+
+  <p>The best of three test scores (HO6 Q11), the time until the <em>first</em> of $n$ components fails, the last of $n$ jobs to finish: all are max or min problems. Densities don't help directly here. The CDF does, because "the max is at most $z$" is an <em>intersection</em> of independent events.</p>
+
+  <div class="box key"><span class="label">HO8 Q10 (lecture 31)</span>
+    <p>Let $X_1,\dots,X_n$ be i.i.d. with CDF $F_X$ (and density $f_X$).</p>
+    <p><strong>(a) Max.</strong> $Z = \max_i X_i$. Then $\{Z\le z\} = \{X_1\le z\}\cap\cdots\cap\{X_n\le z\}$, and independence gives</p>
+    $$ F_Z(z) = P(X_1\le z)\cdots P(X_n\le z) = [F_X(z)]^n,\qquad f_Z(z) = n[F_X(z)]^{n-1}f_X(z). $$
+    <p><strong>(b) Min</strong> (the lecture's "exercise!", hint "complement"). $W = \min_i X_i$. The event $\{W\le w\}$ is a union, which is awkward, but its complement $\{W &gt; w\} = \bigcap_i\{X_i &gt; w\}$ is an intersection:</p>
+    $$ P(W &gt; w) = [1 - F_X(w)]^n\ \Rightarrow\ F_W(w) = 1 - [1 - F_X(w)]^n,\qquad f_W(w) = n[1 - F_X(w)]^{n-1}f_X(w). $$
+    <p>The lecture's note on (a): write $[F_X(z)]^n$ for $z$ in the range, and remember that it's 0 below the range and 1 above. The same goes for (b).</p>
+  </div>
+
+  <div class="box example"><span class="label">Example</span>
+    <p><strong>Uniforms.</strong> $X_i\sim\text{Unif}(0, 1)$: $F_Z(z) = z^n$, $f_Z(z) = nz^{n-1}$, $\E Z = \int_0^1 nz^n\,dz = \frac n{n+1}$; $f_W(w) = n(1 - w)^{n-1}$, $\E W = \frac1{n+1}$.<br>
+    <strong>Exponentials.</strong> $X_i\sim\text{Exp}(\lambda)$: $P(W &gt; w) = (e^{-\lambda w})^n = e^{-n\lambda w}$, so the min is $\text{Exp}(n\lambda)$. The first of $n$ light bulbs to fail goes $n$ times as fast. This is what HO7 Q5(c) uses.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 6: max and min of n uniforms, simulated against the formulas</div>
+    <svg id="mmSvg" viewBox="0 0 640 290" role="img" aria-label="Histograms of the simulated maximum and minimum of n uniform variables, with the density curves n z to the n minus 1 and n times one minus w to the n minus 1 overlaid"></svg>
+    <div class="controls">
+      <label>n <input type="range" id="mmN" min="1" max="20" step="1" value="3" data-out="mmNv" data-fmt="int"><span class="val" id="mmNv"></span></label>
+      <button class="btn" id="mmGo">Resample</button>
+    </div>
+    <div class="caption" id="mmOut" style="font-family:var(--mono)"></div>
+    <div class="caption">4,000 draws of $(X_1,\dots,X_n)$ each time. Blue bars and curve: the max, $f_Z(z) = nz^{n-1}$. Rose: the min, $f_W(w) = n(1-w)^{n-1}$. The readout compares simulated means with $\frac n{n+1}$ and $\frac1{n+1}$. What to notice: at $n = 1$ both are flat, because max and min are the single uniform. As $n$ grows the max crowds against 1 and the min against 0, and the densities' peaks (height $n$) grow far above 1, which is allowed for a density.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>The second-best server</div>
+    <div class="g-body"><p>Three independent servers have lifetimes $\text{Exp}(\lambda)$ each. A cluster fails when the first server fails. (a) Distribution and mean of the cluster lifetime. (b) A redundant design only fails when <em>all</em> three have failed; find the CDF of its lifetime.</p></div>
+    <details class="step"><summary>(a) Min</summary><div><p>$P(W &gt; w) = (e^{-\lambda w})^3 = e^{-3\lambda w}$ for $w\ge0$, so $W\sim\text{Exp}(3\lambda)$ with mean $\frac1{3\lambda}$: a third of one server's mean.</p></div></details>
+    <details class="step"><summary>(b) Max</summary><div><p>$F_Z(z) = (1 - e^{-\lambda z})^3$ for $z\ge0$ and $0$ for $z &lt; 0$. (By memorylessness its mean is $\frac1{3\lambda} + \frac1{2\lambda} + \frac1\lambda = \frac{11}{6\lambda}$: wait for the first of 3 to fail, then the first of the remaining 2, then the last.)</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Max ↔ all below ↔ product of CDFs. Min ↔ all above ↔ product of survival functions. What it tested: picking the event that is an intersection, so independence applies.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">7. Recap</h2>
+
+  <div class="scroll-x">
+  <table class="tight">
+    <tr><th>You want</th><th>Tool</th><th>Watch out for</th></tr>
+    <tr><td>Density of $X$ after learning an event $A$</td><td>$f_{X\mid A}$: restrict and rescale, or LoTP $f_Y = \sum f_{Y\mid A_i}P(A_i)$</td><td>"0 otherwise"; the pieces' weights $P(A_i)$</td></tr>
+    <tr><td>Density of $X$ given $Y = y$</td><td>$f_{X,Y}(x, y)/f_Y(y)$</td><td>Limits of $f_Y$'s integral depend on $y$: draw the support</td></tr>
+    <tr><td>Reverse a two-stage model</td><td>$f_{X,Y} = f_{Y\mid X}f_X$, then divide by $f_Y$</td><td>$f_{X\mid Y}\ne f_{Y\mid X}$</td></tr>
+    <tr><td>$\E X$ when a parameter is random</td><td>Tower: $\E X = \E[\E(X\mid Y)]$</td><td>Condition on what makes the inside a known mean</td></tr>
+    <tr><td>$V(X)$ when a parameter is random</td><td>$\E[V(X\mid Y)] + V[\E(X\mid Y)]$</td><td>Forgetting the second term (HO8 Q7: 81.8 of 90)</td></tr>
+    <tr><td>Show dependence</td><td>Non-product support, or one $(x, y)$ where $f_{X,Y}\ne f_Xf_Y$</td><td>A formula that "factors" on a triangle is still dependent</td></tr>
+    <tr><td>Probability of a region (uniform pair)</td><td>Area of region ÷ total area</td><td>Shade the event asked, not its complement</td></tr>
+    <tr><td>Max / min of i.i.d.</td><td>$F^n$ and $1 - (1-F)^n$</td><td>Specify the CDF outside the range too</td></tr>
+  </table>
+  </div>
+
+  <div class="box key"><span class="label">Homework problems on this page</span>
+    <p>HW8 Q6 (smokestacks, all parts), HW8 Q8 (probability as expected indicator), HW9 Q3 (dinner meeting), HW9 Q4 (independence proofs), HW9 Q5 (two suppliers), HW9 Q8 (train depot). Related elsewhere: HW8 Q3 (mixture CDFs) and Q4 (inverse-CDF sampling) in chapter 15; HW9 Q9 (density $cx$ on a triangle) in chapter 17 and in figure 3 here.</p>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":12}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const L = (svg, x1, y1, x2, y2, a = {}) => svg.appendChild(SG.el("line", Object.assign({x1, y1, x2, y2, stroke:"var(--line-2)"}, a)));
+  const poly = (svg, pts, a = {}) => svg.appendChild(SG.el("polyline", Object.assign({points: pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill:"none", stroke:"var(--accent)", "stroke-width":2}, a)));
+
+  // ---------- Figure 1: train wait mixture ----------
+  (() => {
+    const svg = document.getElementById("trainSvg");
+    const x0 = 70, x1 = 600, y0 = 210, X = x => x0 + (x1 - x0) * x / 16, H = 1500, Y = v => y0 - v * H;
+    L(svg, x0, y0, x1, y0, {stroke:"var(--ink-mute)"}); L(svg, x0, y0, x0, 40, {stroke:"var(--ink-mute)"});
+    // blue layer: 3/4 * 1/15 = 1/20 on [0,15]
+    svg.appendChild(SG.el("rect", {x:X(0), y:Y(1/20), width:X(15) - X(0), height:H / 20, fill:"var(--accent)", opacity:0.35, stroke:"var(--accent)"}));
+    // rose layer stacked on [0,5]: 1/4*1/5 = 1/20
+    svg.appendChild(SG.el("rect", {x:X(0), y:Y(1/10), width:X(5) - X(0), height:H / 20, fill:"var(--rose)", opacity:0.4, stroke:"var(--rose)"}));
+    poly(svg, [[X(0), y0], [X(0), Y(0.1)], [X(5), Y(0.1)], [X(5), Y(0.05)], [X(15), Y(0.05)], [X(15), y0]], {stroke:"var(--ink)", "stroke-width":2.5});
+    [0, 5, 10, 15].forEach(v => { L(svg, X(v), y0, X(v), y0 + 5, {stroke:"var(--ink-mute)"}); T(svg, X(v), y0 + 19, String(v)); });
+    T(svg, (x0 + x1) / 2, y0 + 36, "wait x (minutes)", {fill:"var(--ink-mute)"});
+    [[0.05, "1/20"], [0.1, "1/10"]].forEach(([v, s]) => { L(svg, x0 - 5, Y(v), x0, Y(v), {stroke:"var(--ink-mute)"}); T(svg, x0 - 9, Y(v) + 4, s, {"text-anchor":"end"}); });
+    T(svg, X(2.5), Y(0.075) + 4, "¼ · f(x | A)", {"font-size":12, "font-weight":700});
+    T(svg, X(10), Y(0.025) + 4, "¾ · f(x | Aᶜ)", {"font-size":12, "font-weight":700});
+    T(svg, X(12), Y(0.1) + 4, "f_X = sum of layers", {fill:"var(--ink-soft)"});
+  })();
+
+  // ---------- Figure 2: thin strip ----------
+  (() => {
+    const svg = document.getElementById("stripSvg"), D = document.getElementById("stripD"), out = document.getElementById("stripOut");
+    const y0v = 0.5;
+    const f = (x, y) => (x >= 0 && x <= y && y < 1) ? 1 / (1 - x) : 0;
+    function condStrip(d, M) { // density of X given y0<=Y<=y0+d, on grid
+      const xs = [], vals = []; const ny = 60, dx = 1 / M;
+      let tot = 0;
+      for (let i = 0; i < M; i++) { const x = (i + 0.5) * dx; let s = 0;
+        for (let j = 0; j < ny; j++) { const y = y0v + (j + 0.5) * d / ny; s += f(x, y) * d / ny; }
+        xs.push(x); vals.push(s); tot += s * dx; }
+      return [xs, vals.map(v => v / tot)];
+    }
+    function draw() {
+      svg.innerHTML = ""; const d = +D.value;
+      // left panel
+      const ox = 40, oy = 230, S = 190, PX = x => ox + S * x, PY = y => oy - S * y;
+      svg.appendChild(SG.el("polygon", {points:`${PX(0)},${PY(0)} ${PX(0)},${PY(1)} ${PX(1)},${PY(1)}`, fill:"var(--accent)", opacity:0.15, stroke:"var(--accent)"}));
+      const ytop = Math.min(1, y0v + d);
+      svg.appendChild(SG.el("polygon", {points:`${PX(0)},${PY(y0v)} ${PX(y0v)},${PY(y0v)} ${PX(ytop)},${PY(ytop)} ${PX(0)},${PY(ytop)}`, fill:"var(--gold)", opacity:0.6}));
+      L(svg, PX(0), PY(y0v), PX(1), PY(y0v), {stroke:"var(--rose)", "stroke-width":2, "stroke-dasharray":"5 4"});
+      L(svg, ox, oy, ox + S + 10, oy, {stroke:"var(--ink-mute)"}); L(svg, ox, oy, ox, oy - S - 10, {stroke:"var(--ink-mute)"});
+      T(svg, ox + S + 16, oy + 4, "x", {fill:"var(--ink-mute)"}); T(svg, ox, oy - S - 16, "y", {fill:"var(--ink-mute)"});
+      T(svg, PX(0) - 6, PY(y0v) + 4, "0.5", {"text-anchor":"end", "font-size":11}); T(svg, PX(0) - 6, PY(1) + 4, "1", {"text-anchor":"end", "font-size":11});
+      T(svg, PX(1), oy + 15, "1", {"font-size":11}); T(svg, PX(0.5), oy + 15, "0.5", {"font-size":11});
+      T(svg, PX(0.62), PY(y0v) + 16, "line Y = 0.5", {fill:"var(--rose)", "font-size":11, "text-anchor":"start"});
+      // right panel
+      const rx = 300, rw = 310, ry = 230, rh = 190, M = 200;
+      const [xs, vals] = condStrip(d, M);
+      const Lf = -Math.log(1 - y0v);
+      const lim = xs.map(x => x <= y0v ? 1 / ((1 - x) * Lf) : 0);
+      const ymax = Math.max(3.2, ...vals) * 1.05;
+      const RX = x => rx + rw * x, RY = v => ry - rh * v / ymax;
+      L(svg, rx, ry, rx + rw, ry, {stroke:"var(--ink-mute)"}); L(svg, rx, ry, rx, ry - rh, {stroke:"var(--ink-mute)"});
+      [0, 0.5, 1].forEach(v => T(svg, RX(v), ry + 15, String(v), {"font-size":11}));
+      [1, 2, 3].forEach(v => { if (v < ymax) T(svg, rx - 6, RY(v) + 4, String(v), {"font-size":11, "text-anchor":"end"}); });
+      poly(svg, xs.map((x, i) => [RX(x), RY(lim[i])]), {stroke:"var(--ink-mute)", "stroke-dasharray":"6 4", "stroke-width":2});
+      poly(svg, xs.map((x, i) => [RX(x), RY(vals[i])]), {stroke:"var(--gold)", "stroke-width":2.5});
+      T(svg, rx + rw - 4, ry - rh + 4, "gold: given strip · dashed: limit f(x | 0.5)", {"font-size":11, "text-anchor":"end", fill:"var(--ink-soft)"});
+      const spill = vals.reduce((s, v, i) => s + (xs[i] > y0v ? v / M : 0), 0);
+      out.textContent = `δ = ${d.toFixed(2)} · P(X > 0.5 | strip) = ${spill.toFixed(3)} · under the limit: 0`;
+    }
+    D.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 3: slice viewer ----------
+  (() => {
+    const svg = document.getElementById("sliceSvg"), Ds = document.getElementById("sliceD"), Ys = document.getElementById("sliceY"), out = document.getElementById("sliceOut");
+    const inT = (x, y) => (x >= 1 && x <= 2 && y >= 1 && y <= 4) || (x >= 2 && x <= 3 && y >= 2 && y <= 3);
+    const dens = {
+      ho8q4: {xr:[0, 1], yr:[0, 1], cap:4, f:(x, y) => (x >= 0 && x <= y && y < 1) ? 1 / (1 - x) : 0,
+              exact: y => { const L = -Math.log(1 - y); return y > 0 && y < 1 ? 1 - y / L : NaN; }, ename:"1 − y/(−ln(1−y))"},
+      hw9q9: {xr:[0, 1], yr:[0, 1], cap:3, f:(x, y) => (y >= 0 && y <= x && x <= 1) ? 3 * x : 0,
+              exact: y => y < 1 ? 2 * (1 - y ** 3) / (3 * (1 - y * y)) : NaN, ename:"2(1−y³)/(3(1−y²))"},
+      tetris: {xr:[0, 4], yr:[0, 5], cap:0.25, f:(x, y) => inT(x, y) ? 0.25 : 0,
+              exact: y => (y >= 1 && y < 2) || (y > 3 && y <= 4) ? 1.5 : (y >= 2 && y <= 3) ? 2 : NaN, ename:"1.5 or 2"},
+    };
+    function draw() {
+      svg.innerHTML = ""; const D = dens[Ds.value];
+      const [xa, xb] = D.xr, [ya, yb] = D.yr; const y = ya + (+Ys.value) * (yb - ya);
+      // left heatmap
+      const ox = 40, oy = 260, S = 220, PX = x => ox + S * (x - xa) / (xb - xa), PY = v => oy - S * (v - ya) / (yb - ya);
+      const G = 44;
+      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+        const x = xa + (i + 0.5) * (xb - xa) / G, yy = ya + (j + 0.5) * (yb - ya) / G, v = D.f(x, yy);
+        if (v > 0) svg.appendChild(SG.el("rect", {x:PX(xa + i * (xb - xa) / G), y:PY(ya + (j + 1) * (yb - ya) / G), width:S / G + 0.5, height:S / G + 0.5, fill:"var(--accent)", opacity:0.15 + 0.75 * Math.min(1, v / D.cap)}));
+      }
+      L(svg, ox, oy, ox + S, oy, {stroke:"var(--ink-mute)"}); L(svg, ox, oy, ox, oy - S, {stroke:"var(--ink-mute)"});
+      T(svg, ox + S + 8, oy + 4, "x", {fill:"var(--ink-mute)"}); T(svg, ox, oy - S - 8, "y", {fill:"var(--ink-mute)"});
+      T(svg, PX(xa), oy + 15, String(xa), {"font-size":11}); T(svg, PX(xb), oy + 15, String(xb), {"font-size":11});
+      T(svg, ox - 6, PY(yb) + 4, String(yb), {"font-size":11, "text-anchor":"end"});
+      L(svg, ox, PY(y), ox + S, PY(y), {stroke:"var(--rose)", "stroke-width":2.5});
+      T(svg, ox + S - 2, PY(y) - 6, "y = " + y.toFixed(3), {fill:"var(--rose)", "font-size":11, "text-anchor":"end"});
+      // slice
+      const M = 600, dx = (xb - xa) / M, xs = [], raw = [];
+      let fy = 0, m1 = 0;
+      for (let i = 0; i < M; i++) { const x = xa + (i + 0.5) * dx, v = D.f(x, y); xs.push(x); raw.push(v); fy += v * dx; m1 += x * v * dx; }
+      const rx = 320, rw = 290, ry = 260, rh = 220, RX = x => rx + rw * (x - xa) / (xb - xa);
+      L(svg, rx, ry, rx + rw, ry, {stroke:"var(--ink-mute)"}); L(svg, rx, ry, rx, ry - rh, {stroke:"var(--ink-mute)"});
+      T(svg, RX(xa), ry + 15, String(xa), {"font-size":11}); T(svg, RX(xb), ry + 15, String(xb), {"font-size":11}); T(svg, rx + rw + 8, ry + 4, "x", {fill:"var(--ink-mute)"});
+      if (fy < 1e-9) {
+        T(svg, rx + rw / 2, ry - rh / 2, "f_Y(y) = 0: the line misses the support,", {fill:"var(--rose)"});
+        T(svg, rx + rw / 2, ry - rh / 2 + 18, "so f(x | y) is undefined", {fill:"var(--rose)"});
+        out.textContent = `y = ${y.toFixed(3)} · f_Y(y) = 0 · conditional density undefined`;
+        return;
+      }
+      const cond = raw.map(v => v / fy), mean = m1 / fy;
+      const ymax = Math.min(60, Math.max(...cond, ...raw)) * 1.1, RY = v => ry - rh * Math.min(v, ymax) / ymax;
+      T(svg, rx - 6, RY(ymax / 1.1) + 4, (ymax / 1.1).toFixed(2), {"font-size":11, "text-anchor":"end"});
+      poly(svg, xs.map((x, i) => [RX(x), RY(raw[i])]), {stroke:"var(--ink-mute)", "stroke-dasharray":"6 4"});
+      poly(svg, xs.map((x, i) => [RX(x), RY(cond[i])]), {stroke:"var(--accent)", "stroke-width":2.5});
+      L(svg, RX(mean), ry, RX(mean), ry - rh, {stroke:"var(--gold)", "stroke-width":2, "stroke-dasharray":"4 3"});
+      T(svg, RX(mean), ry - rh - 4, "E(X | Y=y)", {fill:"var(--gold)", "font-size":11});
+      const ex = D.exact(y);
+      out.textContent = `y = ${y.toFixed(3)} · f_Y(y) = ${fy.toFixed(4)} · E(X|Y=y) numeric ${mean.toFixed(4)}` + (isFinite(ex) ? ` · exact ${D.ename} = ${ex.toFixed(4)}` : "");
+    }
+    Ds.addEventListener("change", () => { if (Ds.value === "tetris") Ys.value = 0.7; draw(); });
+    Ys.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 4: law of total variance, beta-binomial ----------
+  (() => {
+    const svg = document.getElementById("ltvSvg"), Ns = document.getElementById("ltvN"), As = document.getElementById("ltvA"), out = document.getElementById("ltvOut");
+    const LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    function lgamma(z) {
+      if (z < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lgamma(1 - z);
+      z -= 1; let x = LG[0]; for (let i = 1; i < 9; i++) x += LG[i] / (z + i);
+      const t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+    const lbeta = (a, b) => lgamma(a) + lgamma(b) - lgamma(a + b);
+    const lchoose = (n, k) => lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1);
+    function draw() {
+      svg.innerHTML = ""; const n = +Ns.value, a = +As.value, b = 9 * a;
+      const VY = a * b / ((a + b) ** 2 * (a + b + 1)), EY = 0.1, EY2 = VY + EY * EY;
+      const within = n * (EY - EY2), between = n * n * VY, tot = within + between, bin = n * 0.09;
+      // bar
+      const bx = 40, bw = 560, by = 30, bh = 26, sc = bw / tot;
+      svg.appendChild(SG.el("rect", {x:bx, y:by, width:within * sc, height:bh, fill:"var(--accent)", opacity:0.75}));
+      svg.appendChild(SG.el("rect", {x:bx + within * sc, y:by, width:between * sc, height:bh, fill:"var(--rose)", opacity:0.75}));
+      T(svg, bx, by - 8, `E[V(X|Y)] (within a day) = ${within.toFixed(2)}`, {"text-anchor":"start", fill:"var(--accent)", "font-weight":700});
+      T(svg, bx + bw, by - 8, `V[E(X|Y)] (between days) = ${between.toFixed(2)}`, {"text-anchor":"end", fill:"var(--rose)", "font-weight":700});
+      T(svg, bx + bw / 2, by + bh + 16, `total V(X) = ${tot.toFixed(2)}   ·   plain Bin(n, 0.1) would be ${bin.toFixed(2)}`, {"font-size":12, fill:"var(--ink-soft)"});
+      // pmfs
+      const px = 40, pw = 560, py = 300, ph = 200;
+      const bb = [], bn = [];
+      for (let k = 0; k <= n; k++) {
+        bb.push(Math.exp(lchoose(n, k) + lbeta(k + a, n - k + b) - lbeta(a, b)));
+        bn.push(Math.exp(lchoose(n, k) + k * Math.log(0.1) + (n - k) * Math.log(0.9)));
+      }
+      const mx = Math.max(...bb, ...bn) * 1.08, X = k => px + pw * (k + 0.5) / (n + 1), Y = v => py - ph * v / mx, w = Math.max(1, pw / (n + 1) - 1);
+      L(svg, px, py, px + pw, py, {stroke:"var(--ink-mute)"});
+      bb.forEach((v, k) => svg.appendChild(SG.el("rect", {x:X(k) - w / 2, y:Y(v), width:w, height:py - Y(v), fill:"var(--rose)", opacity:0.55})));
+      poly(svg, bn.map((v, k) => [X(k), Y(v)]), {stroke:"var(--accent)", "stroke-width":2});
+      [0, Math.round(n / 4), Math.round(n / 2), Math.round(3 * n / 4), n].forEach(k => T(svg, X(k), py + 14, String(k), {"font-size":11}));
+      T(svg, px + pw - 2, py - ph + 10, "bars: p.m.f. of X · line: Bin(n, 0.1)", {"text-anchor":"end", "font-size":11, fill:"var(--ink-soft)"});
+      const s = bb.reduce((p, v) => p + v, 0), m = bb.reduce((p, v, k) => p + k * v, 0), v2 = bb.reduce((p, v, k) => p + k * k * v, 0) - m * m;
+      out.textContent = `α = ${a.toFixed(1)}, β = ${b.toFixed(1)}, n = ${n} · V(Y) = ${VY.toFixed(5)} · from the p.m.f.: mean ${m.toFixed(2)}, variance ${v2.toFixed(2)} (Σp = ${s.toFixed(4)}) · ratio to binomial ${(tot / bin).toFixed(2)}×`;
+    }
+    Ns.addEventListener("input", draw); As.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 5: meeting problem ----------
+  (() => {
+    const svg = document.getElementById("meetSvg"), W = document.getElementById("meetW"), out = document.getElementById("meetOut");
+    function draw() {
+      svg.innerHTML = ""; const w = +W.value;
+      const ox = 60, oy = 270, S = 240, P = (x, y) => `${ox + S * x / 60},${oy - S * y / 60}`;
+      svg.appendChild(SG.el("rect", {x:ox, y:oy - S, width:S, height:S, fill:"var(--bg-soft)", stroke:"var(--ink-mute)"}));
+      if (w < 60) {
+        svg.appendChild(SG.el("polygon", {points:`${P(w, 0)} ${P(60, 0)} ${P(60, 60 - w)}`, fill:"var(--rose)", opacity:0.45}));
+        svg.appendChild(SG.el("polygon", {points:`${P(0, w)} ${P(0, 60)} ${P(60 - w, 60)}`, fill:"var(--rose)", opacity:0.45}));
+      }
+      const band = w >= 60 ? `${P(0, 0)} ${P(60, 0)} ${P(60, 60)} ${P(0, 60)}` : `${P(0, 0)} ${P(w, 0)} ${P(60, 60 - w)} ${P(60, 60)} ${P(60 - w, 60)} ${P(0, w)}`;
+      svg.appendChild(SG.el("polygon", {points:band, fill:"var(--accent)", opacity:0.3}));
+      L(svg, ox, oy, ox + S, oy - S, {stroke:"var(--ink-mute)", "stroke-dasharray":"4 4"});
+      T(svg, ox + S / 2, oy + 22, "Amy's arrival X (min after 5:00)", {fill:"var(--ink-mute)"});
+      T(svg, ox - 34, oy - S / 2, "Mark Y", {fill:"var(--ink-mute)"});
+      [0, 60].forEach(v => { T(svg, ox + S * v / 60, oy + 10, String(v), {"font-size":10}); T(svg, ox - 6, oy - S * v / 60 + 4, String(v), {"font-size":10, "text-anchor":"end"}); });
+      const corners = (60 - w) ** 2 / 3600;
+      T(svg, 470, 90, "|X − Y| > w  (rose)", {fill:"var(--rose)", "font-weight":700});
+      T(svg, 470, 112, `= ${(60 - w) ** 2} / 3600 = ${corners.toFixed(4)}`, {"font-family":"var(--mono)"});
+      T(svg, 470, 160, "|X − Y| ≤ w  (blue)", {fill:"var(--accent)", "font-weight":700});
+      T(svg, 470, 182, `= ${(3600 - (60 - w) ** 2)} / 3600 = ${(1 - corners).toFixed(4)}`, {"font-family":"var(--mono)"});
+      out.textContent = `w = ${w} min · P(first waits > w) = ${corners.toFixed(4)} · P(they meet within w) = ${(1 - corners).toFixed(4)}`;
+    }
+    W.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 6: max/min of uniforms ----------
+  (() => {
+    const svg = document.getElementById("mmSvg"), Ns = document.getElementById("mmN"), out = document.getElementById("mmOut");
+    function draw() {
+      svg.innerHTML = ""; const n = +Ns.value, R = 4000, B = 30, hz = new Array(B).fill(0), hw = new Array(B).fill(0);
+      let sz = 0, sw = 0;
+      for (let r = 0; r < R; r++) { let mx = 0, mn = 1; for (let i = 0; i < n; i++) { const u = Math.random(); if (u > mx) mx = u; if (u < mn) mn = u; }
+        sz += mx; sw += mn; hz[Math.min(B - 1, Math.floor(mx * B))]++; hw[Math.min(B - 1, Math.floor(mn * B))]++; }
+      const dz = hz.map(c => c / R * B), dw = hw.map(c => c / R * B);
+      const ox = 50, ow = 560, oy = 255, oh = 220, top = Math.max(n, ...dz, ...dw) * 1.08;
+      const X = x => ox + ow * x, Y = v => oy - oh * v / top;
+      L(svg, ox, oy, ox + ow, oy, {stroke:"var(--ink-mute)"}); L(svg, ox, oy, ox, oy - oh, {stroke:"var(--ink-mute)"});
+      for (let i = 0; i < B; i++) {
+        svg.appendChild(SG.el("rect", {x:X(i / B) + 1, y:Y(dz[i]), width:ow / B - 2, height:oy - Y(dz[i]), fill:"var(--accent)", opacity:0.4}));
+        svg.appendChild(SG.el("rect", {x:X(i / B) + 1, y:Y(dw[i]), width:ow / B - 2, height:oy - Y(dw[i]), fill:"var(--rose)", opacity:0.4}));
+      }
+      const xs = Array.from({length:201}, (_, i) => i / 200);
+      poly(svg, xs.map(x => [X(x), Y(n * x ** (n - 1))]), {stroke:"var(--accent)", "stroke-width":2.5});
+      poly(svg, xs.map(x => [X(x), Y(n * (1 - x) ** (n - 1))]), {stroke:"var(--rose)", "stroke-width":2.5});
+      [0, 0.5, 1].forEach(v => T(svg, X(v), oy + 15, String(v), {"font-size":11}));
+      T(svg, ox - 6, Y(n) + 4, String(n), {"font-size":11, "text-anchor":"end"});
+      T(svg, X(0.98), oy - oh + 8, "blue: max · rose: min", {"text-anchor":"end", "font-size":11, fill:"var(--ink-soft)"});
+      out.textContent = `n = ${n} · simulated E[max] = ${(sz / R).toFixed(3)} vs n/(n+1) = ${(n / (n + 1)).toFixed(3)} · simulated E[min] = ${(sw / R).toFixed(3)} vs 1/(n+1) = ${(1 / (n + 1)).toFixed(3)}`;
+    }
+    Ns.addEventListener("input", draw); document.getElementById("mmGo").addEventListener("click", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

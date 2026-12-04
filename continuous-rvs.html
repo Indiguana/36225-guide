@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Densities, CDFs, E and V · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="continuous-rvs">
+<main>
+
+  <div class="eyebrow">Part V · Chapter 15 · Lectures 25–26, Handout 7 Q1–4, HW6 Q4, HW8 Q1/Q3/Q4, HW9 Q6</div>
+  <h1>Continuous random variables: densities, CDFs, E and V</h1>
+  <p class="subtitle">Everything so far had a list of values you could add up. Waiting times, lengths and positions don't, and summing breaks down for them. This chapter replaces the p.m.f. with a <strong>density</strong> and sums with integrals. It covers the CDF, which works for both kinds of variable, expectation and variance by integration, the tail formula, finding the distribution of $g(X)$ with the CDF method, and mixtures. HO7 Q1–4 and five homework problems are worked in full.</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">The instructor's warning (lecture 26, HO7 Q1)</span>
+    <p>Handwritten next to HO7 Q1: "<strong>integrals like this are required for final exam.</strong> $x^2$, $x^3$, $e^x$, $\log x$, $\frac1x$, $\sqrt x$ …". Expect to do polynomial, exponential, log and root integrals by hand. Every worked problem below shows the antiderivative, so you can practise exactly that.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="densities">1. Why we need densities</h2>
+
+  <p>Pick a point uniformly at random on a stick of length 1. What is the probability it lands at <em>exactly</em> 0.3? It can't be some positive number $\varepsilon$. There are infinitely many points, all equally likely, and if each had probability $\varepsilon &gt; 0$, a million of them would add to more than 1. So $P(X = 0.3) = 0$, and the same holds for every single point.</p>
+  <p>That kills the p.m.f.: it is zero everywhere, yet the variable clearly has a distribution, since landing in $[0, 0.5]$ has probability $\frac12$. Probability now lives on <strong>intervals</strong>, not points. Lecture 25 defines the first example that way:</p>
+
+  <div class="box defn"><span class="label">Uniform on [0, 1] (lecture 25)</span>
+    <p>$X$ is uniform on $[0,1]$ iff $P(X\in[a,b]) = b - a$ for all $0\le a &lt; b\le 1$. Lecture 25 then rewrites this as $b - a = \int_a^b 1\,dx$: the probability of an interval is the <strong>area under the constant function 1</strong> over that interval.</p>
+  </div>
+
+  <div class="box analogy"><span class="label">Analogy: mass and density</span>
+    <p>Think of a metal rod with uneven thickness. No single point has any mass, but every piece of the rod does, and the mass of a piece is $\int(\text{density})\,dx$ over it. A p.d.f. is a <em>probability density</em> in exactly this sense: $f_X(x)$ is probability per unit length near $x$, and $P(a\le X\le b)\approx f_X(x)\,(b-a)$ for a short interval near $x$. Like physical density, it can be large (a dense spot) without anything being bigger than 1. That's where the analogy stops: total mass can be anything, but total probability must be exactly 1.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Probability density function (lecture 25)</span>
+    <p>$X$ is continuous if there is a function $f_X:\R\to[0,\infty)$, its <strong>p.d.f.</strong>, such that for every set $A\subseteq\R$</p>
+    $$ P(X\in A) = \int_A f_X(x)\,dx. $$
+    <p>Properties: (1) $f_X(x)\ge0$ for all $x$, and $f_X(x) = 0$ for $x\notin\operatorname{ran}(X)$; (2) $\int_{-\infty}^{\infty}f_X(x)\,dx = 1$ (take $A = \R$).</p>
+    <p>"$\int_A$" means integrate over the set $A$. For $A = [a,b]$ it is the ordinary $\int_a^b$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 26 example</span>Find the constant</div>
+    <div class="g-body"><p>$f_X(x) = \dfrac{1}{c\sqrt x}$ for $0 &lt; x &lt; 1$, and $0$ otherwise. Find $c$. What is $f_X(0.01)$?</p></div>
+    <details class="step"><summary>Step 1: What fixes c?</summary><div><p>Property (2): the total area is 1. That one equation decides $c$. The range $0 &lt; x &lt; 1$ gives the limits, because $f_X = 0$ elsewhere.</p></div></details>
+    <details class="step"><summary>Step 2: Integrate</summary><div><p>An antiderivative of $\frac1{\sqrt x} = x^{-1/2}$ is $2\sqrt x$ (check: $\frac{d}{dx}2\sqrt x = \frac1{\sqrt x}$). So</p>
+      $$ 1 = \int_0^1\frac1{c\sqrt x}\,dx = \frac1c\Big[2\sqrt x\Big]_0^1 = \frac2c(1 - 0)\ \Rightarrow\ c = 2. $$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$c = 2$, so $f_X(x) = \frac1{2\sqrt x}$ and $f_X(0.01) = \frac1{2(0.1)} = 5$. <strong>A density can exceed 1</strong>, and here it even blows up at 0. It is not a probability, so there's nothing wrong with that. Only areas are probabilities. (Section 4 shows this is exactly the density of $U^2$ for $U$ uniform.)</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">End points don't matter (lecture 26)</span>
+    <p>$P(X = a) = \int_a^a f_X = 0$ for every $a$, because $\{a\} = [a,a]$ has zero length. So for continuous $X$:</p>
+    $$ P(a &lt; X &lt; b) = P(a\le X\le b) = P(a &lt; X\le b) = P(a\le X &lt; b). $$
+    <p>This is false for discrete variables. For $X\sim\text{Bin}(3, \frac12)$, $P(X\le1) = \frac12$ but $P(X &lt; 1) = \frac18$.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$X$ has density $f_X(x) = 3$ on $[0, \frac13]$ and $0$ elsewhere. Which statement is true?</div>
+    <button class="opt">This isn't a valid p.d.f. because $f_X(x) = 3 &gt; 1$.</button>
+    <button class="opt">$P(X = 0.1) = 3$.</button>
+    <button class="opt">It's valid, and $P(0.1 \le X\le0.2) = 0.3$.</button>
+    <button class="opt">It's valid, but $P(0.1 &lt; X &lt; 0.2)$ is smaller than $P(0.1\le X\le0.2)$.</button>
+    <div class="why"><strong>Why:</strong> the area is $3\times\frac13 = 1$ and $f\ge0$, so it's valid (it's Uniform$(0,\frac13)$). $P(0.1\le X\le0.2) = 3\times0.1 = 0.3$. Option A confuses density with probability. Option B treats $f(x)$ as $P(X = x)$, which is the p.m.f. habit, but single points have probability 0. Option D is the discrete habit: for continuous variables the end points carry no probability.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="cdf">2. The cumulative distribution function</h2>
+
+  <p>Densities only exist for continuous variables, and p.m.f.s only for discrete ones. The CDF works for <em>both</em>, and it is usually the fastest route to anything new: maxima, minima, functions of $X$, inverse sampling. Learn to reach for it first.</p>
+
+  <div class="box defn"><span class="label">CDF (lecture 26)</span>
+    <p>For any random variable $X$, discrete or continuous, $F_X(x) = P(X\le x)$ for every $x\in\R$. Lecture 26's note: it <strong>must be "$\le$", not "$&lt;$"</strong>. (That makes no difference for continuous $X$, but changes the value at the jumps of a discrete one.)</p>
+    <p>When $X$ is continuous, the CDF and density determine each other:</p>
+    $$ F_X(x) = \int_{-\infty}^x f_X(t)\,dt, \qquad f_X(x) = \frac{dF_X(x)}{dx} = F_X'(x). $$
+    <p>The dummy variable $t$ is there because $x$ is already used as the upper limit.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Properties</span>
+    <ul>
+      <li><strong>Non-decreasing:</strong> if $x_1\le x_2$ then $\{X\le x_1\}\subseteq\{X\le x_2\}$, so $F_X(x_1)\le F_X(x_2)$.</li>
+      <li>$F_X(x)\to0$ as $x\to-\infty$ and $F_X(x)\to1$ as $x\to\infty$.</li>
+      <li>If $X$ is continuous, $F_X$ is a <strong>continuous function</strong>. If $X$ is discrete, $F_X$ is <strong>piecewise constant</strong>, a staircase that jumps by $p_X(x)$ at each $x\in\operatorname{ran}(X)$.</li>
+      <li>$P(a &lt; X\le b) = F_X(b) - F_X(a)$ for every $X$.</li>
+    </ul>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: two CDFs side by side</div>
+    <svg id="stepSvg" viewBox="0 0 640 220" role="img" aria-label="Staircase CDF of a Binomial(3, 1/2) next to the smooth CDF of the HO7 Q1 density"></svg>
+    <div class="caption">Left: $X\sim\text{Bin}(3,\frac12)$. Its CDF is flat between the integers and jumps by $\frac18, \frac38, \frac38, \frac18$; the filled dots show that $F$ takes the upper value at each jump, because of "$\le$". Right: the HO7 Q1 density $\frac38(4x - 2x^2)$ on $(0,2)$ has the smooth CDF $\frac38(2x^2 - \frac23x^3)$. Both start at 0 on the far left and end at 1 on the far right, and both are drawn over all of $\R$, not just the range.</div>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake: a CDF on only part of the line</span>
+    <p>Lecture 26 again: "<strong>must specify $F_X(x)$ for all $x\in\R$</strong>." Writing $F_X(x) = 1 - e^{-x/100}$ alone loses marks. The complete answer is $F_X(x) = 0$ for $x &lt; 0$ and $1 - e^{-x/100}$ for $x\ge0$. If the range is bounded, like $[0,2]$, there are three pieces: $0$ to the left, the formula in the middle, and $1$ to the right.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: the CDF is the area accumulated so far</div>
+    <svg id="accSvg" viewBox="0 0 640 360" role="img" aria-label="A density on top with the area to the left of x shaded, and the CDF below with the point F(x) marked"></svg>
+    <div class="controls">
+      <label>Density
+        <select id="accD">
+          <option value="ho7q1" selected>HO7 Q1: C(4x − 2x²) on (0, 2)</option>
+          <option value="lin">HO7 Q3: 2x on [0, 1]</option>
+          <option value="sqrt">Lecture 26: 1/(2√x) on (0, 1)</option>
+          <option value="exp">HO7 Q2: (1/100)e^(−x/100), x ≥ 0</option>
+          <option value="mix">HW8 Q3: mixture of U(0,2) and U(1,4)</option>
+        </select></label>
+      <label>x <input type="range" id="accX" min="0" max="1" step="0.005" value="0.55"></label>
+      <label><span id="accPl">C</span> <input type="range" id="accP" min="0.1" max="0.8" step="0.005" value="0.375" data-out="accPv" data-dp="3"><span class="val" id="accPv"></span></label>
+    </div>
+    <div class="caption" id="accOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: the density, with the area to the left of $x$ shaded. Bottom: $F_X$, with the point $(x, F_X(x))$ marked; its height equals the shaded area. Drag $x$. Where the density is tall, the CDF climbs steeply, because $F' = f$. To break it, pick HO7 Q1 and move $C$ away from $0.375 = \frac38$: the total area stops being 1, so the "CDF" ends above or below 1 and the readout flags that $f$ is not a valid density. For the mixture the second slider is the mixing probability $p$. The density has three flat steps, and the CDF has a kink at each place the step height changes.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q1</span>Normalise, then integrate</div>
+    <div class="g-body"><p>$f_X(x) = C(4x - 2x^2)$ for $0 &lt; x &lt; 2$, and $0$ otherwise. (a) Find $C$. (b) Find $P(X &gt; 1)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>(a) is "make the total area 1". (b) is an area over $(1, 2)$. The upper limit is 2, not $\infty$, because $f_X = 0$ past 2.</p></div></details>
+    <details class="step"><summary>(a)</summary><div><p>$\int_0^2(4x - 2x^2)\,dx = \Big[2x^2 - \tfrac23x^3\Big]_0^2 = 8 - \tfrac{16}3 = \tfrac83$. So $C\cdot\frac83 = 1$ and $C = \frac38$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>$P(X &gt; 1) = \frac38\Big[2x^2 - \tfrac23x^3\Big]_1^2 = \frac38\Big(\tfrac83 - \tfrac43\Big) = \frac38\cdot\frac43 = \frac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The answer $\frac12$ could have been seen without integrating: $4x - 2x^2 = 2x(2 - x)$ is a parabola symmetric about $x = 1$, so exactly half the area is on each side. A quick symmetry check is a good way to catch arithmetic slips. Symmetry also gives $\E X = 1$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q2</span>A computer's lifetime</div>
+    <div class="g-body"><p>A computer's working time $X$ (hours) has density $f_X(x) = \lambda e^{-x/100}$ for $x\ge0$ and $0$ for $x &lt; 0$. (The handout's printed formula lost its constant; lecture 26 writes it as $\lambda e^{-x/100}$ and solves for $\lambda$.) Find (a) $P(50 &lt; X &lt; 150)$, (b) $P(X &lt; 100)$, (c) the CDF, and check that $F' = f$.</p></div>
+    <details class="step"><summary>Step 1: Find λ (lecture 26)</summary><div><p>$1 = \int_0^\infty\lambda e^{-x/100}\,dx = \lambda\Big[-100e^{-x/100}\Big]_0^\infty = \lambda(0 - (-100)) = 100\lambda$, so $\lambda = \frac1{100}$.</p></div></details>
+    <details class="step"><summary>(c) first: the CDF</summary><div><p>For $x\ge0$: $F_X(x) = \int_0^x\frac1{100}e^{-t/100}\,dt$. Substitute $z = t/100$: $= \int_0^{x/100}e^{-z}\,dz = \Big[-e^{-z}\Big]_0^{x/100} = 1 - e^{-x/100}$. For $x &lt; 0$: $F_X(x) = 0$.</p>
+      <p>Check: $\frac{d}{dx}(1 - e^{-x/100}) = \frac1{100}e^{-x/100} = f_X(x)$ for $x &gt; 0$, and $\frac{d}{dx}0 = 0 = f_X(x)$ for $x &lt; 0$.</p></div></details>
+    <details class="step"><summary>(a), (b)</summary><div><p>(a) $F(150) - F(50) = e^{-0.5} - e^{-1.5}\approx0.6065 - 0.2231 = 0.3834$.<br>(b) $F(100) = 1 - e^{-1}\approx0.6321$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Once you have the CDF, every interval probability is one subtraction. Find $F$ first whenever a problem asks for several probabilities. This density is the Exponential distribution with mean 100 (chapter 16), which is why the lecture marks (a) and (b) as "see exponential distr. later".</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="expectation">3. Expectation, variance and the tail formula</h2>
+
+  <p>Every discrete formula carries over, with $\sum\to\int$ and $p_X\to f_X$. The reason is the same as before. $\E X$ is a probability-weighted average of the values, and $f_X(x)\,dx$ is the probability of the little interval near $x$.</p>
+
+  <div class="box defn"><span class="label">E and V (lecture 26)</span>
+    $$ \E X = \int_{\operatorname{ran}(X)}x\,f_X(x)\,dx = \int_{-\infty}^\infty x\,f_X(x)\,dx, \qquad \E g(X) = \int_{\operatorname{ran}(X)}g(x)\,f_X(x)\,dx. $$
+    <p>The second formula (LOTUS) means you never need the density of $g(X)$ just to find its mean. Also $\E(aX + b) = a\E X + b$, $V(X) = \E[(X - \E X)^2] = \E(X^2) - (\E X)^2$, $V(aX + b) = a^2V(X)$ and $SD(X) = \sqrt{V(X)}$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q3</span>Mean and variance of f(x) = 2x</div>
+    <div class="g-body"><p>$f_X(x) = 2x$ for $0\le x\le1$, and $0$ otherwise. Find $\E X$ and $V(X)$.</p></div>
+    <details class="step"><summary>Step 1: E X</summary><div><p>$\E X = \int_0^1x\cdot2x\,dx = \Big[\tfrac23x^3\Big]_0^1 = \tfrac23$.</p></div></details>
+    <details class="step"><summary>Step 2: E(X²), then the short-cut</summary><div><p>$\E(X^2) = \int_0^1x^2\cdot2x\,dx = \Big[\tfrac12x^4\Big]_0^1 = \tfrac12$. So $V(X) = \frac12 - \big(\frac23\big)^2 = \frac12 - \frac49 = \frac1{18}\approx0.0556$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The mean $\frac23$ is right of the midpoint $\frac12$ because the density tilts towards 1. A typical slip is computing $\int x^2 f$ and forgetting to subtract $(\E X)^2$. Another is writing $\E(X^2) = (\E X)^2 = \frac49$, which would give variance 0.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q4</span>The uniform, and a broken stick</div>
+    <div class="g-body"><p>$X\sim\text{Uniform}(0,1)$: $f_X(x) = 1$ on $[0,1]$. (a) $\E X$ and $V(X)$. (b) $\E[e^X]$. (c) A stick of length 1 is broken at $X$. Fix $0\le p\le1$. Find the expected length of the piece that contains the point $p$, and the $p$ that maximises it.</p></div>
+    <details class="step"><summary>(a), (b)</summary><div><p>$\E X = \int_0^1x\,dx = \frac12$; $\E X^2 = \int_0^1x^2\,dx = \frac13$; $V(X) = \frac13 - \frac14 = \frac1{12}$.<br>
+      LOTUS: $\E e^X = \int_0^1e^x\,dx = e - 1\approx1.718$. Note that this is <em>not</em> $e^{\E X} = e^{1/2}\approx1.649$: $\E g(X)\ne g(\E X)$ in general.</p></div></details>
+    <details class="step"><summary>(c) Step 1: Write the length as a function of X</summary><div><p>If the break is left of $p$ ($X &lt; p$), the piece holding $p$ is the right piece, of length $1 - X$. If $X &gt; p$, it's the left piece, of length $X$. So $L = g(X)$ with</p>
+      $$ g(x) = \begin{cases}1 - x & x &lt; p\\ x & x &gt; p.\end{cases} $$</div></details>
+    <details class="step"><summary>(c) Step 2: LOTUS, split at p</summary><div>
+      $$ \E L = \int_0^p(1 - x)\,dx + \int_p^1x\,dx = \Big(p - \tfrac{p^2}2\Big) + \tfrac{1 - p^2}2 = \tfrac12 + p - p^2. $$
+      <p>Derivative $1 - 2p = 0$ gives $p = \frac12$, with $\E L = \frac34$. At $p = 0$ or $1$, $\E L = \frac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>A point in the middle tends to sit in the longer piece, because long pieces cover more points. This is the inspection paradox: the piece you're "in" is longer on average than a typical piece. The technique is the real lesson. When $g$ is piecewise, split the LOTUS integral at the break points.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: HO7 Q4(c), simulated</div>
+    <svg id="stickSvg" viewBox="0 0 640 300" role="img" aria-label="A stick broken at a random point with the piece containing p highlighted, and a plot of expected length against p"></svg>
+    <div class="controls">
+      <label>p <input type="range" id="stP" min="0" max="1" step="0.01" value="0.5" data-out="stPv"><span class="val" id="stPv"></span></label>
+      <button class="btn primary" id="stGo">Break 4,000 sticks</button>
+    </div>
+    <div class="caption" id="stOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: one random break, with the piece that contains the marked point $p$ highlighted. Bottom: the curve is $\frac12 + p - p^2$ and the dot is the simulated average at the current $p$. What to notice: drag $p$ to an end and the expected length falls to $\frac12$, since the piece containing an end point is just one uniform piece. The middle gives the maximum of $\frac34$.</div>
+  </div>
+
+  <div class="box key"><span class="label">The tail formula (lecture 26)</span>
+    <p>If $X$ is continuous and $\operatorname{ran}(X)\subseteq[0,\infty)$, then</p>
+    $$ \E X = \int_0^\infty P(X\ge t)\,dt = \int_0^\infty\big(1 - F_X(t)\big)\,dt. $$
+    <p>Picture: $\E X$ is the area <em>above</em> the CDF and below the line at height 1, to the right of 0.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the lecture's derivation, step by step)</span>
+    <p>Write $x$ as an integral of 1: $x = \int_0^x1\,du$. Then</p>
+    $$ \E X = \int_0^\infty x\,f_X(x)\,dx = \int_0^\infty\Big(\int_0^x du\Big)f_X(x)\,dx. $$
+    <p>The pairs $(u, x)$ being integrated over are $0\le u\le x &lt; \infty$, the shaded wedge in the lecture's sketch. Swap the order: for each fixed $u\ge0$, $x$ runs from $u$ to $\infty$:</p>
+    $$ = \int_0^\infty\Big(\int_u^\infty f_X(x)\,dx\Big)du = \int_0^\infty P(X\ge u)\,du. \qquad\blacksquare $$
+    <p>Swapping is allowed because the integrand $f_X\ge0$. This is the continuous version of HW6 Q4, which the lecture sets as exercise (**).</p>
+  </div>
+
+  <div class="box example"><span class="label">Example: HO7 Q2's mean without integrating x f(x)</span>
+    <p>With $1 - F_X(t) = e^{-t/100}$: $\E X = \int_0^\infty e^{-t/100}\,dt = \Big[-100e^{-t/100}\Big]_0^\infty = 100$ hours. The direct route needs integration by parts; the tail route needs one antiderivative.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q4</span>The discrete tail sum (lecture 26 exercise **)</div>
+    <div class="g-body"><p>$X$ takes values in $\{0, 1, 2, \dots\}$. Show $\E X = \sum_{i=1}^\infty P(X\ge i)$.</p></div>
+    <details class="step"><summary>Step 1: Expand each tail</summary><div><p>$\sum_{i=1}^\infty P(X\ge i) = \sum_{i=1}^\infty\sum_{k=i}^\infty P(X = k)$. The pairs being summed are $1\le i\le k$.</p></div></details>
+    <details class="step"><summary>Step 2: Swap the order</summary><div><p>For fixed $k$, $i$ runs over $1, \dots, k$, which is $k$ terms, each equal to $P(X = k)$:</p>
+      $$ \sum_{k=1}^\infty\sum_{i=1}^kP(X = k) = \sum_{k=1}^\infty k\,P(X = k) = \E X. $$
+      <p>(The $k = 0$ term of $\E X$ is $0$ anyway.) It's the same picture as the continuous proof: "$k = $ number of $i$'s below it" replaces "$x = \int_0^x du$".</p></div></details>
+    <details class="step"><summary>Use it: the geometric mean in one line</summary><div><p>For $X\sim\text{Geom}(p)$, $P(X\ge i) = (1-p)^{i-1}$, so $\E X = \sum_{i\ge1}(1-p)^{i-1} = \frac1{1 - (1-p)} = \frac1p$. That's a geometric series instead of chapter 11's derivative trick.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="cdf-method">4. Functions of X: the CDF method</h2>
+
+  <p>LOTUS gives $\E g(X)$, but a question like "find the p.d.f. of $|X|$" or "of $X/Y$" needs the whole distribution of $Y = g(X)$. Don't try to transform the density directly. The reliable route goes through probabilities, because probabilities transform the obvious way:</p>
+
+  <div class="box key"><span class="label">The CDF method (three steps)</span>
+    <ol>
+      <li><strong>Range.</strong> Work out $\operatorname{ran}(Y)$. Outside it, $F_Y$ is $0$ (to the left) or $1$ (to the right).</li>
+      <li><strong>CDF.</strong> For $y$ in the range, write $F_Y(y) = P(g(X)\le y)$, solve the inequality for $X$, and evaluate with $F_X$ or an integral of $f_X$.</li>
+      <li><strong>Differentiate.</strong> $f_Y(y) = F_Y'(y)$, and set $f_Y = 0$ outside the range.</li>
+    </ol>
+  </div>
+
+  <div class="box example"><span class="label">Example: where lecture 26's density comes from</span>
+    <p>$U\sim\text{Uniform}(0,1)$, $Y = U^2$. Range: $(0,1)$. For $0 &lt; y &lt; 1$: $F_Y(y) = P(U^2\le y) = P(U\le\sqrt y) = \sqrt y$ (no "$-\sqrt y$" branch, since $U\ge0$). Differentiate: $f_Y(y) = \frac1{2\sqrt y}$. That's the lecture's $\frac1{c\sqrt x}$ with $c = 2$. The density blows up at 0 because squaring squeezes small numbers together: $U\in[0, 0.1]$, probability $0.1$, lands in $Y\in[0, 0.01]$, an interval 10 times shorter.</p>
+  </div>
+
+  <div class="box example"><span class="label">Example: a decreasing g flips the inequality</span>
+    <p>$Y = -\frac1\lambda\ln U$ with $\lambda &gt; 0$. Range: $(0,\infty)$. For $y &gt; 0$: $-\frac1\lambda\ln U\le y\iff\ln U\ge-\lambda y\iff U\ge e^{-\lambda y}$. So $F_Y(y) = 1 - e^{-\lambda y}$ and $f_Y(y) = \lambda e^{-\lambda y}$: $Y\sim\text{Exp}(\lambda)$. Multiplying by $-\frac1\lambda$ reversed the inequality. Forgetting that is the classic mistake.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q6</span>The p.d.f. of |X| for a standard normal</div>
+    <div class="g-body"><p>$X\sim N(0,1)$ with density $\varphi(x) = \frac1{\sqrt{2\pi}}e^{-x^2/2}$ and CDF $\Phi$ (chapter 16). Find the p.d.f. of $Y = |X|$.</p></div>
+    <details class="step"><summary>Step 1: Range</summary><div><p>$Y\ge0$, so $F_Y(y) = 0$ and $f_Y(y) = 0$ for $y &lt; 0$.</p></div></details>
+    <details class="step"><summary>Step 2: CDF for y ≥ 0</summary><div><p>$|X|\le y\iff-y\le X\le y$, so $F_Y(y) = \Phi(y) - \Phi(-y) = \Phi(y) - (1 - \Phi(y)) = 2\Phi(y) - 1$, using the symmetry $\Phi(-y) = 1 - \Phi(y)$.</p></div></details>
+    <details class="step"><summary>Step 3: Differentiate</summary><div><p>$f_Y(y) = 2\varphi(y) = \sqrt{\frac2\pi}\,e^{-y^2/2}$ for $y\ge0$, and $0$ for $y &lt; 0$. Check: it integrates to $2\times\frac12 = 1$, since it's twice the right half of the normal. (Its mean is $\sqrt{2/\pi}\approx0.798$.)</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>You never need a formula for $\Phi$. Differentiating $\Phi$ gives back $\varphi$. Folding the negative half onto the positive half doubles the density there. A common slip is writing $F_Y(y) = \Phi(y)$, which forgets that $X$ can be negative.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q1(a)</span>Distance from a random point to a triangle's base</div>
+    <div class="g-body"><p>A triangle has base $b$ and height $h$. Choose a point uniformly inside it. Let $X$ be the distance from the point to the base. Find the CDF and p.d.f. of $X$. (Hint: the answer doesn't depend on $b$.)</p></div>
+    <details class="step"><summary>Step 1: What does "uniform in the triangle" give you?</summary><div><p>$P(\text{point}\in R) = \dfrac{\text{area}(R)}{\text{area(triangle)}}$ for any region $R$. So turn $\{X &gt; x\}$ into a region and compare areas. The complement is easier: $\{X &gt; x\}$ is the small triangle above the horizontal line at height $x$.</p></div></details>
+    <details class="step"><summary>Step 2: Similar triangles</summary><div><p>That top triangle is similar to the whole one, with height $h - x$ instead of $h$. Areas scale with the square of lengths, so</p>
+      $$ P(X &gt; x) = \Big(\frac{h - x}h\Big)^2, \qquad 0\le x\le h. $$</div></details>
+    <details class="step"><summary>Step 3: CDF on all of ℝ, then the p.d.f.</summary><div>
+      $$ F_X(x) = \begin{cases}0 & x &lt; 0\\ 1 - \big(1 - \frac xh\big)^2 & 0\le x\le h\\ 1 & x &gt; h\end{cases}, \qquad f_X(x) = \begin{cases}\frac{2(h - x)}{h^2} & 0\le x\le h\\ 0 & \text{otherwise.}\end{cases} $$
+      <p>$b$ cancels, as the hint promised. The density is largest at the base, where the triangle is widest.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Geometry problems are CDF problems. Write $P(X\le x)$ or $P(X &gt; x)$ as a ratio of areas, then differentiate. Trying to "guess" the density directly usually gives the wrong shape.</p></div></details>
+  </div>
+
+  <h3>Inverse-CDF sampling (HW8 Q4)</h3>
+  <p>Computers produce uniform random numbers. The CDF method run backwards turns them into any distribution you like:</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q4</span>Simulating from F using only Uniform(0,1)</div>
+    <div class="g-body"><p>$X$ is continuous with a strictly increasing CDF $F_X$. $U\sim\text{Uniform}(0,1)$, with $F_U(u) = u$ on $[0,1]$. (a) Show $Y = F_X^{-1}(U)$ has the same distribution as $X$. (b) How would you generate an $\text{Exp}(\lambda)$ variable, with $F(x) = 1 - e^{-\lambda x}$ for $x\ge0$?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Because $F_X$ is strictly increasing, applying it to both sides keeps the inequality: $F_X^{-1}(U)\le x\iff U\le F_X(x)$. Then</p>
+      $$ P(Y\le x) = P(U\le F_X(x)) = F_U(F_X(x)) = F_X(x), $$
+      <p>where the last step uses $F_U(u) = u$ and $F_X(x)\in[0,1]$. Same CDF means same distribution. $\blacksquare$</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>Solve $u = 1 - e^{-\lambda x}$ for $x$: $x = -\frac1\lambda\ln(1 - u)$. So $Y = -\frac1\lambda\ln(1 - U)\sim\text{Exp}(\lambda)$. Since $1 - U$ is also uniform, $-\frac1\lambda\ln U$ works too, as the decreasing-$g$ example above showed.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The key move in (a) is turning an inequality on $Y$ into one on $U$. "Strictly increasing" is exactly what makes that step valid. The direction matters too: $F_X(U)$, the CDF applied the wrong way round, is not distributed like $X$. Figure 4 lets you see the difference.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: turning uniforms into anything</div>
+    <svg id="invSvg" viewBox="0 0 640 300" role="img" aria-label="Histogram of transformed uniform samples with the target density overlaid"></svg>
+    <div class="controls">
+      <label>Target
+        <select id="invT">
+          <option value="exp" selected>Exp(λ)</option>
+          <option value="tri">HW8 Q1: triangle distance, h = 1</option>
+          <option value="lin">HO7 Q3: f(x) = 2x</option>
+        </select></label>
+      <label>Transform
+        <select id="invM">
+          <option value="inv" selected>Y = F⁻¹(U) (correct)</option>
+          <option value="fwd">Y = F(U) (wrong way round)</option>
+          <option value="id">Y = U (no transform)</option>
+        </select></label>
+      <label>λ <input type="range" id="invL" min="0.5" max="3" step="0.1" value="1" data-out="invLv"><span class="val" id="invLv"></span></label>
+      <button class="btn primary" id="invGo">Draw 1,000 more</button>
+      <button class="btn" id="invR">Reset</button>
+    </div>
+    <div class="caption" id="invOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Bars: a density-scaled histogram of $Y$ built from uniforms. Curve: the target density $f_X$. The $\lambda$ slider only affects the Exp target. With the correct transform the bars settle onto the curve as you draw more. Switch to "wrong way round" or "no transform" and the bars pile up somewhere else entirely, and the sample mean stops matching the target mean in the readout.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="mixtures">5. Mixtures</h2>
+
+  <p>Sometimes a coin decides <em>which</em> distribution you draw from: which supplier made a part, which machine produced a rod. The result, a mixture, is neither of the two components. Its CDF comes straight from the law of total probability.</p>
+
+  <div class="box key"><span class="label">Mixture rule</span>
+    <p>If $X = X_1$ when $Z = 1$ (probability $p$) and $X = X_2$ when $Z = 0$, with $Z$ independent of $X_1, X_2$, then</p>
+    $$ F_X(x) = pF_{X_1}(x) + (1-p)F_{X_2}(x), \qquad f_X(x) = pf_{X_1}(x) + (1-p)f_{X_2}(x), \qquad \E X = p\,\E X_1 + (1-p)\,\E X_2. $$
+    <p>The <strong>densities</strong> mix, not the variables. $X$ is not $pX_1 + (1-p)X_2$, which would be a weighted average of two draws and has a different distribution.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q3</span>Mixing two uniforms</div>
+    <div class="g-body"><p>(a) Find the CDF of $Y\sim\text{Uniform}(a, b)$. (b) $X_1\sim\text{Uniform}(0,2)$, $X_2\sim\text{Uniform}(1,4)$, $Z\sim\text{Bernoulli}(p)$. $X = X_1$ if $Z = 1$ and $X = X_2$ if $Z = 0$. Show $F_X(x) = pF_{X_1}(x) + (1-p)F_{X_2}(x)$. (c) Show $f_X(x) = \frac p2$ on $(0,1]$, $\frac p2 + \frac{1-p}3$ on $(1,2]$, $\frac{1-p}3$ on $(2,4]$.</p></div>
+    <details class="step"><summary>(a)</summary><div><p>$F_Y(y) = 0$ for $y &lt; a$; $\int_a^y\frac1{b-a}\,dt = \frac{y - a}{b - a}$ for $a\le y\le b$; $1$ for $y &gt; b$. All three pieces are needed.</p></div></details>
+    <details class="step"><summary>(b) LoTP on the coin</summary><div>
+      $$ F_X(x) = P(X\le x\mid Z = 1)P(Z = 1) + P(X\le x\mid Z = 0)P(Z = 0) = P(X_1\le x)\,p + P(X_2\le x)(1-p). $$
+      <p>Given $Z = 1$, "$X\le x$" is the event "$X_1\le x$", and independence of $Z$ and $X_1$ lets you drop the condition.</p></div></details>
+    <details class="step"><summary>(c) Differentiate, interval by interval</summary><div><p>$f_{X_1} = \frac12$ on $(0,2)$ and $f_{X_2} = \frac13$ on $(1,4)$. So:</p>
+      <ul><li>$(0,1]$: only $X_1$'s density is on, giving $\frac p2$.</li>
+      <li>$(1,2]$: both are on, giving $\frac p2 + \frac{1-p}3$.</li>
+      <li>$(2,4]$: only $X_2$'s, giving $\frac{1-p}3$.</li></ul>
+      <p>Check: $\frac p2\cdot1 + \big(\frac p2 + \frac{1-p}3\big)\cdot1 + \frac{1-p}3\cdot2 = p + (1 - p) = 1$. ✓ And $\E X = p(1) + (1-p)(2.5)$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Draw the two component densities on one axis first. The break points of the mixture are just the union of the components' end points (0, 1, 2, 4). Try it in Figure 2 by choosing the mixture and sliding $p$ to 0 or 1: the mixture collapses to one uniform.</p></div></details>
+  </div>
+
+  <p>HW9 Q5 (the two-supplier part) is the same idea with a uniform-type part ($2t$ on $[0,1]$) and an exponential part. It adds a Bayes step, "given it lasted 6 months, which supplier?", and is worked in chapter 18.</p>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">With probability $\frac12$ you observe $X_1\sim\text{Uniform}(0,1)$, otherwise $X_2\sim\text{Uniform}(2,3)$. What is $P(X \le 1.5)$?</div>
+    <button class="opt">$0.75$: the average of $F_{X_1}(1.5) = 1$ and $F_{X_2}$ evaluated as if it were 0.5.</button>
+    <button class="opt">$0.5$</button>
+    <button class="opt">$0$, since $1.5$ is not in either range.</button>
+    <button class="opt">It's $P(\tfrac12X_1 + \tfrac12X_2\le1.5)$, which is $0.5$ by symmetry, but only by coincidence.</button>
+    <div class="why"><strong>Why:</strong> $F_X(1.5) = \frac12F_{X_1}(1.5) + \frac12F_{X_2}(1.5) = \frac12(1) + \frac12(0) = 0.5$. The density is zero on $(1,2)$ but the CDF isn't. The CDF stays flat at 0.5 across that gap, which is why C is wrong. A plugs a nonsense value into $F_{X_2}$. D mixes the variables rather than the distributions; even where that gives the same number here, it's a different random variable.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>Continuous $\Rightarrow$ $P(X = a) = 0$; probabilities are areas, $P(X\in A) = \int_Af_X$. Densities are $\ge0$ with total area 1, and can exceed 1 (lecture 26: $\frac1{2\sqrt x}$).</li>
+    <li>$F_X(x) = P(X\le x)$ for all $x\in\R$; $F' = f$. Always give all the pieces (0 on the left, 1 on the right).</li>
+    <li>$\E g(X) = \int g f$; $V = \E X^2 - (\E X)^2$; for $X\ge0$, $\E X = \int_0^\infty(1 - F)$ (HW6 Q4 is the discrete version).</li>
+    <li>For the distribution of $g(X)$: range → CDF (solve the inequality, flipping it if $g$ decreases) → differentiate. $F^{-1}(U)\sim F$.</li>
+    <li>Mixtures mix CDFs and densities, by LoTP on the coin.</li>
+  </ol>
+  <p>Next: chapter 16 names the three continuous distributions you must know (uniform, exponential, normal).</p>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, o = {}) => { const t = SG.el("text", Object.assign({x, y, fill:"var(--ink-mute)", "font-size":11, "font-family":"var(--mono)"}, o)); t.textContent = s; svg.appendChild(t); return t; };
+  const L = (svg, x1, y1, x2, y2, o = {}) => svg.appendChild(SG.el("line", Object.assign({x1, y1, x2, y2, stroke:"var(--ink-mute)", "stroke-width":1}, o)));
+  const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
+  /* ---------- Figure 1: step vs smooth CDF ---------- */
+  (function () {
+    const svg = document.getElementById("stepSvg");
+    // left panel: Bin(3, 1/2) on x in [-1, 4]
+    const lx = x => 30 + (x + 1) / 5 * 260, ly = v => 180 - v * 140;
+    L(svg, 30, 180, 290, 180); L(svg, 30, 40, 30, 180);
+    T(svg, 34, 30, "Bin(3, 1/2): staircase");
+    [0, 1, 2, 3].forEach(k => T(svg, lx(k) - 3, 196, String(k)));
+    T(svg, 6, ly(1) + 4, "1");
+    const F = [0, 1/8, 4/8, 7/8, 1], cuts = [-1, 0, 1, 2, 3, 4];
+    for (let i = 0; i < 5; i++) {
+      L(svg, lx(cuts[i]), ly(F[i]), lx(cuts[i + 1]), ly(F[i]), {stroke:"var(--accent)", "stroke-width":2.5});
+      if (i > 0) {
+        svg.appendChild(SG.el("circle", {cx:lx(cuts[i]), cy:ly(F[i]), r:4, fill:"var(--accent)"}));
+        svg.appendChild(SG.el("circle", {cx:lx(cuts[i]), cy:ly(F[i - 1]), r:4, fill:"var(--panel)", stroke:"var(--accent)", "stroke-width":1.5}));
+      }
+    }
+    // right panel: HO7 Q1 CDF on [-0.5, 2.5]
+    const rx = x => 350 + (x + 0.5) / 3 * 270, ry = ly;
+    L(svg, 350, 180, 620, 180); L(svg, 350, 40, 350, 180);
+    T(svg, 354, 30, "HO7 Q1: smooth");
+    [0, 1, 2].forEach(k => T(svg, rx(k) - 3, 196, String(k)));
+    const G = x => x <= 0 ? 0 : x >= 2 ? 1 : 3 / 8 * (2 * x * x - 2 / 3 * x ** 3);
+    const pts = []; for (let i = 0; i <= 200; i++) { const x = -0.5 + 3 * i / 200; pts.push([rx(x), ry(G(x))]); }
+    svg.appendChild(SG.el("path", {d:path(pts), fill:"none", stroke:"var(--accent-2)", "stroke-width":2.5}));
+    L(svg, 350, ry(1), 620, ry(1), {"stroke-dasharray":"3 4", stroke:"var(--line-2)"});
+  })();
+
+  /* ---------- Figure 2: PDF -> CDF accumulator ---------- */
+  (function () {
+    const svg = document.getElementById("accSvg"), out = document.getElementById("accOut");
+    const sD = document.getElementById("accD"), sX = document.getElementById("accX"), sP = document.getElementById("accP"), lab = document.getElementById("accPl");
+    const D = {
+      ho7q1: {lo:-0.5, hi:2.5, ymax:1.3, param:"C", pmin:0.1, pmax:0.8, pdef:0.375,
+        f:(x, C) => x > 0 && x < 2 ? C * (4 * x - 2 * x * x) : 0,
+        F:(x, C) => x <= 0 ? 0 : C * (2 * Math.min(x, 2) ** 2 - 2 / 3 * Math.min(x, 2) ** 3)},
+      lin: {lo:-0.25, hi:1.25, ymax:2.2, f:x => x >= 0 && x <= 1 ? 2 * x : 0, F:x => clamp01(x) ** 2},
+      sqrt: {lo:-0.25, hi:1.25, ymax:6, f:x => x > 0 && x < 1 ? 1 / (2 * Math.sqrt(x)) : 0, F:x => Math.sqrt(clamp01(x))},
+      exp: {lo:-50, hi:500, ymax:0.012, f:x => x >= 0 ? Math.exp(-x / 100) / 100 : 0, F:x => x <= 0 ? 0 : 1 - Math.exp(-x / 100)},
+      mix: {lo:-0.5, hi:4.5, ymax:0.6, param:"p", pmin:0, pmax:1, pdef:0.5,
+        f:(x, p) => p * (x > 0 && x <= 2 ? 0.5 : 0) + (1 - p) * (x > 1 && x <= 4 ? 1 / 3 : 0),
+        F:(x, p) => p * clamp01(x / 2) + (1 - p) * clamp01((x - 1) / 3)},
+    };
+    let cur = null;
+    function setDist() {
+      cur = D[sD.value];
+      if (cur.param) {
+        sP.disabled = false; lab.textContent = cur.param;
+        sP.min = cur.pmin; sP.max = cur.pmax; sP.value = cur.pdef;
+      } else { sP.disabled = true; lab.textContent = "(no parameter)"; }
+      sP.dispatchEvent(new Event("input"));
+    }
+    function draw() {
+      svg.innerHTML = "";
+      const d = cur, prm = +sP.value, X0 = 50, X1 = 620;
+      const sx = x => X0 + (x - d.lo) / (d.hi - d.lo) * (X1 - X0);
+      const ty = v => 150 - Math.min(v, d.ymax) / d.ymax * 125;      // pdf panel 25..150
+      const tot = d.F(d.hi, prm);
+      const cmax = Math.max(1.1, tot * 1.05);
+      const by = v => 335 - v / cmax * 140;                          // cdf panel 195..335
+      const x = d.lo + (+sX.value) * (d.hi - d.lo);
+      // axes
+      L(svg, X0, 150, X1, 150); L(svg, X0, 335, X1, 335); L(svg, sx(0), 20, sx(0), 150, {stroke:"var(--line-2)"}); L(svg, sx(0), 190, sx(0), 335, {stroke:"var(--line-2)"});
+      T(svg, 6, 32, "f(x)"); T(svg, 6, 200, "F(x)");
+      L(svg, X0, by(1), X1, by(1), {"stroke-dasharray":"3 4", stroke:"var(--line-2)"}); T(svg, 22, by(1) + 4, "1");
+      // shaded area
+      const N = 400, pts = [], sh = [[sx(d.lo), 150]];
+      for (let i = 0; i <= N; i++) {
+        const xx = d.lo + (d.hi - d.lo) * i / N, v = d.f(xx, prm);
+        pts.push([sx(xx), ty(v)]);
+        if (xx <= x) sh.push([sx(xx), ty(v)]);
+      }
+      sh.push([sx(x), ty(d.f(x, prm))]); sh.push([sx(x), 150]);
+      svg.appendChild(SG.el("path", {d:path(sh) + " Z", fill:"var(--accent)", "fill-opacity":0.25}));
+      svg.appendChild(SG.el("path", {d:path(pts), fill:"none", stroke:"var(--accent)", "stroke-width":2}));
+      // cdf curve
+      const cp = [];
+      for (let i = 0; i <= N; i++) { const xx = d.lo + (d.hi - d.lo) * i / N; cp.push([sx(xx), by(d.F(xx, prm))]); }
+      svg.appendChild(SG.el("path", {d:path(cp), fill:"none", stroke:"var(--accent-2)", "stroke-width":2.5}));
+      const Fx = d.F(x, prm);
+      L(svg, sx(x), 20, sx(x), 335, {stroke:"var(--gold)", "stroke-dasharray":"4 3"});
+      svg.appendChild(SG.el("circle", {cx:sx(x), cy:by(Fx), r:5, fill:"var(--gold)"}));
+      // tick labels
+      const ticks = d === D.exp ? [0, 100, 200, 300, 400] : d === D.mix ? [0, 1, 2, 3, 4] : d === D.ho7q1 ? [0, 1, 2] : [0, 0.5, 1];
+      ticks.forEach(t => { T(svg, sx(t) - 6, 165, String(t)); T(svg, sx(t) - 6, 350, String(t)); });
+      const ok = Math.abs(tot - 1) < 0.005;
+      out.textContent = `x = ${x.toFixed(d === D.exp ? 0 : 3)} · shaded area = F(x) = P(X ≤ x) = ${Fx.toFixed(4)} · total area = ${tot.toFixed(4)}` + (ok ? " ✓ valid density" : "  ✗ NOT a valid density: total area ≠ 1");
+      out.style.color = ok ? "" : "var(--rose)";
+    }
+    sD.addEventListener("change", () => { setDist(); draw(); });
+    sX.addEventListener("input", draw); sP.addEventListener("input", draw);
+    setDist(); draw();
+  })();
+
+  /* ---------- Figure 3: stick breaking ---------- */
+  (function () {
+    const svg = document.getElementById("stickSvg"), out = document.getElementById("stOut"), sP = document.getElementById("stP");
+    let sim = null, demo = Math.random();
+    const g = (x, p) => x < p ? 1 - x : x;
+    function draw() {
+      svg.innerHTML = "";
+      const p = +sP.value, X0 = 60, X1 = 600, sx = v => X0 + v * (X1 - X0);
+      // stick
+      const inLeft = demo > p;  // piece containing p is left piece [0, X] if X > p
+      svg.appendChild(SG.el("rect", {x:sx(0), y:30, width:sx(demo) - sx(0), height:16, rx:3, fill: inLeft ? "var(--accent)" : "var(--line-2)"}));
+      svg.appendChild(SG.el("rect", {x:sx(demo), y:30, width:sx(1) - sx(demo), height:16, rx:3, fill: inLeft ? "var(--line-2)" : "var(--accent)"}));
+      L(svg, sx(demo), 22, sx(demo), 54, {stroke:"var(--rose)", "stroke-width":2});
+      T(svg, sx(demo) - 18, 18, "break X=" + demo.toFixed(2), {fill:"var(--rose)"});
+      svg.appendChild(SG.el("path", {d:`M${sx(p)},62 l-6,10 h12 z`, fill:"var(--gold)"}));
+      T(svg, sx(p) - 4, 86, "p", {fill:"var(--gold)"});
+      // plot
+      const py = v => 280 - (v - 0.4) / 0.4 * 160;  // 0.4..0.8
+      L(svg, X0, 280, X1, 280); L(svg, X0, 110, X0, 280);
+      [0.5, 0.6, 0.7, 0.75].forEach(v => { T(svg, 20, py(v) + 4, v.toFixed(2)); L(svg, X0, py(v), X1, py(v), {stroke:"var(--line)", "stroke-dasharray":"2 4"}); });
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => T(svg, sx(v) - 10, 295, String(v)));
+      const pts = []; for (let i = 0; i <= 100; i++) { const q = i / 100; pts.push([sx(q), py(0.5 + q - q * q)]); }
+      svg.appendChild(SG.el("path", {d:path(pts), fill:"none", stroke:"var(--accent-2)", "stroke-width":2.5}));
+      const exact = 0.5 + p - p * p;
+      svg.appendChild(SG.el("circle", {cx:sx(p), cy:py(exact), r:4, fill:"var(--accent-2)"}));
+      let txt = `p = ${p.toFixed(2)} · exact E[L] = 1/2 + p − p² = ${exact.toFixed(4)}`;
+      if (sim && sim.p === p) {
+        svg.appendChild(SG.el("circle", {cx:sx(p), cy:py(sim.m), r:6, fill:"none", stroke:"var(--rose)", "stroke-width":2}));
+        txt += ` · simulated mean of 4,000 = ${sim.m.toFixed(4)}`;
+      } else txt += " · press the button to simulate";
+      out.textContent = txt;
+    }
+    document.getElementById("stGo").addEventListener("click", () => {
+      const p = +sP.value; let s = 0;
+      for (let i = 0; i < 4000; i++) s += g(Math.random(), p);
+      sim = {p, m:s / 4000}; demo = Math.random(); draw();
+    });
+    sP.addEventListener("input", draw);
+    draw();
+  })();
+
+  /* ---------- Figure 4: inverse-CDF sampler ---------- */
+  (function () {
+    const svg = document.getElementById("invSvg"), out = document.getElementById("invOut");
+    const sT = document.getElementById("invT"), sM = document.getElementById("invM"), sL = document.getElementById("invL");
+    let samples = [];
+    const targets = {
+      exp: {lo:0, hi:6, f:(x, l) => x >= 0 ? l * Math.exp(-l * x) : 0, F:(x, l) => 1 - Math.exp(-l * x), Finv:(u, l) => -Math.log(1 - u) / l, mean:l => 1 / l, ymax:l => Math.max(1.05, l * 1.1)},
+      tri: {lo:0, hi:1, f:x => x >= 0 && x <= 1 ? 2 * (1 - x) : 0, F:x => 1 - (1 - x) ** 2, Finv:u => 1 - Math.sqrt(1 - u), mean:() => 1 / 3, ymax:() => 2.6},
+      lin: {lo:0, hi:1, f:x => x >= 0 && x <= 1 ? 2 * x : 0, F:x => x * x, Finv:u => Math.sqrt(u), mean:() => 2 / 3, ymax:() => 2.6},
+    };
+    function gen(n) {
+      const t = targets[sT.value], l = +sL.value, m = sM.value;
+      for (let i = 0; i < n; i++) {
+        const u = Math.random();
+        samples.push(m === "inv" ? t.Finv(u, l) : m === "fwd" ? t.F(u, l) : u);
+      }
+    }
+    function draw() {
+      svg.innerHTML = "";
+      const t = targets[sT.value], l = +sL.value, X0 = 50, X1 = 620, B = 40;
+      const sx = x => X0 + (x - t.lo) / (t.hi - t.lo) * (X1 - X0), ymax = t.ymax(l), sy = v => 260 - Math.min(v, ymax) / ymax * 220;
+      L(svg, X0, 260, X1, 260); L(svg, X0, 30, X0, 260);
+      const w = (t.hi - t.lo) / B, cnt = new Array(B).fill(0); let over = 0;
+      samples.forEach(y => { const k = Math.floor((y - t.lo) / w); if (k >= 0 && k < B) cnt[k]++; else if (y === t.hi) cnt[B - 1]++; else over++; });
+      const n = samples.length;
+      if (n) cnt.forEach((c, k) => {
+        const h = c / n / w;
+        svg.appendChild(SG.el("rect", {x:sx(t.lo + k * w) + 1, y:sy(h), width:(X1 - X0) / B - 2, height:260 - sy(h), fill:"var(--accent)", "fill-opacity":0.45}));
+      });
+      const pts = []; for (let i = 0; i <= 300; i++) { const x = t.lo + (t.hi - t.lo) * i / 300; pts.push([sx(x), sy(t.f(x, l))]); }
+      svg.appendChild(SG.el("path", {d:path(pts), fill:"none", stroke:"var(--rose)", "stroke-width":2.5}));
+      const ticks = sT.value === "exp" ? [0, 1, 2, 3, 4, 5, 6] : [0, 0.25, 0.5, 0.75, 1];
+      ticks.forEach(v => T(svg, sx(v) - 6, 276, String(v)));
+      T(svg, 8, sy(1) + 4, "1"); L(svg, X0 - 4, sy(1), X0, sy(1));
+      const mean = n ? samples.reduce((a, b) => a + b, 0) / n : NaN;
+      out.textContent = n ? `n = ${n} · sample mean of Y = ${mean.toFixed(3)} · target mean E X = ${t.mean(l).toFixed(3)}` + (over ? ` · ${over} samples beyond the plotted range` : "") : "No samples yet: press “Draw 1,000 more”.";
+    }
+    const reset = () => { samples = []; draw(); };
+    document.getElementById("invGo").addEventListener("click", () => { gen(1000); draw(); });
+    document.getElementById("invR").addEventListener("click", reset);
+    sT.addEventListener("change", reset); sM.addEventListener("change", reset); sL.addEventListener("input", reset);
+    gen(1000); draw();
+  })();
+});
+</script>
+</body>
+</html>

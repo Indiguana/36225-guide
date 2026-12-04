@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Expectation &amp; Independent Random Variables · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="conditional-expectation">
+<main>
+
+  <div class="eyebrow">Part IV · Chapter 14 · Lectures 22–25, Handout 6, HW6–7</div>
+  <h1>Conditional expectation &amp; independent random variables</h1>
+  <p class="subtitle">Chapter 13 introduced the joint p.m.f. and solved every HO6 problem. This chapter covers the theory those solutions relied on: the multinomial distribution, linearity of expectation for many variables, $\E(X\mid Y)$ as a random variable and as the best predictor, the towering rule, independence of random variables and the factorization theorem, random sums, and Poisson thinning. Each idea is proved, including every "exercise!" left on the lecture slides, and each relevant HW6–HW7 problem is walked through.</p>
+
+  <div data-toc></div>
+
+  <div class="box key"><span class="label">Where this sits</span>
+    <p>Lectures 22–25 (Jing Lei). Chapter 13 has the seat-belt table, the hat and coupon problems, and HO6 Q6–8 (miner, dice, two coins). This page links back to them rather than repeating them, and adds the proofs and HW problems behind them. Everything here is discrete. Chapter 18 repeats the same ideas with densities.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="multinomial">1. Many random variables and the multinomial</h2>
+
+  <p>A binomial counts one kind of outcome: successes versus everything else. Real experiments often have more than two outcome types. You roll a die 60 times and want the number of 1s, 2s, …, 6s together. A poll records three-way answers: <em>yes</em>, <em>no</em> and <em>undecided</em>. Now you need several counts at once, and they are tied together because they must add up to the number of trials.</p>
+
+  <div class="box defn"><span class="label">Joint p.m.f. of $n$ variables (lecture 22)</span>
+    <p>For discrete $X_1, \dots, X_n$ on the same experiment,</p>
+    $$ p_{X_1,\dots,X_n}(x_1,\dots,x_n) = P(X_1 = x_1\cap X_2 = x_2\cap\cdots\cap X_n = x_n), $$
+    <p>defined on $\operatorname{ran}(X_1)\times\cdots\times\operatorname{ran}(X_n)$. The <strong>marginal</strong> of $X_i$ sums out every other coordinate:
+    $p_{X_i}(x_i) = \sum_{x_j:\,j\ne i} p_{X_1,\dots,X_n}(x_1,\dots,x_n)$. The joint p.m.f. determines the marginals, but <strong>not the other way round</strong> (lecture 22's exercise; there's a counterexample below).</p>
+  </div>
+
+  <div class="box defn"><span class="label">Multinomial distribution</span>
+    <p>Run $n$ independent trials. Each trial has $r\ge2$ possible outcomes, with probabilities $p_1,\dots,p_r$ ($p_i\ge0$, $\sum p_i = 1$) that are the same on every trial. Let $X_i$ be the number of trials with outcome $i$. Then, for non-negative integers with $x_1 + \cdots + x_r = n$,</p>
+    $$ p_{X_1,\dots,X_r}(x_1,\dots,x_r) = \frac{n!}{x_1!\,x_2!\cdots x_r!}\;p_1^{x_1}p_2^{x_2}\cdots p_r^{x_r}, $$
+    <p>and $0$ otherwise. With $r = 2$ this is exactly the binomial: $X_2 = n - X_1$ and $\frac{n!}{x_1!(n-x_1)!} = \binom n{x_1}$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Derivation: two factors, same as the binomial</span>
+    <ol>
+      <li><strong>One specific sequence.</strong> Fix a sequence of outcomes with $x_1$ of type 1, …, $x_r$ of type $r$. By independence its probability is the product of the per-trial probabilities: $p_1^{x_1}\cdots p_r^{x_r}$.</li>
+      <li><strong>How many such sequences.</strong> Choose which $x_1$ of the $n$ positions get type 1, then which $x_2$ of the remaining $n - x_1$ get type 2, and so on:
+      $\binom n{x_1}\binom{n-x_1}{x_2}\cdots = \frac{n!}{x_1!\,(n-x_1)!}\cdot\frac{(n-x_1)!}{x_2!\,(n-x_1-x_2)!}\cdots = \frac{n!}{x_1!\cdots x_r!}$. The middle factorials cancel.</li>
+      <li>The sequences are disjoint, so add them up: count × probability of each.</li>
+    </ol>
+  </div>
+
+  <div class="box example"><span class="label">Worked example</span>
+    <p><strong>(a)</strong> Roll a fair die 6 times. $P(\text{each face exactly once}) = \frac{6!}{1!\cdots1!}\big(\frac16\big)^6 = \frac{720}{46656}\approx0.0154$.</p>
+    <p><strong>(b)</strong> A poll: $P(\text{yes}) = 0.5$, $P(\text{no}) = 0.3$, $P(\text{undecided}) = 0.2$, with $n = 10$ independent respondents. $P(5\text{ yes}, 3\text{ no}, 2\text{ undecided}) = \frac{10!}{5!\,3!\,2!}(0.5)^5(0.3)^3(0.2)^2 = 2520\times0.03125\times0.027\times0.04 = 0.08505$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Marginals are binomial; the counts are dependent</span>
+    <p><strong>Marginal.</strong> To find the distribution of $X_1$ alone, relabel each trial as "type 1" or "not type 1". Trials are still independent with success probability $p_1$, so $X_1\sim\text{Bin}(n, p_1)$. No summing is needed. In particular $\E X_i = np_i$.</p>
+    <p><strong>Dependence.</strong> $X_1 + \cdots + X_r = n$ always. If $X_1 = n$, every other count is forced to $0$: $P(X_2 = 0\mid X_1 = n) = 1$, while $P(X_2 = 0) = (1-p_2)^n \lt 1$. Conditioning on $X_1$ changed the distribution of $X_2$, so they are not independent. More counts of one type leave fewer trials for the others, so the counts are negatively associated (chapter 19 makes this precise: $\operatorname{cov}(X_i, X_j) = -np_ip_j$).</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistake</span>
+    <p>Multiplying the binomial marginals, $\prod_i\binom n{x_i}p_i^{x_i}(1-p_i)^{n-x_i}$, to get the joint. That would be right only if the counts were independent, and they aren't. Lecture 22's slogan applies: <em>the marginals do not determine the joint</em>.</p>
+  </div>
+
+  <div class="box example"><span class="label">Counterexample: same marginals, different joints (lecture 22's exercise)</span>
+    <p>Flip a fair coin. Let $X = \1(\text{heads})$.</p>
+    <ul>
+      <li>Joint A: $Y = X$. Then $p_{X,Y}(0,0) = p_{X,Y}(1,1) = \frac12$, and the off-diagonal cells are 0.</li>
+      <li>Joint B: $Y$ = a second, independent flip. Then each of the four cells is $\frac14$.</li>
+    </ul>
+    <p>In both cases $X$ and $Y$ are Bernoulli($\frac12$), so the marginals are identical. The joints differ, so knowing marginals alone can't tell you which one you have.</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">Roll a fair die 12 times; $X_1$ = number of 1s, $X_6$ = number of 6s. What is the distribution of $X_1$, and are $X_1$ and $X_6$ independent?</div>
+    <button class="opt">$X_1\sim\text{Bin}(12, \frac16)$, and yes, independent: different faces don't interact</button>
+    <button class="opt">$X_1\sim\text{Bin}(12, \frac16)$, but not independent: $X_1 = 12$ forces $X_6 = 0$</button>
+    <button class="opt">$X_1$ is multinomial, not binomial, so neither</button>
+    <button class="opt">$X_1\sim\text{Bin}(12, \frac16)$, and independent because the trials are independent</button>
+    <div class="why"><strong>Why:</strong> independence <em>across trials</em> is not independence <em>between counts</em>. The counts share the same 12 trials, so a lot of one type leaves less room for another. The marginal is still binomial: lump "not a 1" into a single outcome.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="linearity">2. Linearity of expectation, for many variables</h2>
+
+  <p>Finding the p.m.f. of a sum is usually hard. HO6 Q9 needed a convolution and the binomial theorem just to add two Poissons. Its <em>expectation</em>, by contrast, takes one line, and it needs no assumptions about how the pieces relate. That one fact solves a large share of the course's expectation problems.</p>
+
+  <div class="box defn"><span class="label">$\E f(X_1,\dots,X_n)$ and linearity (lecture 22)</span>
+    <p>For $Y = f(X_1,\dots,X_n)$ with $f:\R^n\to\R$,</p>
+    $$ \E Y = \sum_{(x_1,\dots,x_n)\in\operatorname{ran}(X_1,\dots,X_n)} f(x_1,\dots,x_n)\,p_{X_1,\dots,X_n}(x_1,\dots,x_n). $$
+    <p>The proof is the same as for $\E f(X)$: group the outcomes $\omega$ by the value of $(X_1(\omega),\dots,X_n(\omega))$. The case $f(x) = \sum a_ix_i + b$, with $a_i, b$ non-random constants, gives the theorem:</p>
+    $$ \E\Big(\sum_{i=1}^n a_iX_i + b\Big) = \sum_{i=1}^n a_i\,\E X_i + b. $$
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the slide's "exercise!")</span>
+    <p>Write $p$ for the joint p.m.f. and $\sum_{\mathbf x}$ for the sum over all $(x_1,\dots,x_n)$. Then</p>
+    $$ \E\Big(\sum_i a_iX_i + b\Big) = \sum_{\mathbf x}\Big(\sum_i a_ix_i + b\Big)p(\mathbf x) = \sum_i a_i\underbrace{\sum_{\mathbf x}x_i\,p(\mathbf x)}_{(\ast)} + b\underbrace{\sum_{\mathbf x}p(\mathbf x)}_{=1}. $$
+    <p>In $(\ast)$, do the sum over $x_i$ last. The inner sum over every other coordinate turns $p(\mathbf x)$ into the marginal $p_{X_i}(x_i)$ (that's how marginals are defined). So $(\ast) = \sum_{x_i}x_i\,p_{X_i}(x_i) = \E X_i$. $\blacksquare$</p>
+    <p>No step used independence. All it needed was that a sum can be split into pieces and the order of summation swapped.</p>
+  </div>
+
+  <h3>The three decompositions from lecture 22</h3>
+  <div class="grid3">
+    <div class="card"><div class="kicker">Binomial</div><h3>$\E X = np$</h3><p>$X\sim\text{Bin}(n,p)$: $X = \sum_{i=1}^n X_i$, with $X_i = 1$ if trial $i$ is a success. Each $X_i\sim\text{Bernoulli}(p)$, so $\E X = \sum p = np$.</p></div>
+    <div class="card"><div class="kicker">Negative binomial</div><h3>$\E X = r/p$</h3><p>$X\sim\text{NB}(r,p)$: $X = X_1 + \cdots + X_r$, where $X_i$ is the wait for the $i$-th success after the $(i-1)$-th. Each $X_i\sim\text{Geom}(p)$ with mean $1/p$, so $\E X = r/p$.</p></div>
+    <div class="card"><div class="kicker">Hypergeometric</div><h3>$\E X = \frac{nr}{r+b}$</h3><p>$X\sim\text{HG}(r,b,n)$: line up all $r + b$ balls at random and count the reds in the first $n$ positions. $X_i = 1$ if position $i$ is red. By symmetry every position is red with probability $\frac r{r+b}$.</p></div>
+  </div>
+  <p>The hypergeometric case is the instructive one. The $X_i$ are <strong>dependent</strong>: if position 1 is red, position 2 is slightly less likely to be red. Linearity doesn't care, and the mean comes out the same as sampling with replacement. (The variance does care, as chapter 19 shows.)</p>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>Assuming linearity needs independence.</strong> It doesn't. <em>Variance</em> of a sum needs independence, or covariances, which is section 5 and chapter 19.</li>
+      <li><strong>Assuming $\E[XY] = \E X\,\E Y$, or $\E[f(X)] = f(\E X)$.</strong> Linearity covers only sums and constant multiples. Products need independence, and non-linear $f$ generally fails (Jensen, chapter 12).</li>
+      <li><strong>Using indicators whose probabilities you can't compute.</strong> Choose indicators so that each $P(I_i = 1)$ is easy, usually by symmetry.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q7</span>Two people choosing objects</div>
+    <div class="g-body"><p>A and B each choose 3 of the same 10 objects at random, independently of each other. $X$ = number of objects chosen by both, $Y$ = number chosen by neither, $W$ = number chosen by exactly one. Show (a) $\E[X + Y + W] = 10$, (b) $\E X = \frac9{10}$, (c) $\E Y = \frac{49}{10}$, and (d) find $\E W$.</p></div>
+    <details class="step"><summary>Step 1: What's actually being asked?</summary><div><p>Only expectations. The p.m.f.s of $X$, $Y$, $W$ are messy (and dependent), and you don't need them. Each count is a sum over the 10 objects, which is the cue for indicators.</p></div></details>
+    <details class="step"><summary>Step 2: (a)</summary><div><p>Every object falls into exactly one of the three categories (both / neither / exactly one), so $X + Y + W = 10$ for <em>every</em> outcome. The expectation of the constant 10 is 10.</p></div></details>
+    <details class="step"><summary>Step 3: (b) Indicators for "both"</summary><div><p>$X = \sum_{i=1}^{10}X_i$ with $X_i = 1$ if both choose object $i$. A random 3-subset of 10 contains object $i$ with probability $\binom92/\binom{10}3 = \frac3{10}$. A and B are independent, so $P(X_i = 1) = \big(\frac3{10}\big)^2 = \frac9{100}$. Linearity: $\E X = 10\cdot\frac9{100} = \frac9{10}$.</p></div></details>
+    <details class="step"><summary>Step 4: (c) and (d)</summary><div><p>$Y_i = 1$ if neither chooses $i$: $P = \big(\frac7{10}\big)^2 = \frac{49}{100}$, so $\E Y = \frac{49}{10}$.<br>
+      $\E W = 10 - \frac9{10} - \frac{49}{10} = \frac{42}{10} = 4.2$. Check directly: $P(\text{exactly one}) = 2\cdot\frac3{10}\cdot\frac7{10} = \frac{42}{100}$, and $10\times0.42 = 4.2$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The $X_i$ are dependent (if A's three are all chosen by B, other objects can't be), and it didn't matter. The skill being tested: express a count as a sum of indicators, get one probability by symmetry, multiply.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="conditional-expectation">3. Conditional p.m.f. and $\E(X\mid Y)$</h2>
+
+  <p>Once you've seen $Y$, your beliefs about $X$ change: chapter 13's seat-belt row rescaling, applied to any pair of variables. Conditional expectation asks: <em>given what I now know about $Y$, what's my average for $X$?</em> The subtle part, and the one exams test, is that before you see $Y$, that answer is itself random.</p>
+
+  <div class="box defn"><span class="label">Conditional p.m.f. and conditional expectation (lecture 23)</span>
+    <p>For $y$ with $p_Y(y) \gt 0$:</p>
+    $$ p_{X\mid Y}(x\mid y) = P(X = x\mid Y = y) = \frac{p_{X,Y}(x,y)}{p_Y(y)}. $$
+    <p>For fixed $y$ this is a p.m.f. over $\operatorname{ran}(X)$: non-negative, summing to 1. Some $x\in\operatorname{ran}(X)$ can have conditional probability 0. More generally, for an event $A$ with $P(A) \gt 0$:</p>
+    $$ \E(X\mid A) = \sum_{x\in\operatorname{ran}(X)}x\,P(X = x\mid A), \qquad \E(X\mid Y = y) = \sum_{x}x\,p_{X\mid Y}(x\mid y), $$
+    <p>and likewise $\E(f(X)\mid A) = \sum_x f(x)P(X = x\mid A)$.</p>
+  </div>
+
+  <div class="box key"><span class="label">$\E(X\mid Y)$ is a random variable</span>
+    <p>Define $g:\operatorname{ran}(Y)\to\R$ by $g(y) = \E(X\mid Y = y)$. Then the notation means</p>
+    $$ \E(X\mid Y) = g(Y). $$
+    <p>$\E(X\mid Y = 2)$ is a <strong>number</strong>: $g$ evaluated at 2. $\E(X\mid Y)$ is a <strong>random variable</strong>, the function $g$ applied to the random $Y$. It takes the value $g(y)$ with probability $p_Y(y)$, so it has its own p.m.f., mean and variance.</p>
+  </div>
+
+  <div class="box analogy"><span class="label">Analogy</span>
+    <p>Think of a weather forecaster who sees today's pressure $Y$ and must announce a forecast for tomorrow's rainfall $X$. The <em>forecasting rule</em> is $g$. Last week, before today's pressure was known, the forecast that would be announced today was uncertain; that uncertain forecast is $g(Y) = \E(X\mid Y)$. Where it breaks: a real forecaster may use other information. $\E(X\mid Y)$ uses only $Y$.</p>
+  </div>
+
+  <div class="box example"><span class="label">Worked example (lecture 23)</span>
+    <p>Roll a fair die: $X$ = face, $Y = 1$ if even, $0$ if odd. Then $p_{X\mid Y}(x\mid 1) = \frac13$ for $x\in\{2,4,6\}$ and $0$ for $x\in\{1,3,5\}$. So $\E(X\mid Y = 1) = \frac{2+4+6}3 = 4$ and $\E(X\mid Y = 0) = \frac{1+3+5}3 = 3$.</p>
+    <p>So $\E(X\mid Y) = 3 + Y$: equal to 4 or 3 with probability $\frac12$ each. Its mean is $3.5 = \E X$. That's no coincidence; it's the towering rule of section 4.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q2 (= HO6 Q4)</span>Given $k$ successes, every ordering is equally likely</div>
+    <div class="g-body"><p>Run $n$ independent trials, each a success with probability $p$. Let $X$ be the number of successes and $A$ the event that one particular sequence of S/F is observed. Show $P(A\mid X = k)$ is $0$ if the sequence has a number of successes other than $k$, and $1/\binom nk$ otherwise, whatever $p$ is.</p></div>
+    <details class="step"><summary>Step 1: What's actually being asked?</summary><div><p>This is the conditional p.m.f. of "the whole sequence" given $X = k$. The claim is that it's <em>uniform</em> over the $\binom nk$ sequences with $k$ successes, and that $p$ drops out.</p></div></details>
+    <details class="step"><summary>Step 2: Wrong number of successes</summary><div><p>If the sequence has $j\ne k$ successes, then $A\subseteq\{X = j\}$, which is disjoint from $\{X = k\}$. So $P(A\cap\{X = k\}) = 0$, and the conditional probability is 0.</p></div></details>
+    <details class="step"><summary>Step 3: Exactly $k$ successes</summary><div><p>Now $A\subseteq\{X = k\}$, so $A\cap\{X = k\} = A$:
+      $$ P(A\mid X = k) = \frac{P(A)}{P(X = k)} = \frac{p^k(1-p)^{n-k}}{\binom nk p^k(1-p)^{n-k}} = \frac1{\binom nk}. $$</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Given the count, the order carries no further information about $p$. (Statisticians call the count a <em>sufficient statistic</em>.) The test-taking skill: when the conditioning event contains $A$, the intersection is just $A$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q1</span>Is the cold drug working for this person?</div>
+    <div class="g-body"><p>The yearly number of colds is Poisson($\lambda = 5$). A drug reduces $\lambda$ to 3 for 60% of people and has no effect on the other 40%. Someone takes the drug for a year and gets 2 colds. What's the probability the drug is beneficial for them? (Let $W = 1$ if it works, $X$ = number of colds.)</p></div>
+    <details class="step"><summary>Step 1: Set up conditionals</summary><div><p>$(X\mid W = 1)\sim\text{Pois}(3)$ and $(X\mid W = 0)\sim\text{Pois}(5)$, with prior $P(W = 1) = 0.6$. We want $P(W = 1\mid X = 2)$: Bayes with a Poisson likelihood.</p></div></details>
+    <details class="step"><summary>Step 2: Compute</summary><div>
+      $$ P(W = 1\mid X = 2) = \frac{0.6\cdot e^{-3}\frac{3^2}{2!}}{0.6\cdot e^{-3}\frac{3^2}{2!} + 0.4\cdot e^{-5}\frac{5^2}{2!}} = \frac{0.13443}{0.13443 + 0.03369}\approx0.7996. $$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The prior was 0.6; two colds is much more typical of $\lambda = 3$ than of $\lambda = 5$, so the posterior rises to about 0.80. This is chapter 1's Bayes rule with a conditional p.m.f. as the likelihood. HW5 Q1 (sequential updating) uses the same structure.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="best-guess">4. The best guess, and the towering rule</h2>
+
+  <p>Why care about $\E(X\mid Y)$? Because it answers a practical question: if you must predict $X$ using only $Y$, which prediction rule is best? With "best" meaning smallest mean squared error, the answer is exactly $g(Y) = \E(X\mid Y)$. And averaging that best guess over $Y$ recovers $\E X$ (the towering rule). That rule is the engine behind every "condition on the first step" argument in chapter 13.</p>
+
+  <div class="box defn"><span class="label">Towering rule (lecture 23)</span>
+    $$ \E X = \E\big[\E(X\mid Y)\big] = \sum_{y}\E(X\mid Y = y)\,p_Y(y). $$
+    <p>Conditional linearity holds too: $\E\big(\sum_i a_iX_i + b\mid Y\big) = \sum_i a_i\E(X_i\mid Y) + b$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof of the towering rule</span>
+    $$ \E[g(Y)] = \sum_y g(y)p_Y(y) = \sum_y\Big(\sum_x x\,\frac{p_{X,Y}(x,y)}{p_Y(y)}\Big)p_Y(y) = \sum_x x\underbrace{\sum_y p_{X,Y}(x,y)}_{p_X(x)\ \text{(LoTP)}} = \E X.\ \blacksquare $$
+    <p>The $p_Y(y)$ cancels, and swapping the two sums turns the inner sum into the marginal of $X$.</p>
+  </div>
+
+  <div class="box defn"><span class="label">The "useful formula" (lecture 25): pulling out what's known</span>
+    $$ \E\big[f(X)\,g(Y)\mid Y\big] = g(Y)\,\E\big[f(X)\mid Y\big]. $$
+    <p><strong>Proof (from the slide).</strong> Fix any $y\in\operatorname{ran}(Y)$. Given $Y = y$, the factor $g(Y)$ is the constant $g(y)$:
+    $\E[f(X)g(Y)\mid Y = y] = \E[f(X)g(y)\mid Y = y] = \sum_x f(x)g(y)p_{X\mid Y}(x\mid y) = g(y)\,\E[f(X)\mid Y = y]$. This holds for every $y$, so it holds as random variables. $\blacksquare$</p>
+  </div>
+
+  <div class="box key"><span class="label">Theorem: $\E(X\mid Y)$ is the best predictor of $X$ from $Y$</span>
+    <p>Among <em>all</em> functions $h:\operatorname{ran}(Y)\to\R$, the mean squared error $\E\big[(X - h(Y))^2\big]$ is minimized by $h = g$, where $g(y) = \E(X\mid Y = y)$. Moreover, for any $h$,</p>
+    $$ \E\big[(X - h(Y))^2\big] = \E\big[(X - g(Y))^2\big] + \E\big[(g(Y) - h(Y))^2\big]. $$
+  </div>
+
+  <div class="box proof"><span class="label">Proof (lecture 23's "exercise", using lecture 25's formula)</span>
+    <p>Add and subtract $g(Y)$, then expand the square:</p>
+    $$ \E\big[(X - h(Y))^2\big] = \E\big[(X - g(Y))^2\big] + 2\,\E\big[(X - g(Y))(g(Y) - h(Y))\big] + \E\big[(g(Y) - h(Y))^2\big]. $$
+    <p>Now show the cross term is 0. Use towering (condition on $Y$), then the useful formula to pull the known factor $g(Y) - h(Y)$, a function of $Y$ alone, outside the inner expectation:</p>
+    $$ \E\big[(X - g(Y))(g(Y) - h(Y))\big] = \E\Big[\,(g(Y) - h(Y))\;\E\big[X - g(Y)\mid Y\big]\Big] = \E\Big[(g(Y) - h(Y))\big(\underbrace{\E(X\mid Y)}_{g(Y)} - g(Y)\big)\Big] = 0. $$
+    <p>(Inside, $\E[g(Y)\mid Y] = g(Y)$, by the useful formula with $f\equiv1$.) So the error splits into two non-negative pieces, and only the second depends on $h$. It is 0 exactly when $h(Y) = g(Y)$ (with probability 1). $\blacksquare$</p>
+    <p>The identity is Pythagoras: the prediction error $X - g(Y)$ is "orthogonal" to anything that's a function of $Y$.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: try to beat $\E(X\mid Y)$ at predicting $X$</div>
+    <svg id="ceSvg" viewBox="0 0 640 300" role="img" aria-label="Three columns, one per value of Y, showing the conditional distribution of X as dots, the conditional mean as a gold bar and your prediction as a movable bar"></svg>
+    <div class="controls">
+      <label>h(0) <input type="range" id="ceH0" min="-0.5" max="2.5" step="0.05" value="1.05" data-out="ceH0v" data-dp="2"><span class="val" id="ceH0v"></span></label>
+      <label>h(1) <input type="range" id="ceH1" min="-0.5" max="2.5" step="0.05" value="1.05" data-out="ceH1v" data-dp="2"><span class="val" id="ceH1v"></span></label>
+      <label>h(2) <input type="range" id="ceH2" min="-0.5" max="2.5" step="0.05" value="1.05" data-out="ceH2v" data-dp="2"><span class="val" id="ceH2v"></span></label>
+    </div>
+    <div class="controls">
+      <button class="btn" id="ceConst">h ≡ E X (ignore Y)</button>
+      <button class="btn" id="ceId">h(y) = y</button>
+      <button class="btn primary" id="ceSnap">h = E(X | Y)</button>
+    </div>
+    <div class="caption" id="ceOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Joint p.m.f.: each column is one value of $y$; dot area ∝ $p_{X,Y}(x,y)$; the gold bar is $g(y) = \E(X\mid Y = y)$; the blue bar is your $h(y)$. The table is $p(0,0) = .20$, $p(1,0) = .10$, $p(0,1) = .10$, $p(1,1) = .15$, $p(2,1) = .10$, $p(1,2) = .10$, $p(2,2) = .25$ (the rest 0). What to notice: the readout always satisfies MSE(h) = 0.3381 + E[(g − h)²]. Ignoring $Y$ ("h ≡ E X") costs 0.6475, which is $V(X)$; the plausible-looking guess $h(y) = y$ costs 0.4000. No slider setting gets below 0.3381.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Towering by hand on Figure 1's table</div>
+    <div class="g-body"><p>Using the joint p.m.f. in Figure 1's caption: (a) find $p_Y$ and $g(y) = \E(X\mid Y = y)$ for $y = 0,1,2$; (b) verify $\E[g(Y)] = \E X$.</p></div>
+    <details class="step"><summary>Step 1: Marginal of $Y$</summary><div><p>Column sums: $p_Y(0) = .30$, $p_Y(1) = .35$, $p_Y(2) = .35$.</p></div></details>
+    <details class="step"><summary>Step 2: Conditional means</summary><div><p>$g(0) = \frac{0(.20) + 1(.10) + 2(0)}{.30} = \frac13$. $g(1) = \frac{0(.10) + 1(.15) + 2(.10)}{.35} = 1$. $g(2) = \frac{1(.10) + 2(.25)}{.35} = \frac{12}7\approx1.714$.</p></div></details>
+    <details class="step"><summary>Step 3: Tower</summary><div><p>$\E[g(Y)] = \frac13(.30) + 1(.35) + \frac{12}7(.35) = 0.10 + 0.35 + 0.60 = 1.05$. Directly, $p_X = (.30, .35, .35)$, so $\E X = .35 + .70 = 1.05$. ✓</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Towering is a weighted average of conditional averages, with weights $p_Y(y)$. A common slip is weighting by $\frac13$ each, which ignores that the $y$-values aren't equally likely.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">Where towering was already used</span>
+    <p>Chapter 13's <a href="joint-distributions.html#conditional">HO6 Q6 (miner)</a> conditions on the door $Y$: $g(1) = 3$, $g(2) = 5 + \E X$, $g(3) = 7 + \E X$, and $\E X = \E g(Y)$ gives 15. HO6 Q7 conditions on the first roll; HO6 Q8 towers <em>inside</em> a conditional ("towering with everything further conditioned on $Y = 2$"), splitting on the coin with Bayes weights. Lecture 24's side exercise: condition on the first trial to get $\E X = 1/p$ for $X\sim\text{Geom}(p)$. $\E X = p\cdot1 + (1-p)(1 + \E X)$ gives $p\,\E X = 1$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q6</span>The Kelly strategy</div>
+    <div class="g-body"><p>Each gamble is won with probability $p \gt \frac12$ (you gain your stake) or lost (you lose it). The gambler always bets the fraction $f = 2p - 1$ of her current fortune, starting from $F_0$. Show $\E[F_n] = [1 + (2p-1)^2]^nF_0$.</p></div>
+    <details class="step"><summary>Step 1: One step, conditional on the current fortune</summary><div><p>Given $F_{n-1}$, she bets $fF_{n-1}$: $F_n = (1+f)F_{n-1}$ with probability $p$, and $(1-f)F_{n-1}$ with probability $1-p$. So
+      $$ \E[F_n\mid F_{n-1}] = F_{n-1}\big[p(1+f) + (1-p)(1-f)\big] = F_{n-1}\big[1 + f(2p - 1)\big] = F_{n-1}\big[1 + (2p-1)^2\big]. $$
+      (Pulling out $F_{n-1}$ is the useful formula.)</p></div></details>
+    <details class="step"><summary>Step 2: Tower, then recurse</summary><div><p>$\E F_n = \E\big[\E(F_n\mid F_{n-1})\big] = [1 + (2p-1)^2]\,\E F_{n-1} = \cdots = [1 + (2p-1)^2]^nF_0$. Check: $p = 0.6$ gives $f = 0.2$ and a growth factor of $0.6(1.2) + 0.4(0.8) = 1.04 = 1 + 0.2^2$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>When the future depends on the present multiplicatively, condition on the present and tower. The answer is a geometric growth rate.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q4</span>Elevator stops</div>
+    <div class="g-body"><p>The number of people entering an elevator on the ground floor is $Y\sim\text{Pois}(10)$. There are $n$ floors above; each person independently gets off at a uniformly random one. Show the expected number of stops is $\E X = n - ne^{-10/n}$.</p></div>
+    <details class="step"><summary>Step 1: What's random, and what causes trouble?</summary><div><p>Two layers: the number of people, and where each goes. Lecture 25's advice: "if some quantity being random causes trouble, condition on it." Condition on $Y$.</p></div></details>
+    <details class="step"><summary>Step 2: Indicators given $Y$</summary><div><p>$X = \sum_{i=1}^n X_i$ with $X_i = 1$ if the elevator stops at floor $i$. Given $Y$, floor $i$ is skipped only if all $Y$ people choose another floor: $\E[X_i\mid Y] = 1 - (1 - \frac1n)^Y$. By conditional linearity, $\E[X\mid Y] = n\big[1 - (1-\frac1n)^Y\big]$.</p></div></details>
+    <details class="step"><summary>Step 3: Tower, using $\E[s^Y]$ for a Poisson</summary><div><p>For $Y\sim\text{Pois}(\lambda)$: $\E[s^Y] = \sum_k s^k e^{-\lambda}\frac{\lambda^k}{k!} = e^{-\lambda}e^{\lambda s} = e^{-\lambda(1-s)}$. With $s = 1 - \frac1n$ and $\lambda = 10$, $\E[(1-\frac1n)^Y] = e^{-10/n}$. So $\E X = n(1 - e^{-10/n})$. For $n = 10$ that's $\approx6.32$.</p></div></details>
+    <details class="step"><summary>The takeaway, and the trap</summary><div><p>Don't plug $\E Y = 10$ into $Y$: $n[1 - (1-\frac1n)^{10}]$ gives $6.51$ for $n = 10$, which is wrong because $\E[s^Y]\ne s^{\E Y}$. Figure 2 plots both curves.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: elevator stops, and the cost of plugging in the mean</div>
+    <svg id="elSvg" viewBox="0 0 640 280" role="img" aria-label="Expected number of elevator stops versus number of floors, correct curve and plug-in curve, with a simulated point"></svg>
+    <div class="controls">
+      <label>λ (mean riders) <input type="range" id="elL" min="1" max="30" step="1" value="10" data-out="elLv" data-fmt="int"><span class="val" id="elLv"></span></label>
+      <label>floors n <input type="range" id="elN" min="1" max="40" step="1" value="10" data-out="elNv" data-fmt="int"><span class="val" id="elNv"></span></label>
+      <button class="btn primary" id="elGo">Simulate 4,000 rides</button>
+    </div>
+    <div class="caption" id="elOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Gold: $n(1 - e^{-\lambda/n})$ (towering, correct). Dashed: $n[1 - (1-\frac1n)^{\lambda}]$ (plugging $\E Y$ in for $Y$). Dot: simulated mean at the chosen $n$. What to notice: the simulated dot sits on the gold curve, not the dashed one. The dashed curve is always above the gold one: $s^y$ is convex in $y$, so $\E[s^Y]\ge s^{\E Y}$ (Jensen), and plugging in the mean overstates the number of stops. The gap is a few tenths of a stop at most, but it is systematic, and on an exam the plug-in answer is simply wrong. At $n = 1$ the plug-in gives exactly 1, while the truth $1 - e^{-\lambda}$ allows for an empty elevator.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q5</span>A series that ends at 2 wins</div>
+    <div class="g-body"><p>Two teams play until one has won $i = 2$ games; team A wins each game independently with probability $p$ ($q = 1-p$). Find (a) the expected number of games, (b) its variance, (c) show both are maximized at $p = \frac12$.</p></div>
+    <details class="step"><summary>Step 1: Range</summary><div><p>The series lasts 2 games if the same team wins both (probability $p^2 + q^2$), otherwise 3 (probability $2pq$). So $N = 2 + B$ with $B\sim\text{Bernoulli}(2pq)$.</p></div></details>
+    <details class="step"><summary>Step 2: Mean and variance</summary><div><p>$\E N = 2 + 2pq$. $V(N) = V(B) = 2pq(1 - 2pq)$, since adding the constant 2 doesn't change variance.</p></div></details>
+    <details class="step"><summary>Step 3: Maximize</summary><div><p>Let $u = 2pq = 2p(1-p)$, maximized at $p = \frac12$ with $u = \frac12$. $\E N = 2 + u$ is increasing in $u$; $V = u(1-u)$ is increasing for $u \le \frac12$. So both peak at $p = \frac12$: $\E N = 2.5$, $V(N) = 0.25$. (At $p = 0.7$: $2.42$ and $0.2436$.)</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Spotting "$N$ = constant + indicator" saves all the algebra. Evenly matched teams play the longest, least predictable series.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Which statement about $\E(X\mid Y)$ is correct?</div>
+    <button class="opt">It's a number: the average of $X$ over the whole population</button>
+    <button class="opt">It's a function of $X$, since it averages $X$</button>
+    <button class="opt">It's a random variable, a function of $Y$, whose mean is $\E X$</button>
+    <button class="opt">It equals $\E X$ whenever $X$ and $Y$ are discrete</button>
+    <div class="why"><strong>Why:</strong> $X$ has been averaged out, so what's left depends only on $Y$: $\E(X\mid Y) = g(Y)$. Option A describes $\E X$ (and $\E(X\mid Y = y)$ for a fixed $y$ is also a number). Option D holds only under independence.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="independence">5. Independent random variables</h2>
+
+  <p>Chapter 2 defined independence for events. For random variables, "knowing $Y$ tells you nothing about $X$" has to hold for <em>every</em> pair of values. Independence buys two things linearity doesn't: expectations of products factor, and variances of sums add.</p>
+
+  <div class="box defn"><span class="label">Definition (lecture 24)</span>
+    <p>Discrete $X, Y$ are independent, $X\perp\!\!\!\perp Y$, if</p>
+    $$ p_{X,Y}(x,y) = p_X(x)\,p_Y(y)\quad\text{for all }x\in\operatorname{ran}(X),\ y\in\operatorname{ran}(Y). $$
+    <p>Equivalently, $p_{X\mid Y}(x\mid y) = p_X(x)$ for all $x$, $y$: knowing one gives no information about the other, and the joint is determined by the marginals. $X_1,\dots,X_n$ are <strong>mutually independent</strong> if $p_{X_1,\dots,X_n}(x_1,\dots,x_n) = \prod_i p_{X_i}(x_i)$ for all $(x_1,\dots,x_n)$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Factorization theorem</span>
+    <p>If $X\perp\!\!\!\perp Y$, then for any functions $f, g$ (with the expectations well-defined),</p>
+    $$ \E\big[f(X)\,g(Y)\big] = \E f(X)\cdot\E g(Y). $$
+    <p>Consequences: $\E(XY) = \E X\,\E Y$; $V(X + Y) = V(X) + V(Y)$; $\E(X\mid Y) = \E X$. With mutual independence: $\E\big[\prod_i f_i(X_i)\big] = \prod_i\E f_i(X_i)$ and $V\big(\sum_i a_iX_i + b\big) = \sum_i a_i^2V(X_i)$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proofs (the slide's dots and "exercise!")</span>
+    <p><strong>Factorization.</strong> $\E[f(X)g(Y)] = \sum_x\sum_y f(x)g(y)p_X(x)p_Y(y) = \Big(\sum_x f(x)p_X(x)\Big)\Big(\sum_y g(y)p_Y(y)\Big) = \E f(X)\,\E g(Y)$. The double sum of a product splits because neither factor depends on the other index.</p>
+    <p><strong>Variance of a sum.</strong> Short-cut formula, then factorization:</p>
+    $$ \begin{aligned} V(X+Y) &= \E[(X+Y)^2] - (\E X + \E Y)^2 \\ &= \E X^2 + 2\E(XY) + \E Y^2 - (\E X)^2 - 2\E X\E Y - (\E Y)^2 \\ &= V(X) + V(Y) + 2\big[\E(XY) - \E X\,\E Y\big] = V(X) + V(Y). \end{aligned} $$
+    <p>The bracket is $\operatorname{cov}(X,Y)$ (chapter 19). It vanishes under independence. The same algebra gives $V(X - Y) = V(X) + V(Y)$: <strong>plus</strong>, because $V(-Y) = (-1)^2V(Y)$.</p>
+    <p><strong>$\E(X\mid Y) = \E X$.</strong> $\E(X\mid Y = y) = \sum_x x\,p_{X\mid Y}(x\mid y) = \sum_x x\,p_X(x) = \E X$ for every $y$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">The converse fails: $\E(XY) = \E X\,\E Y$ does not imply independence</span>
+    <p>Let $X$ be uniform on $\{-1, 0, 1\}$ and $Y = X^2$. Then $\E X = 0$ and $\E(XY) = \E X^3 = \frac{-1 + 0 + 1}3 = 0 = \E X\,\E Y$. But $Y$ is a function of $X$: $P(Y = 0\mid X = 0) = 1 \ne P(Y = 0) = \frac13$. Factorization for the <em>single</em> pair $f(x) = x$, $g(y) = y$ is far weaker than for all $f, g$. Chapter 19 repeats this with the uniform disk.</p>
+  </div>
+
+  <div class="box example"><span class="label">Binomial variance, the clean way (lecture 24)</span>
+    <p>$X\sim\text{Bin}(n,p)$ is $X = \sum_{i=1}^n X_i$ with independent Bernoulli($p$) $X_i$. Each has $V(X_i) = p(1-p)$, so by independence $V(X) = np(1-p)$. Compare chapter 12's route via $\E[X(X-1)]$.</p>
+    <p>The estimator $\hat p = X/n$: $\E\hat p = p$ and $V(\hat p) = \frac{V(X)}{n^2} = \frac{p(1-p)}n \le \frac1{4n}$, since $p(1-p)\le\frac14$ (maximized at $p = \frac12$). With $n = 100$ the variance is at most $0.0025$, a standard deviation of at most $0.05$. That's why polls of about a thousand people have a margin of error near ±3 points.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q8</span>Independent uniform rolls</div>
+    <div class="g-body"><p>$X_1,\dots,X_n$ are independent, each uniform on $\{1,\dots,10\}$. (a) $P(X_1 = \cdots = X_n)$. (b) With $M = \max_i X_i$, find $P(M \lt 5)$. (c) For $n = 2$, find $P(X_1 \gt X_2)$.</p></div>
+    <details class="step"><summary>(a) Split on the common value</summary><div><p>$P(\text{all equal}) = \sum_{k=1}^{10}P(X_1 = k, \dots, X_n = k) = \sum_k(\frac1{10})^n = 10\cdot10^{-n} = 10^{-(n-1)}$. Mutual independence turned the joint into a product.</p></div></details>
+    <details class="step"><summary>(b) Max through "all of them"</summary><div><p>$\{M \lt 5\} = \{\text{every }X_i\le4\}$, so $P(M \lt 5) = (\frac4{10})^n$. ($n = 3$: $0.064$.) This is chapter 13's HO6 Q11 trick.</p></div></details>
+    <details class="step"><summary>(c) Symmetry</summary><div><p>$P(X_1 \gt X_2) = P(X_2 \gt X_1)$ by symmetry, and $P(X_1 = X_2) = \frac1{10}$ from (a). So $P(X_1 \gt X_2) = \frac{1 - 0.1}2 = 0.45$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>For iid variables, look for symmetry before you sum. The tie probability is what keeps the answer from being exactly $\frac12$; for continuous variables ties have probability 0 and the answer is $\frac12$ (HO8 Q8, chapter 18).</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">$X$ and $Y$ are independent with $V(X) = 4$ and $V(Y) = 9$. What is $V(2X - Y + 7)$?</div>
+    <button class="opt">$2\cdot4 - 9 = -1$</button>
+    <button class="opt">$4\cdot4 - 9 = 7$</button>
+    <button class="opt">$2\cdot4 + 9 + 7 = 24$</button>
+    <button class="opt">$4\cdot4 + 9 = 25$</button>
+    <div class="why"><strong>Why:</strong> $V(\sum a_iX_i + b) = \sum a_i^2V(X_i)$. Coefficients get squared, so $-1$ becomes $+1$, and the shift 7 disappears. A negative variance (option A) is an instant sign of an error.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="random-sums">6. Random sums, Poisson sums, Poisson thinning</h2>
+
+  <h3>Random sums (HO6 Q10)</h3>
+  <div class="box key"><span class="label">Theorem</span>
+    <p>Let $X_1, X_2, \dots$ have $\E X_i = \mu$, and let $N\in\{1, 2, \dots\}$ be independent of the $X_i$. For $S = \sum_{i=1}^N X_i$, $\E S = \mu\,\E N$.</p>
+    <p><strong>Proof (lecture 25).</strong> The number of terms is random, so condition on it: $\E S = \E[\E(X_1 + \cdots + X_N\mid N)]$. Given $N = n$, conditional linearity gives $\E(X_1 + \cdots + X_n\mid N = n) = \sum_{i=1}^n\E(X_i\mid N = n) = n\mu$. The last step uses independence of $N$ and the $X_i$. So $\E(S\mid N) = \mu N$, and $\E S = \mu\,\E N$. $\blacksquare$ (HO6 Q10: $8\times50 = \$400$; see chapter 13.)</p>
+  </div>
+  <div class="box warn"><span class="label">Common mistake</span>
+    <p>Forgetting the independence condition. If big spenders arrive on busy days, $\E(X_i\mid N = n)$ depends on $n$ and the formula breaks. Also, $\E S = \mu\E N$ says nothing about $V(S)$. That needs the variance decomposition of chapter 18 (HW9 Q8).</p>
+  </div>
+
+  <h3>Sums of independent Poissons, and splitting a Poisson</h3>
+  <p>Chapter 13 proved that $X + Y\sim\text{Pois}(\lambda_1 + \lambda_2)$ for independent Poissons (HO6 Q9(a)). The next two results are mirror images: <em>conditioning</em> a merged Poisson on its total gives a binomial split, and <em>splitting</em> a Poisson by coin flips gives independent Poissons.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q3 (= HO6 Q9(b))</span>$X$ given $X + Y = n$</div>
+    <div class="g-body"><p>$X\sim\text{Pois}(\lambda_1)$ and $Y\sim\text{Pois}(\lambda_2)$ are independent. Show $(X\mid X + Y = n)\sim\text{Bin}\big(n, \frac{\lambda_1}{\lambda_1 + \lambda_2}\big)$. You may use $X + Y\sim\text{Pois}(\lambda_1 + \lambda_2)$.</p></div>
+    <details class="step"><summary>Step 1: Range (the slide's "Step 1")</summary><div><p>Given $X + Y = n$, $X$ can be $0, 1, \dots, n$, since $Y\ge0$.</p></div></details>
+    <details class="step"><summary>Step 2: Rewrite the intersection</summary><div><p>For $k\in\{0,\dots,n\}$: $\{X = k\}\cap\{X + Y = n\} = \{X = k\}\cap\{Y = n - k\}$. That's what lets independence in:
+      $$ P(X = k\mid X+Y = n) = \frac{P(X = k)P(Y = n-k)}{P(X+Y = n)} = \frac{\frac{e^{-\lambda_1}\lambda_1^k}{k!}\cdot\frac{e^{-\lambda_2}\lambda_2^{n-k}}{(n-k)!}}{\frac{e^{-(\lambda_1+\lambda_2)}(\lambda_1+\lambda_2)^n}{n!}}. $$</p></div></details>
+    <details class="step"><summary>Step 3: Simplify</summary><div><p>The exponentials cancel exactly. What's left is $\frac{n!}{k!(n-k)!}\cdot\frac{\lambda_1^k\lambda_2^{n-k}}{(\lambda_1+\lambda_2)^n} = \binom nk\Big(\frac{\lambda_1}{\lambda_1+\lambda_2}\Big)^k\Big(\frac{\lambda_2}{\lambda_1+\lambda_2}\Big)^{n-k}$. $\blacksquare$</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Rewriting "$X + Y = n$ and $X = k$" as a condition on $X$ and $Y$ separately is the move. Intuition: each of the $n$ events independently "came from" stream 1 with probability proportional to its rate.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">Poisson subsampling / thinning (lecture 25)</span>
+    <p>Let $Z\sim\text{Pois}(\lambda)$ and, given $Z = n$, $X\sim\text{Bin}(n, p)$: keep each of the $Z$ events independently with probability $p$. Let $Y = Z - X$ be the discarded ones. Then</p>
+    $$ X\sim\text{Pois}(p\lambda),\qquad Y\sim\text{Pois}((1-p)\lambda),\qquad X\perp\!\!\!\perp Y. $$
+  </div>
+
+  <div class="box proof"><span class="label">Proof (the slide's "exercise: prove this")</span>
+    <p>The mean is easy by towering: $\E X = \E[\E(X\mid Z)] = \E[pZ] = p\lambda$ (that's what the slide shows). For the full statement, compute the joint p.m.f. Write $q = 1 - p$. For $x, y\ge0$, $\{X = x, Y = y\} = \{Z = x + y, X = x\}$, so</p>
+    $$ \begin{aligned} p_{X,Y}(x,y) &= P(Z = x+y)\,P(X = x\mid Z = x+y) = \frac{e^{-\lambda}\lambda^{x+y}}{(x+y)!}\cdot\frac{(x+y)!}{x!\,y!}p^xq^y \\ &= \underbrace{\frac{e^{-p\lambda}(p\lambda)^x}{x!}}_{\text{Pois}(p\lambda)\text{ p.m.f.}}\cdot\underbrace{\frac{e^{-q\lambda}(q\lambda)^y}{y!}}_{\text{Pois}(q\lambda)\text{ p.m.f.}}, \end{aligned} $$
+    <p>using $e^{-\lambda} = e^{-p\lambda}e^{-q\lambda}$ and $\lambda^{x+y} = \lambda^x\lambda^y$. The joint factors into a function of $x$ times a function of $y$, each a genuine p.m.f. Summing over $y$ shows the first factor is $p_X$, and likewise for $Y$. So both marginals are Poisson and the joint is their product: independence. $\blacksquare$</p>
+  </div>
+
+  <div class="box warn"><span class="label">Where it breaks: a fixed total</span>
+    <p>If $Z = n$ is fixed rather than Poisson, then $X\sim\text{Bin}(n,p)$ and $Y = n - X$ are <strong>perfectly</strong> dependent, with covariance $-np(1-p)$. The independence comes entirely from the randomness of $Z$ being Poisson. Figure 3 lets you switch between the two.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: thinning a Poisson stream</div>
+    <svg id="thSvg" viewBox="0 0 640 290" role="img" aria-label="Left: histogram of kept counts with Poisson p lambda overlaid. Right: scatter of kept versus discarded counts"></svg>
+    <div class="controls">
+      <label>λ <input type="range" id="thL" min="1" max="20" step="1" value="8" data-out="thLv" data-fmt="int"><span class="val" id="thLv"></span></label>
+      <label>keep prob. p <input type="range" id="thP" min="0" max="1" step="0.05" value="0.3" data-out="thPv" data-dp="2"><span class="val" id="thPv"></span></label>
+      <label>Total Z
+        <select id="thM">
+          <option value="pois" selected>Z ~ Pois(λ)</option>
+          <option value="fixed">Z fixed = λ</option>
+        </select></label>
+      <button class="btn primary" id="thGo">Re-simulate 5,000 days</button>
+    </div>
+    <div class="caption" id="thOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: bars are the simulated distribution of the kept count $X$; dots are the Pois($p\lambda$) p.m.f. Right: 400 simulated days, kept $X$ against discarded $Y$ (jittered so ties show). What to notice: with Poisson $Z$, sample mean ≈ sample variance (the Poisson signature) and the sample covariance is near 0. Switch to "Z fixed" and the cloud collapses onto the line $X + Y = \lambda$, the variance drops below the mean, and the covariance goes to about $-\lambda p(1-p)$.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Thinning in one line</div>
+    <div class="g-body"><p>Emails arrive at Poisson rate 12 per hour; independently, 25% are spam. (a) Distribution of the number of non-spam emails in an hour? (b) Given 3 spam emails this hour, what's the expected number of non-spam? (c) Given 16 emails in total, what's the distribution of the number of spam?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Thinning with $p = 0.75$: non-spam $\sim\text{Pois}(9)$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>Spam and non-spam are <em>independent</em>, so the condition is irrelevant: $\E(\text{non-spam}\mid\text{spam} = 3) = 9$. (The tempting wrong answer uses the total $12 - 3 = 9$, which only coincides here by luck. Try 5 spam: still 9, not 7.)</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>Conditioning on the total gives a binomial split (HW7 Q3): spam $\mid$ total = 16 $\sim\text{Bin}(16, 0.25)$, with mean 4.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Given one part, the other part is unaffected. Given the total, the parts are binomial. Keeping the two conditionings straight is the whole problem.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">7. Recap</h2>
+  <ol>
+    <li><strong>Multinomial:</strong> $\frac{n!}{x_1!\cdots x_r!}\prod p_i^{x_i}$; each count is Bin($n, p_i$); the counts are dependent because they sum to $n$.</li>
+    <li><strong>Linearity</strong> $\E(\sum a_iX_i + b) = \sum a_i\E X_i + b$ holds without independence: NB = sum of geometrics, HG = sum of dependent indicators (HW6 Q7).</li>
+    <li><strong>$\E(X\mid Y) = g(Y)$</strong> is a random variable, the best mean-squared-error predictor of $X$ from $Y$. Towering: $\E X = \E[\E(X\mid Y)]$. Pull out what's known: $\E[f(X)g(Y)\mid Y] = g(Y)\E[f(X)\mid Y]$ (HW7 Q4, Q6).</li>
+    <li><strong>Independence:</strong> the joint is the product of the marginals for every pair. It gives factorization, $V(X\pm Y) = V(X) + V(Y)$ and $\E(X\mid Y) = \E X$. $\E(XY) = \E X\E Y$ alone does not imply independence.</li>
+    <li><strong>Random sums:</strong> $\E S = \mu\E N$, when $N$ is independent of the terms. <strong>Poissons:</strong> sums of independent Poissons are Poisson; given the total, the split is binomial (HW7 Q3); thinning gives independent Poissons, but only when the total is Poisson.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const poisson = lam => { const L = Math.exp(-lam); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; };
+  const binom = (n, p) => { let s = 0; for (let i = 0; i < n; i++) if (Math.random() < p) s++; return s; };
+  const setRange = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", {bubbles:true})); };
+
+  // ---------- Figure 1: best predictor ----------
+  (() => {
+    const svg = document.getElementById("ceSvg"), out = document.getElementById("ceOut");
+    const P = [[.20, .10, 0], [.10, .15, .10], [0, .10, .25]]; // P[y][x]
+    const py = P.map(r => r.reduce((a, b) => a + b));
+    const g = P.map((r, y) => r.reduce((a, v, x) => a + x * v, 0) / py[y]);
+    const EX = P.reduce((a, r) => a + r.reduce((b, v, x) => b + x * v, 0), 0);
+    const H = [0, 1, 2].map(i => document.getElementById("ceH" + i));
+    const mse = h => { let s = 0; P.forEach((r, y) => r.forEach((v, x) => s += v * (x - h[y]) ** 2)); return s; };
+    function draw() {
+      svg.innerHTML = "";
+      const h = H.map(e => +e.value), Y = v => 240 - (v + 0.5) * 70, cw = 180, ox = 80;
+      for (let x = 0; x <= 2; x++) { svg.appendChild(SG.el("line", {x1:ox - 20, y1:Y(x), x2:ox + 3 * cw - 30, y2:Y(x), stroke:"var(--line)", "stroke-dasharray":"3 4"})); T(svg, ox - 32, Y(x) + 4, "x = " + x, {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"end"}); }
+      P.forEach((r, y) => {
+        const cx = ox + y * cw + 60;
+        T(svg, cx, 285, `y = ${y}  (p_Y = ${py[y].toFixed(2)})`, {"font-size":12.5, "font-weight":700});
+        r.forEach((v, x) => { if (v > 0) { svg.appendChild(SG.el("circle", {cx, cy:Y(x), r:Math.sqrt(v) * 38, fill:"var(--accent)", opacity:0.28, stroke:"var(--accent)"})); T(svg, cx, Y(x) + 4, v.toFixed(2), {"font-size":11, fill:"var(--ink-soft)"}); } });
+        svg.appendChild(SG.el("line", {x1:cx - 62, y1:Y(g[y]), x2:cx + 62, y2:Y(g[y]), stroke:"var(--gold)", "stroke-width":4, "stroke-linecap":"round"}));
+        T(svg, cx + 66, Y(g[y]) + 4, "g=" + g[y].toFixed(2), {"font-size":11, fill:"var(--gold)", "text-anchor":"start", "font-weight":700});
+        svg.appendChild(SG.el("line", {x1:cx - 62, y1:Y(h[y]), x2:cx + 62, y2:Y(h[y]), stroke:"var(--accent-3)", "stroke-width":2.5, "stroke-dasharray":"7 4"}));
+        T(svg, cx - 66, Y(h[y]) + 4, "h=" + h[y].toFixed(2), {"font-size":11, fill:"var(--accent-3)", "text-anchor":"end", "font-weight":700});
+      });
+      const m = mse(h), m0 = mse(g); let gap = 0; py.forEach((p, y) => gap += p * (g[y] - h[y]) ** 2);
+      out.textContent = `MSE(h) = ${m.toFixed(4)}  =  MSE(g) ${m0.toFixed(4)}  +  E[(g−h)²] ${gap.toFixed(4)}    ·  V(X) = ${mse([EX, EX, EX]).toFixed(4)}`;
+    }
+    H.forEach(e => e.addEventListener("input", draw));
+    document.getElementById("ceConst").addEventListener("click", () => H.forEach(e => setRange(e, EX)));
+    document.getElementById("ceId").addEventListener("click", () => H.forEach((e, i) => setRange(e, i)));
+    document.getElementById("ceSnap").addEventListener("click", () => H.forEach((e, i) => setRange(e, g[i])));
+    draw();
+  })();
+
+  // ---------- Figure 2: elevator ----------
+  (() => {
+    const svg = document.getElementById("elSvg"), out = document.getElementById("elOut"), L = document.getElementById("elL"), Ns = document.getElementById("elN");
+    let sim = null;
+    function draw() {
+      svg.innerHTML = "";
+      const lam = +L.value, n0 = +Ns.value, x0 = 60, x1 = 620, y0 = 240, y1 = 20, nmax = 40;
+      const good = n => n * (1 - Math.exp(-lam / n)), plug = n => n * (1 - Math.pow(1 - 1 / n, lam));
+      const ymax = Math.max(good(nmax), plug(nmax)) * 1.1;
+      const X = n => x0 + (n - 1) / (nmax - 1) * (x1 - x0), Y = v => y0 - v / ymax * (y0 - y1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0, y2:y1, stroke:"var(--line-2)"}));
+      [1, 10, 20, 30, 40].forEach(n => T(svg, X(n), y0 + 16, String(n), {"font-size":11, fill:"var(--ink-mute)"}));
+      [0, 0.5, 1].forEach(f => T(svg, x0 - 8, Y(f * ymax / 1.1) + 4, (f * ymax / 1.1).toFixed(1), {"font-size":11, fill:"var(--ink-mute)", "text-anchor":"end"}));
+      T(svg, 340, y0 + 34, "number of floors n", {"font-size":12, fill:"var(--ink-mute)"});
+      let d1 = "", d2 = "";
+      for (let n = 1; n <= nmax; n += 0.25) { d1 += (d1 ? "L" : "M") + X(n) + "," + Y(good(n)); d2 += (d2 ? "L" : "M") + X(n) + "," + Y(plug(n)); }
+      svg.appendChild(SG.el("path", {d:d2, fill:"none", stroke:"var(--ink-mute)", "stroke-width":2, "stroke-dasharray":"6 5"}));
+      svg.appendChild(SG.el("path", {d:d1, fill:"none", stroke:"var(--gold)", "stroke-width":3}));
+      svg.appendChild(SG.el("line", {x1:X(n0), y1:y0, x2:X(n0), y2:y1, stroke:"var(--line)", "stroke-dasharray":"2 4"}));
+      T(svg, x0 + 10, y1 + 12, "— correct  n(1 − e^(−λ/n))", {"font-size":12, fill:"var(--gold)", "text-anchor":"start", "font-weight":700});
+      T(svg, x0 + 10, y1 + 30, "- - plug-in  n(1 − (1 − 1/n)^λ)", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"start"});
+      let txt = `λ = ${lam}, n = ${n0}: correct ${good(n0).toFixed(3)} · plug-in ${plug(n0).toFixed(3)}`;
+      if (sim && sim.lam === lam && sim.n === n0) {
+        svg.appendChild(SG.el("circle", {cx:X(n0), cy:Y(sim.mean), r:6, fill:"var(--rose)", stroke:"var(--panel)", "stroke-width":2}));
+        txt += ` · simulated ${sim.mean.toFixed(3)}`;
+      } else txt += " · press Simulate";
+      out.textContent = txt;
+    }
+    function run() {
+      const lam = +L.value, n = +Ns.value, R = 4000; let tot = 0;
+      for (let r = 0; r < R; r++) { const y = poisson(lam), seen = new Uint8Array(n); let k = 0; for (let i = 0; i < y; i++) { const f = Math.floor(Math.random() * n); if (!seen[f]) { seen[f] = 1; k++; } } tot += k; }
+      sim = {lam, n, mean: tot / R}; draw();
+    }
+    L.addEventListener("input", draw); Ns.addEventListener("input", draw); document.getElementById("elGo").addEventListener("click", run);
+    run();
+  })();
+
+  // ---------- Figure 3: thinning ----------
+  (() => {
+    const svg = document.getElementById("thSvg"), out = document.getElementById("thOut"), L = document.getElementById("thL"), Pp = document.getElementById("thP"), M = document.getElementById("thM");
+    const pmf = (k, m) => { let lp = -m + k * Math.log(Math.max(m, 1e-300)); for (let i = 2; i <= k; i++) lp -= Math.log(i); return m === 0 ? (k === 0 ? 1 : 0) : Math.exp(lp); };
+    function run() {
+      const lam = +L.value, p = +Pp.value, fixed = M.value === "fixed", R = 5000, xs = [], ys = [];
+      for (let r = 0; r < R; r++) { const z = fixed ? lam : poisson(lam), x = binom(z, p); xs.push(x); ys.push(z - x); }
+      const mx = xs.reduce((a, b) => a + b) / R, my = ys.reduce((a, b) => a + b) / R;
+      let vx = 0, cxy = 0; for (let i = 0; i < R; i++) { vx += (xs[i] - mx) ** 2; cxy += (xs[i] - mx) * (ys[i] - my); } vx /= R - 1; cxy /= R - 1;
+      svg.innerHTML = "";
+      // left histogram
+      const kmax = Math.max(8, Math.max(...xs), Math.ceil(p * lam + 4 * Math.sqrt(p * lam + 1)));
+      const cnt = Array(kmax + 1).fill(0); xs.forEach(x => cnt[x]++);
+      const hmax = Math.max(...cnt.map(c => c / R), ...Array.from({length:kmax + 1}, (_, k) => fixed ? 0 : pmf(k, p * lam)), 0.05);
+      const lx0 = 40, lx1 = 300, ly0 = 240, ly1 = 30, bw = (lx1 - lx0) / (kmax + 1);
+      svg.appendChild(SG.el("line", {x1:lx0, y1:ly0, x2:lx1, y2:ly0, stroke:"var(--line-2)"}));
+      cnt.forEach((c, k) => { const h = c / R / hmax * (ly0 - ly1); svg.appendChild(SG.el("rect", {x:lx0 + k * bw + 1, y:ly0 - h, width:Math.max(1, bw - 2), height:h, fill:"var(--accent)", opacity:0.6})); });
+      for (let k = 0; k <= kmax; k++) { const v = pmf(k, p * lam); svg.appendChild(SG.el("circle", {cx:lx0 + (k + 0.5) * bw, cy:ly0 - v / hmax * (ly0 - ly1), r:3.5, fill:"var(--gold)"})); }
+      [0, Math.floor(kmax / 2), kmax].forEach(k => T(svg, lx0 + (k + 0.5) * bw, ly0 + 15, String(k), {"font-size":10.5, fill:"var(--ink-mute)"}));
+      T(svg, (lx0 + lx1) / 2, 18, "kept X: bars = simulated, dots = Pois(pλ)", {"font-size":12, fill:"var(--ink-soft)"});
+      // right scatter
+      const rx0 = 360, rx1 = 620, ry0 = 240, ry1 = 30, smax = Math.max(4, ...xs.slice(0, 400), ...ys.slice(0, 400)) + 1;
+      const SX = v => rx0 + v / smax * (rx1 - rx0), SY = v => ry0 - v / smax * (ry0 - ry1);
+      svg.appendChild(SG.el("line", {x1:rx0, y1:ry0, x2:rx1, y2:ry0, stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("line", {x1:rx0, y1:ry0, x2:rx0, y2:ry1, stroke:"var(--line-2)"}));
+      for (let i = 0; i < 400; i++) svg.appendChild(SG.el("circle", {cx:SX(xs[i] + (Math.random() - 0.5) * 0.6), cy:SY(ys[i] + (Math.random() - 0.5) * 0.6), r:2.4, fill:"var(--accent-3)", opacity:0.45}));
+      T(svg, (rx0 + rx1) / 2, ry0 + 28, "kept X →", {"font-size":12, fill:"var(--ink-mute)"});
+      T(svg, rx0 - 8, ry1 + 4, "Y", {"font-size":12, fill:"var(--ink-mute)", "text-anchor":"end"});
+      T(svg, (rx0 + rx1) / 2, 18, "discarded Y vs kept X (400 days)", {"font-size":12, fill:"var(--ink-soft)"});
+      out.textContent = `X: mean ${mx.toFixed(3)} · var ${vx.toFixed(3)} (pλ = ${(p * lam).toFixed(2)}) · Y: mean ${my.toFixed(3)} · cov(X,Y) ≈ ${cxy.toFixed(3)}` + (fixed ? ` · theory −λp(1−p) = ${(-lam * p * (1 - p)).toFixed(3)}` : " · theory 0");
+    }
+    [L, Pp].forEach(e => e.addEventListener("input", run)); M.addEventListener("change", run); document.getElementById("thGo").addEventListener("click", run);
+    run();
+  })();
+});
+</script>
+</body>
+</html>

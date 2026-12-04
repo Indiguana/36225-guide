@@ -20,10 +20,13 @@ python3 <path-to-gamechanger>/.claude/skills/teaching-site/scripts/check_pages.p
 
 ## Scope so far
 
-Exam 2 runs from lecture 12 through lecture 21 slide 8, per the instructor's note
-"coverage of Exam 2 ends here". Chapter 1 is review. Chapter 13 (joint
-distributions, Handout 6) is past that cutoff and is where final-exam material
-should continue. Lecture slides and handouts are not stored here.
+Exam 2 ran from lecture 12 through lecture 21 slide 8. The final (Thu Dec 10,
+5:30–7:30pm, cumulative) adds chapters 13–21: lectures 21–32, Handouts 6–9,
+Homeworks 4–9. Lecture 32 stops at periodicity; chapter 21 also covers the
+long-run and absorption material that Handout 9 Q11–12 asks about. `homework.html`
+maps every homework problem to the chapter that works it, so update it when you add
+homeworks (HW10 onward is not in the guide yet).
+Lecture slides, handouts and homeworks are not stored here.
 
 ## Shared artifact
 

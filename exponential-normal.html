@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uniform, Exponential &amp; Normal · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="exponential-normal">
+<main>
+
+  <div class="eyebrow">Part V · Chapter 16 · Lectures 27–28, Handout 7 Q5–8</div>
+  <h1>Uniform, Exponential &amp; Normal</h1>
+  <p class="subtitle">These are the three named continuous distributions in the course. The uniform is "no preference" on an interval. The exponential is a waiting time with no memory, the continuous twin of the geometric. The normal is the bell curve, and you handle it by standardizing. Every formula is derived here, including the ones lecture left as exercises. HO7 Q5–8 are worked in full, along with HW8 Q2, HW9 Q6 and HW5 Q5.</p>
+
+  <div data-toc></div>
+
+  <div class="box key"><span class="label">What you need from chapter 15</span>
+    <p>A continuous $X$ has a density $f_X\ge0$ with $P(X\in A) = \int_A f_X(x)\,dx$. Its CDF is $F_X(x) = P(X\le x) = \int_{-\infty}^x f_X(t)\,dt$, so $f_X = F_X'$. Expectations are integrals: $\E g(X) = \int g(x)f_X(x)\,dx$, and $V(X) = \E X^2 - (\E X)^2$. Endpoints don't matter, since $P(X = a) = 0$. See <a href="continuous-rvs.html">chapter 15</a> if any of that is shaky.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="uniform">1. The uniform distribution</h2>
+
+  <p>A bus comes every 10 minutes and you arrive at a random moment. How long do you wait? With no reason to favour any instant, every sub-interval of the same length should be equally likely. That is the uniform distribution. It is also the "random point" in every geometry problem in chapter 17 (break a stick, throw a needle, meet a friend).</p>
+
+  <div class="box defn"><span class="label">Unif$(a,b)$ (lecture 27)</span>
+    <p>For $-\infty &lt; a &lt; b &lt; \infty$:</p>
+    $$ f_X(x) = \begin{cases}\dfrac1{b-a} & a\le x\le b\\[4pt] 0 & \text{o.w.}\end{cases}\qquad F_X(x) = \begin{cases}0 & x &lt; a\\[2pt] \dfrac{x-a}{b-a} & a\le x\le b\\[4pt] 1 & x &gt; b.\end{cases} $$
+    <p>The height $\frac1{b-a}$ is whatever makes the rectangle's area 1. Lecture's two rules: <strong>always write "0 o.w." for the density</strong>, and <strong>give $F_X(x)$ for every $x\in\R$</strong>, all three pieces. Leaving off the outer pieces loses points.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Mean and variance, derived</span>
+    <p>$\E X = \int_a^b \frac{x}{b-a}\,dx = \frac{b^2 - a^2}{2(b-a)} = \frac{a+b}2$, the midpoint, as symmetry says it must be.</p>
+    <p>$\E X^2 = \int_a^b\frac{x^2}{b-a}\,dx = \frac{b^3-a^3}{3(b-a)} = \frac{a^2+ab+b^2}3$, using $b^3 - a^3 = (b-a)(a^2+ab+b^2)$.</p>
+    <p>$V(X) = \frac{a^2+ab+b^2}3 - \frac{(a+b)^2}4 = \frac{4a^2+4ab+4b^2 - 3a^2 - 6ab - 3b^2}{12} = \frac{a^2 - 2ab + b^2}{12} = \dfrac{(b-a)^2}{12}.$</p>
+  </div>
+
+  <div class="box key"><span class="label">Rescaling (lecture 27)</span>
+    <p>If $Y\sim\text{Unif}(0,1)$ then $X = a + (b-a)Y\sim\text{Unif}(a,b)$. Conversely, if $X\sim\text{Unif}(a,b)$ then $\frac{X-a}{b-a}\sim\text{Unif}(0,1)$.</p>
+    <p>Why: for $a\le x\le b$, $P(a + (b-a)Y\le x) = P\big(Y\le\frac{x-a}{b-a}\big) = \frac{x-a}{b-a}$, which is exactly the Unif$(a,b)$ CDF. This is a check on the variance too: $V(X) = (b-a)^2V(Y) = (b-a)^2\cdot\frac1{12}$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li>Writing $f_X(x) = \frac1{b-a}$ with no range. As a function on $\R$ it would then integrate to infinity.</li>
+      <li>$V(X) = \frac{(b-a)^2}{12}$, not $\frac{b-a}{12}$. Check units: variance is in units squared.</li>
+      <li>Thinking a density can't exceed 1: Unif$(0, 0.1)$ has height 10. Areas are probabilities; heights are not.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Waiting for the bus</div>
+    <div class="g-body"><p>Buses leave every 10 minutes and your wait $W\sim\text{Unif}(0,10)$. (a) $P(W &gt; 7)$. (b) $\E W$ and $SD(W)$. (c) Given you've already waited 4 minutes, what's the probability you wait at least 3 more?</p></div>
+    <details class="step"><summary>Step 1: What's being asked</summary><div><p>(a) and (b) are direct formula use. (c) is a <em>conditional</em> probability: $P(W &gt; 7\mid W &gt; 4)$. Keep it in mind for the exponential section, where the same question gets a very different kind of answer.</p></div></details>
+    <details class="step"><summary>Step 2: Compute</summary><div><p>(a) $1 - F(7) = 1 - 0.7 = 0.3$. (b) $\E W = 5$, $V(W) = 100/12\approx8.33$, $SD\approx2.89$ minutes.<br>
+      (c) $\dfrac{P(W &gt; 7)}{P(W &gt; 4)} = \dfrac{0.3}{0.6} = 0.5$. The unconditional $P(W &gt; 3) = 0.7$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Waiting made a long further wait <em>less</em> likely (0.5 versus 0.7), because the bus is now "due". The uniform remembers how long you've waited. The exponential is exactly the distribution that doesn't.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="exponential">2. The exponential distribution</h2>
+
+  <p>How long until the next customer walks in, the next radioactive decay, the next email? If events arrive "at random" at a steady average rate, the waiting time can't depend on how long you've already waited. The process has no clock inside it. The exponential is the continuous distribution with exactly that property.</p>
+
+  <div class="box defn"><span class="label">Exp$(\lambda)$ (lecture 27)</span>
+    <p>For a <strong>rate</strong> $\lambda &gt; 0$:</p>
+    $$ f_X(x) = \begin{cases}\lambda e^{-\lambda x} & x\ge0\\ 0 & \text{o.w.}\end{cases}\qquad F_X(x) = \begin{cases}1 - e^{-\lambda x} & x\ge0\\ 0 & x &lt; 0\end{cases}\qquad P(X &gt; x) = e^{-\lambda x}\ (x\ge0). $$
+    <p>$\lambda$ is the number of events per unit time. Large $\lambda$ means the event is likely to happen soon, so $X$ is small. $\E X = \frac1\lambda$ and $V(X) = \frac1{\lambda^2}$. Lecture's warning: the CDF "must include the $x &lt; 0$ part to be complete!"</p>
+  </div>
+
+  <div class="box warn"><span class="label">Rate versus mean</span>
+    <p>"Exponential with mean 10" means $\lambda = \frac1{10}$, not $\lambda = 10$. HO7 Q5 is phrased exactly this way. Before writing anything, convert: $\lambda = 1/\text{mean}$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Integrates to 1, and the mean (lecture 27)</span>
+    <p>$\int_0^\infty\lambda e^{-\lambda x}dx = \big[-e^{-\lambda x}\big]_0^\infty = 0 - (-1) = 1$.</p>
+    <p>Mean: substitute $y = \lambda x$ (so $dx = dy/\lambda$), then integrate by parts with $u = y$, $dv = e^{-y}dy$:</p>
+    $$ \E X = \int_0^\infty x\lambda e^{-\lambda x}dx = \frac1\lambda\int_0^\infty ye^{-y}dy = \frac1\lambda\Big(\big[-ye^{-y}\big]_0^\infty + \int_0^\infty e^{-y}dy\Big) = \frac1\lambda(0 + 1) = \frac1\lambda. $$
+    <p>The boundary term vanishes because $ye^{-y}\to0$ as $y\to\infty$ (exponentials beat polynomials) and is $0$ at $y = 0$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Variance $1/\lambda^2$: the lecture's exercise, in full</span>
+    <p>Hint from lecture: change of variable, then two rounds of integration by parts for $\E X^2$. Same substitution $y = \lambda x$:</p>
+    $$ \E X^2 = \int_0^\infty x^2\lambda e^{-\lambda x}dx = \frac1{\lambda^2}\int_0^\infty y^2e^{-y}dy. $$
+    <p>Round 1 ($u = y^2$, $dv = e^{-y}dy$): $\int_0^\infty y^2e^{-y}dy = \big[-y^2e^{-y}\big]_0^\infty + 2\int_0^\infty ye^{-y}dy = 0 + 2\int_0^\infty ye^{-y}dy$.</p>
+    <p>Round 2 is the integral from the mean, which equals 1. So $\int_0^\infty y^2e^{-y}dy = 2$ and $\E X^2 = \frac2{\lambda^2}$.</p>
+    <p>Short-cut formula: $V(X) = \frac2{\lambda^2} - \frac1{\lambda^2} = \dfrac1{\lambda^2}$, so $SD(X) = \frac1\lambda = \E X$. For an exponential the standard deviation equals the mean.</p>
+  </div>
+
+  <h3 id="memoryless-h">Memorylessness</h3>
+
+  <div class="box key"><span class="label">Exp$(\lambda)$ is memoryless (lecture 27)</span>
+    <p>For all $x, y\ge0$: $\;P(X &gt; x + y\mid X &gt; x) = P(X &gt; y)$.</p>
+    <p><strong>Proof.</strong> The event $\{X &gt; x+y\}$ is contained in $\{X &gt; x\}$, so their intersection is just $\{X &gt; x+y\}$:</p>
+    $$ P(X &gt; x+y\mid X &gt; x) = \frac{P(X &gt; x+y\cap X &gt; x)}{P(X &gt; x)} = \frac{P(X &gt; x+y)}{P(X &gt; x)} = \frac{e^{-\lambda(x+y)}}{e^{-\lambda x}} = e^{-\lambda y} = P(X &gt; y).\ \blacksquare $$
+    <p>In words: if you've already waited $x$, the <em>remaining</em> wait has the same Exp$(\lambda)$ distribution as a fresh one. It is the continuous counterpart of the geometric's memorylessness (<a href="geometric-negbin.html">chapter 6</a>). In fact the exponential is the <em>only</em> continuous distribution with this property, just as the geometric is the only discrete one on $\{1, 2, \dots\}$.</p>
+  </div>
+
+  <div class="box analogy"><span class="label">Analogy, and where it breaks</span>
+    <p>A light bulb that "doesn't age": a used bulb is as good as a new one. This is honest for genuinely random failures, like a shock that may arrive at any time. It breaks for anything that wears out (tyres, people), where a long survival so far makes failure <em>more</em> imminent. Those are not exponential. The bus wait in section 1 is the opposite case: there, waiting made the arrival more imminent.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: what "memoryless" looks like</div>
+    <svg id="mlSvg" viewBox="0 0 640 300" role="img" aria-label="Density with the region beyond elapsed time s shaded and the conditional density of the remaining time drawn on top"></svg>
+    <div class="controls">
+      <label>Distribution
+        <select id="mlD">
+          <option value="exp" selected>Exp(λ = 0.5)</option>
+          <option value="unif">Unif(0, 10)</option>
+          <option value="norm">N(5, 1.5²)</option>
+        </select></label>
+      <label>already waited s <input type="range" id="mlS" min="0" max="8" step="0.1" value="2" data-out="mlSv" data-dp="1"><span class="val" id="mlSv"></span></label>
+      <label>further wait t <input type="range" id="mlT" min="0.5" max="6" step="0.1" value="2" data-out="mlTv" data-dp="1"><span class="val" id="mlTv"></span></label>
+    </div>
+    <div class="caption" id="mlOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The thin curve is the density of a fresh waiting time. The shaded part is what's left once you know $X &gt; s$. The thick curve is the density of the <em>remaining</em> time $X - s$ given $X &gt; s$, slid back to start at 0. What to notice: for the exponential the thick curve sits exactly on the thin one for every $s$, so the two printed probabilities always agree. Switch to the uniform or normal and drag $s$: the remaining-time density piles up near 0 and the probabilities split apart. Those distributions "remember".</div>
+  </div>
+
+  <h3 id="min-race">Racing exponentials</h3>
+
+  <p>HO7 Q5(c) and many exam problems have several independent exponential clocks running at once. Two facts settle almost all of them.</p>
+
+  <div class="box key"><span class="label">Minimum and "who finishes first"</span>
+    <p>Let $X_1\sim\text{Exp}(\lambda_1)$ and $X_2\sim\text{Exp}(\lambda_2)$ be independent.</p>
+    <ol>
+      <li>$\min(X_1, X_2)\sim\text{Exp}(\lambda_1+\lambda_2)$. Proof: the minimum exceeds $t$ iff both do, so $P(\min &gt; t) = P(X_1 &gt; t)P(X_2 &gt; t) = e^{-\lambda_1t}e^{-\lambda_2t} = e^{-(\lambda_1+\lambda_2)t}$. Rates add.</li>
+      <li>$P(X_1 &lt; X_2) = \dfrac{\lambda_1}{\lambda_1+\lambda_2}$. Proof: condition on $X_1 = x$ and use independence, $P(X_1 &lt; X_2) = \int_0^\infty\lambda_1e^{-\lambda_1x}\,P(X_2 &gt; x)\,dx = \int_0^\infty\lambda_1e^{-(\lambda_1+\lambda_2)x}dx = \frac{\lambda_1}{\lambda_1+\lambda_2}$.</li>
+    </ol>
+    <p>With equal rates, $P(X_1 &lt; X_2) = \frac12$, as symmetry demands.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q5</span>Waiting at the post office</div>
+    <div class="g-body"><p>The time a clerk spends with a customer is exponential with mean 10 minutes. (a) Probability you wait more than 10 minutes? (b) Between 10 and 20 minutes? (c) There are two clerks. When Mr. Smith arrives, Jones is being served by one and Brown by the other, and Smith will be served as soon as either leaves. What's the probability that Smith is the last of the three to leave?</p></div>
+    <details class="step"><summary>Step 1: Convert the mean to a rate</summary><div><p>Mean 10, so $\lambda = \frac1{10}$, and $P(X &gt; x) = e^{-x/10}$.</p></div></details>
+    <details class="step"><summary>(a) and (b)</summary><div><p>(a) $P(X &gt; 10) = e^{-1}\approx0.368$. (Lecture notes you could also get this from the Poisson: no events in 10 minutes at rate 1/10 has probability $e^{-1}$.)<br>
+      (b) $P(10 &lt; X &lt; 20) = F(20) - F(10) = (1 - e^{-2}) - (1 - e^{-1}) = e^{-1} - e^{-2}\approx0.233$.</p></div></details>
+    <details class="step"><summary>(c) Lecture's set-up: an inequality</summary><div><p>Let $X_1, X_2, X_3$ be the i.i.d. Exp$(\frac1{10})$ service times of Jones, Brown and Smith. Smith starts when the first of the others leaves, at $X_1\wedge X_2$ (min), and leaves at $(X_1\wedge X_2) + X_3$. He's last iff that's after the other one leaves at $X_1\vee X_2$ (max):</p>
+      $$ (X_1\wedge X_2) + X_3 &gt; X_1\vee X_2\iff X_3 &gt; (X_1\vee X_2) - (X_1\wedge X_2) = |X_1 - X_2|. $$</div></details>
+    <details class="step"><summary>(c) Finishing it: lecture's "reset the clock" argument</summary><div><p>Restart the clock at the moment Smith begins service. The customer still being served has some remaining service time, and by memorylessness it is a fresh Exp$(\frac1{10})$, independent of everything so far. Smith's own time $X_3$ is also Exp$(\frac1{10})$. Two i.i.d. clocks: by symmetry each is equally likely to ring first. So $P(\text{Smith last}) = \dfrac12$.</p></div></details>
+    <details class="step"><summary>(c) The "exercise!" route: compute it directly</summary><div><p>Show $|X_1 - X_2|\sim\text{Exp}(\lambda)$. For $t\ge0$, by symmetry $P(|X_1 - X_2| &gt; t) = 2P(X_1 - X_2 &gt; t)$, and conditioning on $X_2 = y$:</p>
+      $$ 2\int_0^\infty\lambda e^{-\lambda y}\,P(X_1 &gt; y + t)\,dy = 2\int_0^\infty\lambda e^{-\lambda y}e^{-\lambda(y+t)}dy = 2e^{-\lambda t}\cdot\frac{\lambda}{2\lambda} = e^{-\lambda t}. $$
+      <p>So $|X_1 - X_2|$ is Exp$(\lambda)$ and independent of $X_3$, and $P(X_3 &gt; |X_1 - X_2|) = \frac{\lambda}{\lambda + \lambda} = \frac12$ by the race formula.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The answer doesn't depend on the mean of 10 at all. Memorylessness lets you throw away elapsed time: whoever is still in service is "as good as new" when Smith starts. The integral route confirms it, but the restart argument is the one to use on an exam.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">A machine's lifetime is Exp with mean 5 years. It has run for 8 years. What's the expected <em>total</em> lifetime?</div>
+    <button class="opt">5 years</button>
+    <button class="opt">8 years</button>
+    <button class="opt">13 years</button>
+    <button class="opt">It can't be more than 5 years on average</button>
+    <div class="why"><strong>Why:</strong> by memorylessness, the remaining life is again Exp with mean 5, so the total is $8 + 5 = 13$. "5" confuses the remaining life with the total. "8" forgets that it's still running. The last option treats the unconditional mean as a cap, but conditioning on survival changes the expectation.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="geom-to-exp">3. One experiment, two views: Geometric→Exponential, Binomial→Poisson</h2>
+
+  <p>Lecture 27's take-home message: <strong>Exp$(\lambda)$ and Pois$(\lambda)$ are different aspects of the same experiment.</strong> The exponential is the <em>time</em> until the first event; the Poisson is the <em>count</em> of events in a unit of time. Both come out of the same coin-flipping picture.</p>
+
+  <div class="box defn"><span class="label">Set-up (lecture 27)</span>
+    <p>Split time into slots of length $\frac1n$. In each slot, independently, an event happens with probability $p = \frac\lambda n$, so on average $\lambda$ events per unit time. Let $X_n$ be the time of the first event.</p>
+    <ul>
+      <li><strong>Waiting time is geometric.</strong> The first event happens in slot number $nX_n\sim\text{Geom}(\lambda/n)$. "$X_n &gt; t$" means the first $\lfloor nt\rfloor$ slots were all empty: $P(X_n &gt; t) = \big(1 - \frac\lambda n\big)^{\lfloor nt\rfloor}$.</li>
+      <li><strong>…and converges to exponential.</strong> As $n\to\infty$, $\big(1 - \frac\lambda n\big)^{\lfloor nt\rfloor}\to e^{-\lambda t}$, which is $P(X &gt; t)$ for $X\sim\text{Exp}(\lambda)$. Lecture writes $X_n\xrightarrow{d}X$, "convergence in distribution": the CDFs converge.</li>
+      <li><strong>The count is binomial, and converges to Poisson.</strong> The number of events in $[0, 1]$ is $N_n\sim\text{Bin}(n, \lambda/n)\to\text{Pois}(\lambda)$, the limit from <a href="poisson.html">chapter 8</a>.</li>
+    </ul>
+  </div>
+
+  <div class="box proof"><span class="label">Why $(1 - \lambda/n)^{\lfloor nt\rfloor}\to e^{-\lambda t}$</span>
+    <p>Take logs: $\lfloor nt\rfloor\ln(1 - \frac\lambda n)$. Use $\ln(1 - u) = -u + O(u^2)$ with $u = \frac\lambda n$, and $\lfloor nt\rfloor = nt - \theta$ with $0\le\theta &lt; 1$:</p>
+    $$ (nt - \theta)\Big(-\frac\lambda n + O\big(\tfrac1{n^2}\big)\Big) = -\lambda t + \frac{\lambda\theta}{n} + O\big(\tfrac1n\big)\ \longrightarrow\ -\lambda t. $$
+    <p>Exponentiating gives $e^{-\lambda t}$. The floor only costs a vanishing correction.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: slots of length 1/n, two views of the same experiment</div>
+    <svg id="geSvg" viewBox="0 0 640 290" role="img" aria-label="Left: geometric survival step function versus exponential curve. Right: binomial pmf bars versus Poisson pmf"></svg>
+    <div class="controls">
+      <label>slots per unit time n <input type="range" id="geN" min="1" max="80" step="1" value="4" data-out="geNv" data-fmt="int"><span class="val" id="geNv"></span></label>
+      <label>rate λ <input type="range" id="geL" min="0.5" max="4" step="0.1" value="2" data-out="geLv" data-dp="1"><span class="val" id="geLv"></span></label>
+    </div>
+    <div class="caption" id="geOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: $P(X_n &gt; t) = (1-\lambda/n)^{\lfloor nt\rfloor}$ (steps) against $e^{-\lambda t}$ (smooth curve). Right: Bin$(n, \lambda/n)$ bars against Pois$(\lambda)$ dots. The readout gives the largest gap on each side. What to notice: both gaps shrink together as $n$ grows, because it is one experiment. Now push $n$ below $\lambda$: then $p = \lambda/n &gt; 1$ is not a probability, and the model breaks. You need many slots per expected event before the approximation is any good.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q2</span>Rounding an exponential up gives a geometric</div>
+    <div class="g-body"><p>Let $T\sim\text{Exp}(\lambda)$, and let $\lceil T\rceil$ be the ceiling of $T$ (the smallest integer $\ge T$). Show that $\lceil T\rceil$ is geometric and find its parameter.</p></div>
+    <details class="step"><summary>Step 1: What's being asked</summary><div><p>Find the p.m.f. of the integer-valued random variable $\lceil T\rceil$ and recognise it. Its range is $\{1, 2, 3, \dots\}$, since $T &gt; 0$ with probability 1.</p></div></details>
+    <details class="step"><summary>Step 2: Translate the event</summary><div><p>$\lceil T\rceil = k$ iff $k - 1 &lt; T\le k$. So</p>
+      $$ P(\lceil T\rceil = k) = F(k) - F(k-1) = e^{-\lambda(k-1)} - e^{-\lambda k} = \big(e^{-\lambda}\big)^{k-1}\big(1 - e^{-\lambda}\big). $$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>That's $(1-p)^{k-1}p$ with $p = 1 - e^{-\lambda}$, so $\lceil T\rceil\sim\text{Geom}(1 - e^{-\lambda})$. For example, $\lambda = 0.5$ gives $p\approx0.393$. Interpretation: $p$ is the chance the event happens within any given unit-length slot. This is section 3 in reverse: discretising an exponential clock gives geometric slot counts. The method, "turn $\{\lceil T\rceil = k\}$ into an interval for $T$", is the CDF method of chapter 15.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW5 Q5</span>The discrete version: geometric memorylessness</div>
+    <div class="g-body"><p>$X\sim\text{Geom}(p)$ on $\{1, 2, \dots\}$. (a) Show $P(X &gt; x) = (1-p)^x$ for positive integers $x$. (b) Show $P(X &gt; x + y\mid X &gt; y) = P(X &gt; x)$.</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Either sum the tail, $\sum_{k &gt; x}(1-p)^{k-1}p = p(1-p)^x\cdot\frac1{1 - (1-p)} = (1-p)^x$, or argue directly: $X &gt; x$ means the first $x$ trials all failed.</p></div></details>
+    <details class="step"><summary>(b) and the comparison</summary><div><p>$\dfrac{P(X &gt; x+y)}{P(X &gt; y)} = \dfrac{(1-p)^{x+y}}{(1-p)^y} = (1-p)^x$. This is the same proof as the exponential's, with $(1-p)$ playing the role of $e^{-\lambda}$, which is exactly HW8 Q2's link $p = 1 - e^{-\lambda}$. One difference: the geometric statement is for integers only, while the exponential works for all real $x, y\ge0$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="normal">4. The normal distribution</h2>
+
+  <p>Measurement errors, heights, rod lengths, sums of many small independent effects: all pile up in a symmetric bell around a centre. That shape is the normal (Gaussian) distribution. It is the most important continuous distribution, and the one you can't integrate by hand.</p>
+
+  <div class="box defn"><span class="label">$N(\mu, \sigma^2)$ (lecture 28)</span>
+    $$ f_X(x) = \frac1{\sqrt{2\pi}\,\sigma}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad -\infty &lt; x &lt; \infty. $$
+    <p>$\mu$ is the centre (mean), $\sigma^2$ is the variance, and $\sigma$ is the standard deviation. The <strong>second parameter is the variance</strong>: $N(3, 9)$ means $\sigma = 3$. The range is all of $\R$. $F_X$ has <strong>no closed form</strong> ("does not have an analytical form :(" in lecture), so probabilities come from the standard normal CDF $\Phi$.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Standard normal</span>
+    <p>$Z\sim N(0,1)$: $\;\varphi(x) = \frac1{\sqrt{2\pi}}e^{-x^2/2}$ and $\Phi(x) = \int_{-\infty}^x\frac1{\sqrt{2\pi}}e^{-t^2/2}\,dt$. Values of $\Phi$ come from a table or a calculator (Figure 3 below).</p>
+  </div>
+
+  <div class="box proof"><span class="label">Why the constant is $\frac1{\sqrt{2\pi}}$ (the polar trick)</span>
+    <p>Let $I = \int_{-\infty}^\infty e^{-x^2/2}dx$. Then $I^2 = \int\!\!\int e^{-(x^2+y^2)/2}\,dx\,dy$ over the plane. Switching to polar coordinates ($x^2+y^2 = r^2$, $dx\,dy = r\,dr\,d\theta$):</p>
+    $$ I^2 = \int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}\,r\,dr\,d\theta = 2\pi\big[-e^{-r^2/2}\big]_0^\infty = 2\pi. $$
+    <p>So $I = \sqrt{2\pi}$, and $\varphi$ integrates to 1.</p>
+  </div>
+
+  <div class="box key"><span class="label">Standardization (lecture 28)</span>
+    <p>If $Z\sim N(0,1)$ then $\mu + \sigma Z\sim N(\mu, \sigma^2)$. Conversely, if $Y\sim N(\mu, \sigma^2)$ then $\dfrac{Y-\mu}{\sigma}\sim N(0,1)$. Therefore</p>
+    $$ F_Y(x) = P(Y\le x) = P\Big(\frac{Y-\mu}\sigma\le\frac{x-\mu}\sigma\Big) = \Phi\Big(\frac{x-\mu}\sigma\Big). $$
+    <p><strong>Proof</strong> of the converse: $P\big(\frac{Y-\mu}\sigma\le z\big) = P(Y\le\mu + \sigma z) = \int_{-\infty}^{\mu+\sigma z}\frac1{\sqrt{2\pi}\sigma}e^{-(y-\mu)^2/2\sigma^2}dy$. Substitute $t = \frac{y-\mu}\sigma$, $dy = \sigma\,dt$; the upper limit becomes $z$ and the $\sigma$ cancels: $\int_{-\infty}^z\frac1{\sqrt{2\pi}}e^{-t^2/2}dt = \Phi(z)$. $\blacksquare$</p>
+    <p>The quantity $\frac{x-\mu}{\sigma}$ is the <strong>z-score</strong>: how many standard deviations $x$ is from the mean.</p>
+  </div>
+
+  <div class="box key"><span class="label">Symmetry (lecture 28)</span>
+    <p>$\Phi(-c) = 1 - \Phi(c)$, because $\varphi(x) = \varphi(-x)$: the area to the left of $-c$ equals the area to the right of $c$. Consequences: $\Phi(0) = \frac12$; $P(|Z| &gt; c) = 2\Phi(-c) = 2(1 - \Phi(c))$; $P(-c &lt; Z &lt; c) = 2\Phi(c) - 1$. Tables usually list only $c\ge0$, so this is how you get the rest.</p>
+  </div>
+
+  <div class="box intuition"><span class="label">The 68–95–99.7 rule</span>
+    <p>$P(|Z| &lt; 1)\approx0.683$, $P(|Z| &lt; 2)\approx0.954$, $P(|Z| &lt; 3)\approx0.997$. A normal value more than 3 SDs from its mean happens about 3 times in 1000 (once in 1000 per side). That is the yardstick for "how surprised should you be" (HO7 Q7c).</p>
+  </div>
+
+  <table style="font-family:var(--mono);font-size:13px">
+    <tr><th>$c$</th><td>0</td><td>0.25</td><td>0.5</td><td>0.75</td><td>1</td><td>1.28</td><td>1.5</td><td>1.645</td><td>1.96</td><td>2</td><td>2.33</td><td>2.5</td><td>3</td></tr>
+    <tr><th>$\Phi(c)$</th><td>.5000</td><td>.5987</td><td>.6915</td><td>.7734</td><td>.8413</td><td>.8997</td><td>.9332</td><td>.9500</td><td>.9750</td><td>.9772</td><td>.9901</td><td>.9938</td><td>.9987</td></tr>
+  </table>
+  <p class="caption">A mini $\Phi$ table (computed with $\Phi(c) = \frac12(1 + \text{erf}(c/\sqrt2))$). For negative $c$ use $\Phi(-c) = 1 - \Phi(c)$.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: normal probability calculator, with the standardization shown</div>
+    <svg id="nmSvg" viewBox="0 0 640 330" role="img" aria-label="Top: normal density with mean mu and sd sigma, area between a and b shaded. Bottom: the same area on the standard normal between the z-scores"></svg>
+    <div class="controls">
+      <label>μ <input type="range" id="nmMu" min="-5" max="105" step="0.5" value="3" data-out="nmMuv" data-dp="1"><span class="val" id="nmMuv"></span></label>
+      <label>σ <input type="range" id="nmS" min="0.5" max="10" step="0.1" value="3" data-out="nmSv" data-dp="1"><span class="val" id="nmSv"></span></label>
+      <label>a <input type="number" id="nmA" value="2" step="0.5" style="width:70px"></label>
+      <label>b <input type="number" id="nmB" value="5" step="0.5" style="width:70px"></label>
+      <button class="btn" id="nmQ6">HO7 Q6(a)</button>
+      <button class="btn" id="nmQ7">HO7 Q7(e)</button>
+    </div>
+    <div class="caption" id="nmOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: $N(\mu, \sigma^2)$ with $P(a &lt; X &lt; b)$ shaded. Bottom: $N(0,1)$ with the same area shaded between the z-scores $\frac{a-\mu}\sigma$ and $\frac{b-\mu}\sigma$. Type $a = -1000$ for a left tail or $b = 1000$ for a right tail. What to notice: change $\mu$ and $\sigma$ together with $a, b$ and the bottom picture doesn't move. Standardization says only the z-scores matter. A classic slip: set $\sigma$ to the variance (9 instead of 3 for $N(3,9)$) and the shaded probability changes a lot.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q6</span>Three normal probabilities</div>
+    <div class="g-body"><p>$X\sim N(3, 9)$. Find (a) $P(2 &lt; X &lt; 5)$; (b) $P(X &gt; 0)$; (c) $P(|X - 3| &gt; 6)$.</p></div>
+    <details class="step"><summary>Step 1: Read the parameters correctly</summary><div><p>$\mu = 3$ and $\sigma^2 = 9$, so $\sigma = 3$. Every z-score divides by 3, not 9.</p></div></details>
+    <details class="step"><summary>(a) (lecture's solution)</summary><div><p>$P\big(\frac{2-3}3 &lt; Z &lt; \frac{5-3}3\big) = P(-\frac13 &lt; Z &lt; \frac23) = \Phi(\frac23) - \Phi(-\frac13)\approx0.7475 - 0.3694 = 0.3781$.</p></div></details>
+    <details class="step"><summary>(b) (an "exercise!" in lecture)</summary><div><p>$P(X &gt; 0) = P(Z &gt; \frac{0-3}3) = P(Z &gt; -1) = 1 - \Phi(-1) = \Phi(1)\approx0.8413$, using symmetry.</p></div></details>
+    <details class="step"><summary>(c) (an "exercise!" in lecture)</summary><div><p>Lecture's first step: $\{|X - 3| &gt; 6\} = \{X &lt; -3\}\cup\{X &gt; 9\}$, two disjoint tails. Standardized, that's $|Z| &gt; 2$. So $P = \Phi(-2) + (1 - \Phi(2)) = 2(1 - \Phi(2))\approx2(0.02275) = 0.0455$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Every normal question is the same three moves: standardize, draw the bell and shade, then use symmetry to reduce to table values. (c) shows that "$|X - \mu| &gt; k\sigma$" is always $2(1 - \Phi(k))$, whatever $\mu$ and $\sigma$ are.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q7</span>Control rods on a stamping press</div>
+    <div class="g-body"><p>When the line works properly, rod lengths (cm) are $N(100, 4)$. (a) Standard deviation? (b) $P(98 &lt; X &lt; 102)$? (c) You see a rod of 106 cm or longer. How surprised should you be, and would you question whether the line is working? (d) What proportion of rods are longer than 100 cm? (e) What proportion are between 96 and 102 cm?</p></div>
+    <details class="step"><summary>(a) Lecture's only hint: "be careful with $\sigma^2$ and $\sigma$"</summary><div><p>$\sigma^2 = 4$, so $\sigma = 2$ cm.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>z-scores $\pm1$: $\Phi(1) - \Phi(-1) = 2\Phi(1) - 1\approx0.6827$, the "68%" of the rule.</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>$106$ is $\frac{106-100}2 = 3$ SDs above the mean. $P(X\ge106) = 1 - \Phi(3)\approx0.00135$, about 1.35 rods in 1000. That's rare enough that a single such rod is a strong signal: either something unusual happened or, more plausibly, the line has drifted. It is reasonable to check the machine. (This is the logic behind "3-sigma" control charts.) It isn't proof, though: in a run of 10,000 rods you'd expect about 13 like this even from a healthy line.</p></div></details>
+    <details class="step"><summary>(d) and (e)</summary><div><p>(d) $P(X &gt; 100) = P(Z &gt; 0) = 0.5$ by symmetry, no table needed.<br>
+      (e) z-scores $-2$ and $1$: $\Phi(1) - \Phi(-2) = 0.8413 - 0.0228\approx0.8186$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The whole problem hinges on $\sigma = 2$, not 4. With $\sigma = 4$ by mistake, (c) would become a 1.5-SD event ($\approx6.7\%$), and you'd wrongly call it unremarkable.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">$X\sim N(10, 25)$. Which expression equals $P(X &lt; 0)$?</div>
+    <button class="opt">$\Phi(-10/25)$</button>
+    <button class="opt">$1 - \Phi(2)$</button>
+    <button class="opt">$\Phi(2)$</button>
+    <button class="opt">$1 - \Phi(-2)$</button>
+    <div class="why"><strong>Why:</strong> $\sigma = 5$, so $P(Z &lt; \frac{0-10}5) = \Phi(-2) = 1 - \Phi(2)\approx0.023$. Dividing by 25 uses the variance instead of the SD. $\Phi(2)$ forgets the minus sign (a left tail can't be 0.977 when 0 is below the mean). $1 - \Phi(-2) = \Phi(2)$ is the same mistake in disguise.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="signal">5. Putting it together: signal detection (HO7 Q8)</h2>
+
+  <p>A binary message is sent through a noisy wire. This problem combines LoTP over the two possible signals, a shifted normal for each, and symmetry. It's a good model of a mid-length final-exam question.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO7 Q8</span>Probability of a decoding error</div>
+    <div class="g-body"><p>A signal $S$ is $-1$ or $+1$, each with probability $\frac12$. The channel adds independent Gaussian noise $N\sim N(\mu, \sigma^2)$, so the receiver sees $S + N$. It decides $R = +1$ if $S + N &gt; 0$ and $R = -1$ otherwise. What's the probability of error, and how does it change with $\sigma^2$?</p></div>
+    <details class="step"><summary>Step 1: What's being asked</summary><div><p>$P(\text{error}) = P(R\ne S) = P(R = +1\cap S = -1) + P(R = -1\cap S = +1)$: two disjoint ways to be wrong (lecture's decomposition).</p></div></details>
+    <details class="step"><summary>Step 2: The first term (lecture's working)</summary><div><p>$P(R = 1\cap S = -1) = P(R = 1\mid S = -1)P(S = -1) = P(-1 + N &gt; 0\mid S = -1)\cdot\frac12 = P(N &gt; 1)\cdot\frac12$. The conditioning drops out because $N$ is independent of $S$. Standardize: $P(N &gt; 1) = 1 - \Phi\big(\frac{1-\mu}\sigma\big)$.</p></div></details>
+    <details class="step"><summary>Step 3: The second term (lecture's "exercise!")</summary><div><p>$P(R = -1\cap S = 1) = P(1 + N\le0)\cdot\frac12 = P(N\le-1)\cdot\frac12 = \Phi\big(\frac{-1-\mu}\sigma\big)\cdot\frac12$.</p></div></details>
+    <details class="step"><summary>Answer</summary><div>
+      $$ P(\text{error}) = \frac12\Big[1 - \Phi\Big(\frac{1-\mu}\sigma\Big) + \Phi\Big(\frac{-1-\mu}\sigma\Big)\Big]. $$
+      <p>For <strong>zero-mean noise</strong> ($\mu = 0$) the two terms are equal by symmetry, since $1 - \Phi(1/\sigma) = \Phi(-1/\sigma)$, and $P(\text{error}) = \Phi(-1/\sigma)$. Then: $\sigma = 0.5\Rightarrow0.0228$; $\sigma = 1\Rightarrow0.1587$; $\sigma = 2\Rightarrow0.3085$; $\sigma = 5\Rightarrow0.4207$.</p></div></details>
+    <details class="step"><summary>How it depends on $\sigma^2$, and the takeaway</summary><div><p>With $\mu = 0$: as $\sigma^2$ grows, $-1/\sigma$ rises towards 0, so $P(\text{error}) = \Phi(-1/\sigma)$ increases towards $\frac12$, which is pure guessing. As $\sigma^2\to0$ it falls to 0. A nonzero $\mu$ biases the channel: it pushes both signals the same way, so one kind of error grows and the other shrinks. Figure 4 lets you see both effects. The skill being tested: condition on the discrete input, solve a normal tail for each case, and add.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: the two received-signal densities and the error areas</div>
+    <svg id="sdSvg" viewBox="0 0 640 280" role="img" aria-label="Two normal densities centred at minus one plus mu and plus one plus mu, threshold at zero, error tails shaded"></svg>
+    <div class="controls">
+      <label>noise SD σ <input type="range" id="sdS" min="0.1" max="4" step="0.05" value="1" data-out="sdSv" data-dp="2"><span class="val" id="sdSv"></span></label>
+      <label>noise mean μ <input type="range" id="sdM" min="-2" max="2" step="0.05" value="0" data-out="sdMv" data-dp="2"><span class="val" id="sdMv"></span></label>
+    </div>
+    <div class="caption" id="sdOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each curve is $\frac12\times$ the density of $S + N$ for one value of $S$. The shaded tails on the wrong side of the threshold 0 are the two error terms; their sum is $P(\text{error})$. What to notice: with $\mu = 0$, raising $\sigma$ makes the curves overlap more and the error climbs towards 0.5. Move $\mu$ away from 0 and one tail balloons while the other shrinks. At $|\mu| = 2$ with small $\sigma$, one signal is decoded wrong almost every time, so the error is near 0.5 even with little noise.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="half-normal">6. A function of a normal: HW9 Q6</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q6</span>The density of $|X|$</div>
+    <div class="g-body"><p>Let $X\sim N(0,1)$. Find the p.d.f. of $Y = |X|$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked, and the method</summary><div><p>A density for a transformed variable. Use the CDF method from <a href="continuous-rvs.html">chapter 15</a>: find $F_Y(y) = P(Y\le y)$ for every $y$, then differentiate. Don't try to "plug into" the normal density directly.</p></div></details>
+    <details class="step"><summary>Step 2: The CDF</summary><div><p>For $y &lt; 0$: $F_Y(y) = 0$, since $|X|\ge0$. For $y\ge0$: $F_Y(y) = P(-y\le X\le y) = \Phi(y) - \Phi(-y) = 2\Phi(y) - 1$, by symmetry.</p></div></details>
+    <details class="step"><summary>Step 3: Differentiate</summary><div><p>$f_Y(y) = 2\varphi(y) = \sqrt{\dfrac2\pi}\,e^{-y^2/2}$ for $y\ge0$, and $0$ otherwise. This is the "half-normal": the bell folded over at 0, so its height doubles.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Check it's a density: it's half of a bell with doubled height, so the area is $2\times\frac12 = 1$. The trap is writing $\varphi(y)$ without the 2. That happens if you forget that both $X = y$ and $X = -y$ land on $Y = y$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">7. Recap and comparison</h2>
+
+  <table>
+    <tr><th></th><th>density</th><th>CDF</th><th>$\E X$</th><th>$V(X)$</th><th>signature</th></tr>
+    <tr><td>Unif$(a,b)$</td><td>$\frac1{b-a}$ on $[a,b]$</td><td>$\frac{x-a}{b-a}$ on $[a,b]$</td><td>$\frac{a+b}2$</td><td>$\frac{(b-a)^2}{12}$</td><td>flat; lengths ∝ probabilities</td></tr>
+    <tr><td>Exp$(\lambda)$</td><td>$\lambda e^{-\lambda x}$, $x\ge0$</td><td>$1 - e^{-\lambda x}$, $x\ge0$</td><td>$\frac1\lambda$</td><td>$\frac1{\lambda^2}$</td><td>memoryless; rates add for minima</td></tr>
+    <tr><td>$N(\mu,\sigma^2)$</td><td>$\frac1{\sqrt{2\pi}\sigma}e^{-(x-\mu)^2/2\sigma^2}$</td><td>$\Phi\big(\frac{x-\mu}\sigma\big)$</td><td>$\mu$</td><td>$\sigma^2$</td><td>standardize; $\Phi(-c) = 1 - \Phi(c)$</td></tr>
+  </table>
+
+  <ol>
+    <li>Always state the range: "0 o.w." for densities, all of $\R$ for CDFs.</li>
+    <li>Exponential: convert the mean to a rate; memorylessness lets you restart the clock (HO7 Q5c = $\frac12$).</li>
+    <li>Geometric slots of width $\frac1n$ with $p = \lambda/n$ become exponential waiting times and Poisson counts. $\lceil\text{Exp}(\lambda)\rceil\sim\text{Geom}(1 - e^{-\lambda})$.</li>
+    <li>Normal: the second parameter is the variance. Standardize, shade, use symmetry.</li>
+  </ol>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">Which statement is FALSE?</div>
+    <button class="opt">If $X\sim\text{Exp}(2)$ and $Y\sim\text{Exp}(3)$ are independent, $\min(X,Y)\sim\text{Exp}(5)$.</button>
+    <button class="opt">If $U\sim\text{Unif}(0,1)$, then $4 + 2U\sim\text{Unif}(4,6)$.</button>
+    <button class="opt">If $X\sim N(\mu,\sigma^2)$, then $P(X &lt; \mu - \sigma) = 1 - \Phi(1)$.</button>
+    <button class="opt">If $X\sim\text{Exp}(\lambda)$, then $P(X &gt; 2t\mid X &gt; t) = P(X &gt; 2t)$.</button>
+    <div class="why"><strong>Why:</strong> memorylessness gives $P(X &gt; 2t\mid X &gt; t) = P(X &gt; t)$: the <em>remaining</em> wait is $t$, not $2t$. It equals $e^{-\lambda t}$, whereas $P(X &gt; 2t) = e^{-2\lambda t}$. The other three are true: rates add for minima; $a + (b-a)U$ with $a = 4$, $b = 6$; and $\Phi(-1) = 1 - \Phi(1)$.</div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":12}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  // erf: Abramowitz & Stegun 7.1.26 (abs error < 1.5e-7)
+  const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; };
+  const Phi = z => z === Infinity ? 1 : z === -Infinity ? 0 : 0.5 * (1 + erf(z / Math.SQRT2));
+  const phi = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+
+  // ---------- Figure 1: memorylessness ----------
+  (() => {
+    const svg = document.getElementById("mlSvg"), D = document.getElementById("mlD"), S = document.getElementById("mlS"), Tt = document.getElementById("mlT"), out = document.getElementById("mlOut");
+    const dists = {
+      exp:  { f: x => x < 0 ? 0 : 0.5 * Math.exp(-0.5 * x), sf: x => x < 0 ? 1 : Math.exp(-0.5 * x) },
+      unif: { f: x => (x >= 0 && x <= 10) ? 0.1 : 0, sf: x => x < 0 ? 1 : x > 10 ? 0 : 1 - x / 10 },
+      norm: { f: x => phi((x - 5) / 1.5) / 1.5, sf: x => 1 - Phi((x - 5) / 1.5) },
+    };
+    function draw() {
+      const d = dists[D.value], s = +S.value, t = +Tt.value;
+      svg.innerHTML = "";
+      const x0 = 50, x1 = 620, y0 = 250, xmax = 12, X = v => x0 + v / xmax * (x1 - x0);
+      const ss = d.sf(s), cond = x => (ss > 1e-9 ? d.f(x + s) / ss : 0);
+      let ymax = 0; for (let x = 0; x <= xmax; x += 0.02) ymax = Math.max(ymax, d.f(x), Math.min(cond(x), 3));
+      ymax *= 1.1; const Y = v => y0 - Math.min(v, ymax) / ymax * 210;
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      for (let k = 0; k <= xmax; k += 2) T(svg, X(k), y0 + 16, String(k), {fill:"var(--ink-mute)", "font-size":11});
+      // shaded region x > s under original density
+      const sh = [[X(s), y0]]; for (let x = s; x <= xmax; x += 0.02) sh.push([X(x), Y(d.f(x))]); sh.push([X(xmax), y0]);
+      svg.appendChild(SG.el("path", {d:path(sh) + "Z", fill:"var(--accent)", opacity:0.18}));
+      const orig = []; for (let x = 0; x <= xmax; x += 0.02) orig.push([X(x), Y(d.f(x))]);
+      svg.appendChild(SG.el("path", {d:path(orig), fill:"none", stroke:"var(--ink-mute)", "stroke-width":1.5}));
+      if (ss > 1e-9) { const c = []; for (let x = 0; x <= xmax; x += 0.02) c.push([X(x), Y(cond(x))]);
+        svg.appendChild(SG.el("path", {d:path(c), fill:"none", stroke:"var(--rose)", "stroke-width":3, opacity:0.85})); }
+      svg.appendChild(SG.el("line", {x1:X(s), y1:30, x2:X(s), y2:y0, stroke:"var(--gold)", "stroke-dasharray":"5 4", "stroke-width":2}));
+      T(svg, X(s), 24, "s = " + s.toFixed(1), {fill:"var(--gold)", "font-weight":700});
+      T(svg, 460, 40, "thin: density of a fresh wait", {fill:"var(--ink-mute)", "text-anchor":"start"});
+      T(svg, 460, 58, "thick: remaining time X − s | X > s", {fill:"var(--rose)", "text-anchor":"start", "font-weight":700});
+      T(svg, X(xmax / 2), y0 + 34, "time", {fill:"var(--ink-mute)", "font-size":11});
+      const a = ss > 1e-9 ? d.sf(s + t) / ss : NaN, b = d.sf(t);
+      out.textContent = ss > 1e-9 ? `P(X > s+t | X > s) = ${a.toFixed(4)}   ·   P(X > t) = ${b.toFixed(4)}   ·   ${Math.abs(a - b) < 5e-4 ? "equal → memoryless" : "different → it remembers"}`
+        : `P(X > s) = 0: you can't have waited that long under this distribution`;
+    }
+    [D, S, Tt].forEach(e => e.addEventListener("input", draw)); D.addEventListener("change", draw); draw();
+  })();
+
+  // ---------- Figure 2: geometric → exponential, binomial → Poisson ----------
+  (() => {
+    const svg = document.getElementById("geSvg"), N = document.getElementById("geN"), L = document.getElementById("geL"), out = document.getElementById("geOut");
+    const lgam = k => { let s = 0; for (let i = 2; i <= k; i++) s += Math.log(i); return s; };
+    function draw() {
+      const n = +N.value, lam = +L.value, p = lam / n;
+      svg.innerHTML = "";
+      // left panel
+      const lx0 = 40, lx1 = 310, y0 = 240, tmax = 3, X = t => lx0 + t / tmax * (lx1 - lx0), Y = v => y0 - v * 200;
+      svg.appendChild(SG.el("line", {x1:lx0, y1:y0, x2:lx1, y2:y0, stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("line", {x1:lx0, y1:y0, x2:lx0, y2:30, stroke:"var(--line-2)"}));
+      T(svg, (lx0 + lx1) / 2, 20, "time to first event: P(X > t)", {"font-weight":700});
+      [0, 1, 2, 3].forEach(k => T(svg, X(k), y0 + 15, String(k), {fill:"var(--ink-mute)", "font-size":11}));
+      T(svg, lx0 - 8, Y(1) + 4, "1", {fill:"var(--ink-mute)", "font-size":11, "text-anchor":"end"});
+      const ex = []; for (let t = 0; t <= tmax; t += 0.01) ex.push([X(t), Y(Math.exp(-lam * t))]);
+      svg.appendChild(SG.el("path", {d:path(ex), fill:"none", stroke:"var(--accent)", "stroke-width":2.5}));
+      let gapL = 0;
+      if (p <= 1) {
+        const st = []; for (let t = 0; t <= tmax + 1e-9; t += 0.002) { const v = Math.pow(1 - p, Math.floor(n * t + 1e-9)); st.push([X(t), Y(v)]); gapL = Math.max(gapL, Math.abs(v - Math.exp(-lam * t))); }
+        svg.appendChild(SG.el("path", {d:path(st), fill:"none", stroke:"var(--rose)", "stroke-width":2}));
+      }
+      // right panel
+      const rx0 = 360, rx1 = 620, kmax = 10, bw = (rx1 - rx0) / (kmax + 1);
+      svg.appendChild(SG.el("line", {x1:rx0, y1:y0, x2:rx1, y2:y0, stroke:"var(--line-2)"}));
+      T(svg, (rx0 + rx1) / 2, 20, "count in [0,1]: Bin(n, λ/n) vs Pois(λ)", {"font-weight":700});
+      const pois = k => Math.exp(-lam + k * Math.log(lam) - lgam(k));
+      const binp = k => (k > n || p > 1) ? 0 : Math.exp(lgam(n) - lgam(k) - lgam(n - k) + (k ? k * Math.log(p) : 0) + ((n - k) ? (n - k) * Math.log(1 - p) : 0));
+      let gapR = 0, mx = 0; for (let k = 0; k <= kmax; k++) mx = Math.max(mx, pois(k), p <= 1 ? binp(k) : 0);
+      const YR = v => y0 - v / (mx * 1.1) * 200;
+      for (let k = 0; k <= kmax; k++) {
+        const cx = rx0 + (k + 0.5) * bw;
+        if (p <= 1 && !(p === 1 && k !== n)) { const b = (p === 1) ? (k === n ? 1 : 0) : binp(k); svg.appendChild(SG.el("rect", {x:cx - bw * 0.35, y:YR(b), width:bw * 0.7, height:y0 - YR(b), fill:"var(--rose)", opacity:0.55})); gapR = Math.max(gapR, Math.abs(b - pois(k))); }
+        svg.appendChild(SG.el("circle", {cx, cy:YR(pois(k)), r:4, fill:"var(--accent)"}));
+        T(svg, cx, y0 + 15, String(k), {fill:"var(--ink-mute)", "font-size":10.5});
+      }
+      if (p > 1) { T(svg, 330, 140, `p = λ/n = ${p.toFixed(2)} > 1: not a probability`, {fill:"var(--rose)", "font-size":15, "font-weight":700}); out.textContent = `n = ${n} < λ = ${lam}: the slot model breaks. Increase n.`; return; }
+      T(svg, lx1 - 4, 50, "steps: geometric slots", {fill:"var(--rose)", "text-anchor":"end", "font-size":11});
+      T(svg, lx1 - 4, 66, "curve: e^(−λt)", {fill:"var(--accent)", "text-anchor":"end", "font-size":11});
+      out.textContent = `p = λ/n = ${p.toFixed(3)} · max |P(Xₙ>t) − e^(−λt)| = ${gapL.toFixed(3)} · max |Bin − Pois| = ${gapR.toFixed(3)}`;
+    }
+    [N, L].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+
+  // ---------- Figure 3: normal calculator ----------
+  (() => {
+    const svg = document.getElementById("nmSvg"), Mu = document.getElementById("nmMu"), Sg = document.getElementById("nmS"), A = document.getElementById("nmA"), B = document.getElementById("nmB"), out = document.getElementById("nmOut");
+    function panel(y0, h, lo, hi, mu, s, a, b, label) {
+      const x0 = 40, x1 = 620, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), top = phi(0) / s, Y = v => y0 - v / top * h;
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      const aa = Math.max(a, lo), bb = Math.min(b, hi);
+      if (bb > aa) { const sh = [[X(aa), y0]]; for (let i = 0; i <= 200; i++) { const x = aa + (bb - aa) * i / 200; sh.push([X(x), Y(phi((x - mu) / s) / s)]); } sh.push([X(bb), y0]);
+        svg.appendChild(SG.el("path", {d:path(sh) + "Z", fill:"var(--accent)", opacity:0.3})); }
+      const c = []; for (let i = 0; i <= 300; i++) { const x = lo + (hi - lo) * i / 300; c.push([X(x), Y(phi((x - mu) / s) / s)]); }
+      svg.appendChild(SG.el("path", {d:path(c), fill:"none", stroke:"var(--ink)", "stroke-width":2}));
+      for (let k = -3; k <= 3; k++) { const v = mu + k * s; T(svg, X(v), y0 + 14, (Math.round(v * 100) / 100).toString(), {fill:"var(--ink-mute)", "font-size":10.5}); svg.appendChild(SG.el("line", {x1:X(v), y1:y0, x2:X(v), y2:y0 + 3, stroke:"var(--ink-mute)"})); }
+      T(svg, x0, y0 - h + 4, label, {"text-anchor":"start", "font-weight":700});
+    }
+    function draw() {
+      const mu = +Mu.value, s = +Sg.value; let a = +A.value, b = +B.value; if (isNaN(a)) a = -1e9; if (isNaN(b)) b = 1e9;
+      if (a > b) [a, b] = [b, a];
+      svg.innerHTML = "";
+      panel(140, 110, mu - 4 * s, mu + 4 * s, mu, s, a, b, `X ~ N(${mu}, ${(s * s).toFixed(2)})   (σ = ${s})`);
+      const za = (a - mu) / s, zb = (b - mu) / s;
+      panel(305, 110, -4, 4, 0, 1, za, zb, "Z ~ N(0, 1)");
+      const P = Phi(zb) - Phi(za);
+      const fz = z => Math.abs(z) > 50 ? (z > 0 ? "+∞" : "−∞") : z.toFixed(3);
+      out.textContent = `z-scores: ${fz(za)} to ${fz(zb)}   ·   P(a < X < b) = Φ(${fz(zb)}) − Φ(${fz(za)}) = ${P.toFixed(4)}`;
+    }
+    [Mu, Sg, A, B].forEach(e => e.addEventListener("input", draw));
+    document.getElementById("nmQ6").onclick = () => { Mu.value = 3; Sg.value = 3; A.value = 2; B.value = 5; Mu.dispatchEvent(new Event("input")); Sg.dispatchEvent(new Event("input")); };
+    document.getElementById("nmQ7").onclick = () => { Mu.value = 100; Sg.value = 2; A.value = 96; B.value = 102; Mu.dispatchEvent(new Event("input")); Sg.dispatchEvent(new Event("input")); };
+    draw();
+  })();
+
+  // ---------- Figure 4: signal detection ----------
+  (() => {
+    const svg = document.getElementById("sdSvg"), S = document.getElementById("sdS"), M = document.getElementById("sdM"), out = document.getElementById("sdOut");
+    function draw() {
+      const s = +S.value, mu = +M.value; svg.innerHTML = "";
+      const lo = -6, hi = 6, x0 = 30, x1 = 620, y0 = 235, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+      const f = (x, c) => 0.5 * phi((x - c - mu) / s) / s, top = 0.5 * phi(0) / s, Y = v => y0 - v / top * 190;
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      for (let k = lo; k <= hi; k += 2) T(svg, X(k), y0 + 15, String(k), {fill:"var(--ink-mute)", "font-size":11});
+      // error regions: S=-1 received >0 ; S=+1 received <=0
+      const shade = (c, a, b, col) => { const sh = [[X(a), y0]]; for (let i = 0; i <= 200; i++) { const x = a + (b - a) * i / 200; sh.push([X(x), Y(f(x, c))]); } sh.push([X(b), y0]); svg.appendChild(SG.el("path", {d:path(sh) + "Z", fill:col, opacity:0.45})); };
+      shade(-1, 0, hi, "var(--rose)"); shade(1, lo, 0, "var(--gold)");
+      [[-1, "var(--rose)", "S = −1"], [1, "var(--gold)", "S = +1"]].forEach(([c, col, lab]) => {
+        const pts = []; for (let i = 0; i <= 400; i++) { const x = lo + (hi - lo) * i / 400; pts.push([X(x), Y(f(x, c))]); }
+        svg.appendChild(SG.el("path", {d:path(pts), fill:"none", stroke:col, "stroke-width":2.5}));
+        const cx = SG.clamp(c + mu, lo + 0.5, hi - 0.5); T(svg, X(cx), Math.max(16, Y(f(c + mu, c)) - 8), lab, {fill:col, "font-weight":700});
+      });
+      svg.appendChild(SG.el("line", {x1:X(0), y1:20, x2:X(0), y2:y0, stroke:"var(--ink)", "stroke-dasharray":"5 4"}));
+      T(svg, X(0) + 6, 30, "threshold 0", {"text-anchor":"start", fill:"var(--ink-soft)", "font-size":11});
+      T(svg, X(hi / 2), y0 + 32, "received S + N", {fill:"var(--ink-mute)", "font-size":11});
+      const e1 = 0.5 * (1 - Phi((1 - mu) / s)), e2 = 0.5 * Phi((-1 - mu) / s);
+      out.textContent = `½P(N>1) = ${e1.toFixed(4)}  +  ½P(N≤−1) = ${e2.toFixed(4)}  =  P(error) = ${(e1 + e2).toFixed(4)}` + (Math.abs(mu) < 1e-9 ? `   [= Φ(−1/σ) = ${Phi(-1 / s).toFixed(4)}]` : "");
+    }
+    [S, M].forEach(e => e.addEventListener("input", draw)); draw();
+  })();
+});
+</script>
+</body>
+</html>

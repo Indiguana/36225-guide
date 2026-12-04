@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joint Densities &amp; Regions · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="joint-continuous">
+<main>
+
+  <div class="eyebrow">Part V · Chapter 17 · Lectures 28–29, Handout 8 Q1–3, HW8, HW9</div>
+  <h1>Joint densities: probability as volume over a region</h1>
+  <p class="subtitle">Two continuous random variables at once. The only new idea is the joint p.d.f. Almost every mistake on this material comes from the calculus around it: choosing the region, then reading the limits of a double integral off a picture. This chapter is built around that one skill. It covers HO8 Q1–3 completely, plus walkthroughs of HW8 Q1, Q5, Q6, Q7 and HW9 Q3, Q9.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="joint-pdf">1. From a joint table to a joint density</h2>
+
+  <p>In chapter 13, two discrete variables had a <em>table</em>: $p_{X,Y}(x,y) = P(X=x\cap Y=y)$, and every probability was a sum of cells. Now let $X$ and $Y$ be continuous, say the arrival times of two friends. Each exact pair $(x,y)$ has probability 0, so there are no cells to sum. Chapter 15's fix for one variable was a density you <em>integrate</em> over an interval. With two variables you integrate a density over a <strong>region of the plane</strong>.</p>
+
+  <div class="box analogy"><span class="label">Analogy: sand on a table</span>
+    <p>Pour one kilogram of sand on the $xy$-plane. The height of the sand pile at $(x,y)$ is $f_{X,Y}(x,y)$. The probability that $(X,Y)$ lands in a region $A$ is the amount of sand sitting over $A$: the <strong>volume</strong> under the surface above $A$. The total volume is 1 kg. The height can be bigger than 1 somewhere, as long as the total is 1. Where the analogy breaks: real sand has a thickness at every point you touch, but no single point carries any probability. Only regions with area do.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Joint p.d.f. (lecture 28)</span>
+    <p>$X, Y$ are continuous random variables. Their joint p.d.f. is a function $f_{X,Y}:\R^2\to[0,\infty)$ such that</p>
+    <ol>
+      <li>$f_{X,Y}(x,y)\ge 0$ for all $x, y$;</li>
+      <li>for any region $A\subseteq\R^2$, $\displaystyle P\big((X,Y)\in A\big) = \iint_A f_{X,Y}(x,y)\,dx\,dy$.</li>
+    </ol>
+    <p>In particular, $\displaystyle\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} f_{X,Y}(x,y)\,dx\,dy = 1$.</p>
+    <p>The <strong>support</strong> (written $\operatorname{ran}(X,Y)$ in lecture) is the set where $f_{X,Y}&gt;0$. Outside it the density is 0, so every integral really runs over (support) ∩ (event).</p>
+  </div>
+
+  <div class="box defn"><span class="label">Bivariate uniform (lecture 28)</span>
+    <p>Let $A\subseteq\R^2$ with $0&lt;\text{area}(A)&lt;\infty$. $(X,Y)\sim\text{Unif}(A)$ means $f_{X,Y}(x,y) = c$ on $A$ and 0 elsewhere. From $1 = \iint_A c\,dx\,dy = c\cdot\text{area}(A)$:</p>
+    $$ c = \frac{1}{\text{area}(A)}, \qquad P\big((X,Y)\in B\big) = \frac{\text{area}(A\cap B)}{\text{area}(A)}. $$
+    <p>For a uniform, <strong>probability is a ratio of areas</strong>, and often you need no calculus at all.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the lecture's "Tetris" region A, with the event {X &gt; 1.5} shaded</div>
+    <svg viewBox="0 0 640 300" role="img" aria-label="T-shaped region: a column from x=1 to 2, y=1 to 4, plus a block x=2 to 3, y=2 to 3; the part with x greater than 1.5 is shaded">
+      <g font-size="12" fill="var(--ink-mute)">
+        <line x1="40" y1="270" x2="330" y2="270" stroke="var(--ink-mute)"/>
+        <line x1="60" y1="285" x2="60" y2="20" stroke="var(--ink-mute)"/>
+        <text x="335" y="274">x</text><text x="52" y="16">y</text>
+        <text x="120" y="288" text-anchor="middle">1</text><text x="180" y="288" text-anchor="middle">2</text><text x="240" y="288" text-anchor="middle">3</text>
+        <text x="50" y="214" text-anchor="end">1</text><text x="50" y="154" text-anchor="end">2</text><text x="50" y="94" text-anchor="end">3</text><text x="50" y="34" text-anchor="end">4</text>
+      </g>
+      <!-- shaded event part: x from 1.5 to 2, y 1..4 and x 2..3, y 2..3 -->
+      <rect x="150" y="30" width="30" height="180" fill="var(--accent)" opacity="0.35"/>
+      <rect x="180" y="90" width="60" height="60" fill="var(--accent)" opacity="0.35"/>
+      <path d="M120,210 L180,210 L180,150 L240,150 L240,90 L180,90 L180,30 L120,30 Z" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="150" y1="20" x2="150" y2="230" stroke="var(--rose)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="150" y="246" text-anchor="middle" font-size="12" fill="var(--rose)">x = 1.5</text>
+      <text x="215" y="60" font-size="14" fill="var(--ink)">A</text>
+      <g font-size="13" fill="var(--ink)">
+        <text x="370" y="50">area(A) = 1·3 + 1·1 = 4, so c = 1/4</text>
+        <text x="370" y="85">shaded = 0.5·3 + 1·1 = 2.5</text>
+        <text x="370" y="120">P(X &gt; 1.5) = 2.5 / 4 = 5/8</text>
+        <text x="370" y="170" fill="var(--ink-soft)">lecture's exercise:</text>
+        <text x="370" y="195">P(X &gt; 2.5) = (0.5·1) / 4 = 1/8</text>
+        <text x="370" y="240" fill="var(--ink-soft)">only the block x ∈ [2.5, 3], y ∈ [2, 3]</text>
+        <text x="370" y="260" fill="var(--ink-soft)">lies to the right of 2.5</text>
+      </g>
+    </svg>
+    <div class="caption">Redrawn from lecture 28, slide 13 and lecture 30, slide 6. Column $[1,2]\times[1,4]$ plus block $[2,3]\times[2,3]$; check the corner coordinates against your slides. The lecture worked $P(X&gt;1.5) = 2.5/4$ and left $P(X&gt;2.5)$ as an exercise. The answer is $1/8$: a vertical line at $x = 2.5$ cuts off only half of the small block.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 28 exercise</span>Marginals of the Tetris region</div>
+    <div class="g-body"><p>$(X,Y)$ is uniform on the T-shape $A = ([1,2]\times[1,4])\cup([2,3]\times[2,3])$. Find the marginal p.d.f.s $f_X$ and $f_Y$ without integrating any formula, just by measuring slices.</p></div>
+    <details class="step"><summary>Step 1: What are we actually being asked?</summary><div><p>$f_X(x)$ is the total density on the vertical line at $x$: $\int f_{X,Y}(x,y)\,dy = \tfrac14\times(\text{length of } A \text{ along that vertical line})$. Same for $f_Y$ with horizontal lines.</p></div></details>
+    <details class="step"><summary>Step 2: Vertical slices give $f_X$</summary><div><p>For $1\le x\le 2$ the slice runs $y\in[1,4]$, length 3, so $f_X(x) = 3/4$. For $2&lt;x\le 3$ it runs $y\in[2,3]$, length 1, so $f_X(x) = 1/4$. Otherwise 0. Check: $1\cdot\tfrac34 + 1\cdot\tfrac14 = 1$ ✓.</p></div></details>
+    <details class="step"><summary>Step 3: Horizontal slices give $f_Y$</summary><div><p>$1\le y&lt;2$: $x\in[1,2]$, length 1, $f_Y = 1/4$. $2\le y\le3$: $x\in[1,3]$, length 2, $f_Y = 1/2$. $3&lt;y\le4$: length 1, $f_Y = 1/4$. Check: $\tfrac14+\tfrac12+\tfrac14 = 1$ ✓.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>A joint uniform does <strong>not</strong> have uniform marginals unless the region is a rectangle. The marginal is proportional to the slice length. This "slice" picture is exactly what the integral $\int f\,dy$ computes in the general case.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q1(a)</span>Distance to the base of a triangle</div>
+    <div class="g-body"><p>A point is chosen uniformly inside a triangle with base $b$ and height $h$. Let $X$ be its distance from the base. Find the c.d.f. and p.d.f. of $X$. (Hint from the HW: start with the c.d.f.; the answer won't depend on $b$.)</p></div>
+    <details class="step"><summary>Step 1: Use complement areas</summary><div><p>$\{X&gt;x\}$ is the small triangle above the horizontal line at height $x$. It's similar to the big one with scale factor $(h-x)/h$, so its area is $\big(\tfrac{h-x}{h}\big)^2\cdot\tfrac{bh}{2}$.</p></div></details>
+    <details class="step"><summary>Step 2: Ratio of areas</summary><div><p>$P(X&gt;x) = \big(1-\tfrac xh\big)^2$ for $0\le x\le h$, so</p>
+      $$F_X(x) = \begin{cases}0 & x&lt;0\\ 1-\big(1-\tfrac xh\big)^2 & 0\le x\le h\\ 1 & x&gt;h\end{cases}\qquad f_X(x) = \begin{cases}\dfrac{2(h-x)}{h^2} & 0\le x\le h\\ 0&\text{o.w.}\end{cases}$$</div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>For a uniform, "probability = area ratio" turns a 2-D problem into geometry. Write the c.d.f. on <em>all</em> of $\R$, as lecture insists. $b$ cancels because both areas scale with it.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$(X,Y)$ is uniform on the square $[0,0.5]\times[0,0.5]$. What is $f_{X,Y}(0.2,0.3)$?</div>
+    <button class="opt">0.25, the area of the square</button>
+    <button class="opt">1, since a density is at most 1</button>
+    <button class="opt">4</button>
+    <button class="opt">0, since a single point has probability 0</button>
+    <div class="why"><strong>Why:</strong> $c = 1/\text{area} = 1/0.25 = 4$. A density is a height, not a probability, so it can exceed 1 (lecture 26's remark, now in 2-D). "Point has probability 0" is true of $P\big((X,Y) = (0.2,0.3)\big)$, but the density there is 4. The area, 0.25, is the reciprocal of the right answer.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recipe">2. The four-step recipe for any double integral</h2>
+
+  <p>Every question in this chapter has the form "compute $\iint_{\text{region}} f$". The density is usually easy to integrate. What goes wrong is the limits. Use the same four steps every time:</p>
+
+  <div class="box key"><span class="label">The recipe</span>
+    <ol>
+      <li><strong>Draw the support</strong>: the set where $f_{X,Y}&gt;0$. Mark the boundary curves and the corners where they meet.</li>
+      <li><strong>Shade the event</strong> inside it. The region you integrate over is (support) ∩ (event).</li>
+      <li><strong>Pick an order.</strong> Writing $dy\,dx$ means vertical slices: for each fixed $x$, $y$ runs up a vertical line. Writing $dx\,dy$ means horizontal slices. Choose the order that cuts the region in one piece if you can.</li>
+      <li><strong>Read the limits off the picture.</strong> The <em>inner</em> limits are where your slice enters and leaves the shaded region, and they may depend on the outer variable. The <em>outer</em> limits are numbers: the smallest and largest value of the outer variable that the shaded region reaches.</li>
+    </ol>
+  </div>
+
+  <div class="box intuition"><span class="label">Why the inner limits can depend on the outer variable</span>
+    <p>Fix $x$, and you're standing on a vertical line. How far up the shaded region goes depends on which line you're on, so the inner limits are functions of $x$. Once you've integrated out $y$, nothing is left to depend on, so the outer limits must be constants. If your outer limits contain a variable, the setup is wrong.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: read the limits off the picture</div>
+    <canvas id="rgCan" width="640" height="400" style="width:100%;height:auto" role="img" aria-label="Support region, shaded event region, and a moving slice line showing integration limits"></canvas>
+    <div class="controls">
+      <label>Problem
+        <select id="rgP">
+          <option value="q1">HO8 Q1: 6x²y on the square, event X ≥ Y</option>
+          <option value="q2">HO8 Q2: (21/4)x²y on x² ≤ y ≤ 1, event X ≥ Y</option>
+          <option value="h9">HW9 Q9: 3x on 0 ≤ y ≤ x ≤ 1, event Y &gt; 1/2</option>
+          <option value="h6">HW8 Q6: 1 on x ≥ 2y (box [0,2]×[0,1]), event X ≥ 3Y</option>
+          <option value="te">Tetris: 1/4 on A, event X &gt; 1.5</option>
+          <option value="am">HW9 Q3: 1/3600 on [0,60]², event |X − Y| &gt; 10</option>
+        </select></label>
+      <label>Order
+        <select id="rgO">
+          <option value="v">dy dx (vertical slices)</option>
+          <option value="h">dx dy (horizontal slices)</option>
+        </select></label>
+      <label>slice position <input type="range" id="rgS" min="0" max="1" step="0.005" value="0.6" data-out="rgSv" data-dp="2"><span class="val" id="rgSv"></span></label>
+      <label><input type="checkbox" id="rgN"> ignore the support (common mistake)</label>
+    </div>
+    <div class="caption" id="rgSet" style="font-family:var(--mono)"></div>
+    <div class="caption" id="rgOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Light fill shows the support, dark fill the part of the event inside it, and the line is your current slice; its bold part shows the inner limits at this position. The integral is computed numerically on a 400 × 400 midpoint grid and compared with the exact answer. Things to try: (1) on HO8 Q2, switch to horizontal slices, and the inner limits become $y\le x\le\sqrt y$. (2) On Tetris, the event falls into pieces, so one order forces you to split the integral. (3) Tick "ignore the support" on HO8 Q2: that integrates the formula over the whole box $\cap$ event, and the "probability" jumps from 0.15 to about 0.525. On HO8 Q1 nothing changes, because there the support <em>is</em> the box.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q1</span>$f_{X,Y}(x,y) = cx^2y$ on $0\le x,y\le 1$</div>
+    <div class="g-body"><p>$f_{X,Y}(x,y) = cx^2y$ for $0\le x,y\le 1$ and 0 otherwise. (a) Find $c$. (b) Find the marginals of $X$ and $Y$. (c) Find $P(X\ge Y)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked, and what's the region?</summary><div><p>Support: the unit square, a rectangle. (a) needs the total volume to be 1; (b) needs to integrate out one variable; (c) is the volume over the triangle below the diagonal, $\{0\le y\le x\le 1\}$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) normalise</summary><div><p>The square has constant limits, so the integral factors: $1 = c\int_0^1x^2\,dx\int_0^1y\,dy = c\cdot\tfrac13\cdot\tfrac12 = \tfrac c6$, so $\boxed{c = 6}$.</p></div></details>
+    <details class="step"><summary>Step 3: (b) marginals</summary><div><p>$f_X(x) = \int_0^1 6x^2y\,dy = 3x^2$ for $0&lt;x&lt;1$, 0 otherwise. $f_Y(y) = \int_0^1 6x^2y\,dx = 2y$ for $0&lt;y&lt;1$, 0 otherwise. (Lecture's reminder: $f_X(x) = \int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dy$, and the support cuts the limits down to $[0,1]$.)</p></div></details>
+    <details class="step"><summary>Step 4: (c) both orders</summary><div><p><strong>Vertical slices</strong> (lecture's way): at a fixed $x$, $y$ runs from 0 up to the diagonal $y = x$.
+      $$P(X\ge Y) = \int_0^1\!\int_0^x 6x^2y\,dy\,dx = \int_0^1 6x^2\cdot\frac{x^2}{2}\,dx = \int_0^1 3x^4\,dx = \frac35.$$
+      <strong>Horizontal slices</strong> (lecture's exercise): at a fixed $y$, $x$ runs from the diagonal to the right edge: $x\in[y,1]$.
+      $$\int_0^1\!\int_y^1 6x^2y\,dx\,dy = \int_0^1 2y(1-y^3)\,dy = 1-\frac25 = \frac35. ✓$$</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Same region, two descriptions: $\{0\le y\le x,\ 0\le x\le 1\} = \{y\le x\le 1,\ 0\le y\le 1\}$. If the two orders don't agree, a limit is wrong. Doing both is the cheapest check you have.</p></div></details>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>Integrating over the bounding box instead of the support.</strong> The formula $cx^2y$ only holds where the problem says it does. Outside that, $f = 0$. (Figure 2's checkbox shows what this costs.)</li>
+      <li><strong>A variable in an outer limit</strong>, e.g. $\int_0^x\!\int_0^1\cdots$. Once you integrate the outer variable, the answer must be a number.</li>
+      <li><strong>Inner limits in the wrong order.</strong> At fixed $x$, "from the lower curve to the upper curve". On HO8 Q2 that's $x^2$ to $x$, not $x$ to $x^2$, because $x^2\le x$ on $[0,1]$. Reversed limits give a negative probability.</li>
+      <li><strong>Matching $dy\,dx$ to the wrong limits.</strong> The inner differential goes with the inner integral sign.</li>
+    </ul>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="marginals">3. Marginals when the support isn't a rectangle</h2>
+
+  <p>On a square, the marginals in HO8 Q1 came out with constant limits. Once the support is curved or triangular, the slice length depends on where you are, and so do the limits of the integral.</p>
+
+  <div class="box defn"><span class="label">Marginal densities</span>
+    $$ f_X(x) = \int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dy, \qquad f_Y(y) = \int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dx. $$
+    <p>This is the continuous analogue of summing a row of the table (LoTP). In practice: <strong>fix $x$, read off the range of $y$ on that vertical line, integrate over it</strong>. Then state the support of the marginal: the set of $x$ values where that slice isn't empty. Outside it, $f_X(x) = 0$, and you must say so.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q2</span>$cx^2y$ on $x^2\le y\le 1$</div>
+    <div class="g-body"><p>$f_{X,Y}(x,y) = cx^2y$ for $x^2\le y\le 1$, 0 otherwise. (a) Find $c$. (b) Find the marginals of $X$ and $Y$. (c) Find $P(X\ge Y)$.</p></div>
+    <details class="step"><summary>Step 1: Draw it</summary><div><p>The support is the region <em>above</em> the parabola $y = x^2$ and <em>below</em> the line $y = 1$. They meet where $x^2 = 1$, i.e. $x = \pm1$. So $x$ ranges over $[-1,1]$, not $[0,1]$. Forgetting the left half is the most common error here, and it costs a factor of 2 in $c$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) normalise with vertical slices</summary><div><p>At a fixed $x\in[-1,1]$, $y$ runs from $x^2$ up to 1:
+      $$1 = \int_{-1}^1\!\int_{x^2}^1 cx^2y\,dy\,dx = \int_{-1}^1 cx^2\Big(\frac12-\frac{x^4}{2}\Big)dx = c\Big(\frac13-\frac17\Big) = \frac{4c}{21}\;\Rightarrow\;\boxed{c = \tfrac{21}{4}}.$$</p></div></details>
+    <details class="step"><summary>Step 3: (b) $f_X$</summary><div><p>$f_X(x) = \int_{x^2}^1\tfrac{21}{4}x^2y\,dy = \tfrac{21}{8}x^2(1-x^4)$ for $-1\le x\le 1$, 0 otherwise.</p></div></details>
+    <details class="step"><summary>Step 4: (b) $f_Y$ (the lecture's exercise)</summary><div><p>Now fix $y\in[0,1]$ and move horizontally. The condition $x^2\le y$ means $-\sqrt y\le x\le\sqrt y$:
+      $$f_Y(y) = \int_{-\sqrt y}^{\sqrt y}\tfrac{21}{4}x^2y\,dx = \tfrac{21}{4}y\cdot\frac{2y^{3/2}}{3} = \tfrac72\,y^{5/2},\quad 0\le y\le 1;\ 0\text{ o.w.}$$
+      Check: $\int_0^1\tfrac72y^{5/2}dy = \tfrac72\cdot\tfrac27 = 1$ ✓.</p></div></details>
+    <details class="step"><summary>Step 5: (c) $P(X\ge Y)$, both orders</summary><div><p>$X\ge Y$ inside the support needs $x^2\le y\le x$, which forces $0\le x\le 1$ (it's the sliver between the parabola and the diagonal).
+      <br>Vertical: $\displaystyle\int_0^1\!\int_{x^2}^{x}\tfrac{21}{4}x^2y\,dy\,dx = \tfrac{21}{8}\int_0^1(x^4-x^6)\,dx = \tfrac{21}{8}\cdot\tfrac{2}{35} = \tfrac{3}{20}.$
+      <br>Horizontal (lecture's exercise): at fixed $y$, $x$ runs from the diagonal $x = y$ to the parabola $x = \sqrt y$: $\displaystyle\int_0^1\!\int_y^{\sqrt y}\tfrac{21}{4}x^2y\,dx\,dy = \tfrac{3}{20}$ ✓.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Inner limits are curves; outer limits are where those curves meet. Solve for the intersection points ($x^2 = 1$, $x^2 = x$) before writing any integral. Check every marginal integrates to 1.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q9</span>$cx$ on the triangle $0\le y\le x\le 1$</div>
+    <div class="g-body"><p>$f_{X,Y}(x,y) = cx$ for $0\le y\le x\le 1$, 0 otherwise. (a) Draw the support. Can $X$ and $Y$ be independent? (b) Show $c = 3$. (c) Show $f_Y(y) = \tfrac32(1-y^2)$ on $[0,1]$.</p></div>
+    <details class="step"><summary>Step 1: (a) the picture</summary><div><p>The triangle with corners $(0,0)$, $(1,0)$, $(1,1)$, below the diagonal. It is <strong>not a rectangle</strong>: knowing $X = 0.2$ forces $Y\le 0.2$. So $X$ and $Y$ <strong>cannot</strong> be independent (independence for continuous variables is defined in <a href="continuous-conditioning.html">chapter 18</a>; the support test below explains why).</p></div></details>
+    <details class="step"><summary>Step 2: (b) $c$</summary><div><p>Vertical slices: $1 = \int_0^1\!\int_0^x cx\,dy\,dx = \int_0^1 cx^2\,dx = c/3$, so $c = 3$.</p></div></details>
+    <details class="step"><summary>Step 3: (c) $f_Y$</summary><div><p>Fix $y$; on that horizontal line $x$ runs from $y$ to 1: $f_Y(y) = \int_y^1 3x\,dx = \tfrac32(1-y^2)$ for $0\le y\le1$, 0 otherwise. (And $f_X(x) = \int_0^x 3x\,dy = 3x^2$.)</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>The inner limit for $f_Y$ is "from the diagonal to the right edge". In Figure 2, select this problem, switch to horizontal slices, and you can watch exactly this. Ticking "ignore the support" there makes the box integral of $3x$ equal $3/2$ instead of 1, i.e. it would wrongly give $c = 2$.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">The support test for dependence</span>
+    <p>If $X\perp\!\!\!\perp Y$ then $f_{X,Y}(x,y) = f_X(x)f_Y(y)$, which is positive exactly on (support of $X$) × (support of $Y$): a rectangle (or a product of unions of intervals). So <strong>if the support isn't a product set, $X$ and $Y$ are dependent</strong>, whatever the formula. The converse fails: a rectangle support is necessary, not sufficient. On the square, $f = 6x^2y = 3x^2\cdot2y$ <em>does</em> factor (independent), but $f = x+y$ on the square doesn't (dependent).</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">On the support $\{x^2\le y\le 1\}$ (HO8 Q2), which marginal support is right for $Y$?</div>
+    <button class="opt">$-1\le y\le 1$</button>
+    <button class="opt">$0\le y\le 1$</button>
+    <button class="opt">$x^2\le y\le 1$</button>
+    <button class="opt">$-\sqrt y\le y\le\sqrt y$</button>
+    <div class="why"><strong>Why:</strong> a marginal support can only involve its own variable. "$x^2\le y\le1$" still has $x$ in it, so it is the joint support, not $Y$'s. $y$ is never negative because it sits above a parabola, so $[-1,1]$ is $X$'s range mistaken for $Y$'s. $\pm\sqrt y$ are the <em>inner limits on $x$</em> used to compute $f_Y$, not the range of $y$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="disk">4. HO8 Q3: the uniform disk, and the c.d.f. method</h2>
+
+  <p>A dart lands uniformly on a dartboard of radius $R$. Where is it horizontally? How far is it from the center? Both questions use the tools above, and the second one introduces the main way to find the distribution of a function of two variables: <strong>find its c.d.f. as the probability of a region</strong>.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: uniform on a disk: a vertical slice gives $f_X$, a smaller disk gives $F_D$</div>
+    <svg id="dkSvg" viewBox="0 0 640 300" role="img" aria-label="Disk of radius 1 with a vertical chord at x and an inner disk of radius a, next to plots of f_X and F_D"></svg>
+    <div class="controls">
+      <label>slice at x <input type="range" id="dkX" min="-0.99" max="0.99" step="0.01" value="0.5" data-out="dkXv" data-dp="2"><span class="val" id="dkXv"></span></label>
+      <label>radius a <input type="range" id="dkA" min="0" max="1" step="0.01" value="0.5" data-out="dkAv" data-dp="2"><span class="val" id="dkAv"></span></label>
+    </div>
+    <div class="caption" id="dkOut" style="font-family:var(--mono)"></div>
+    <div class="caption">$R = 1$. Left: the chord at $x$ (accent) has length $2\sqrt{1-x^2}$; the inner disk of radius $a$ is shaded gold. Middle: $f_X(x) = 2\sqrt{1-x^2}/\pi$, a semicircle, not flat. Right: $F_D(a) = a^2$. What to notice: at $a = 0.5$ the inner disk holds only a quarter of the probability, even though $a$ is half of $R$. So $D$ is <strong>not</strong> Unif$(0,R)$.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO8 Q3</span>Uniform on the disk $x^2+y^2\le R^2$</div>
+    <div class="g-body"><p>$(X,Y)$ is uniform on the disk of radius $R$ centred at the origin. (a) Find $f_{X,Y}$. (b) Find the marginals. (c) $D = \sqrt{X^2+Y^2}$; find $P(D\le a)$ for all $a$. (d) Find $\E[D]$.</p></div>
+    <details class="step"><summary>Step 1: (a)</summary><div><p>Area $\pi R^2$, so $f_{X,Y}(x,y) = \dfrac{1}{\pi R^2}$ for $x^2+y^2\le R^2$, 0 otherwise.</p></div></details>
+    <details class="step"><summary>Step 2: (b) the slice at $x$</summary><div><p>For $-R\le x\le R$ the vertical line meets the disk for $-\sqrt{R^2-x^2}\le y\le\sqrt{R^2-x^2}$:
+      $$f_X(x) = \int_{-\sqrt{R^2-x^2}}^{\sqrt{R^2-x^2}}\frac{1}{\pi R^2}\,dy = \frac{2\sqrt{R^2-x^2}}{\pi R^2},\quad -R\le x\le R;\ 0\text{ o.w.}$$
+      By symmetry, $f_Y$ is the same function of $y$.</p></div></details>
+    <details class="step"><summary>Step 3: (c) c.d.f. of $D$ as an area ratio</summary><div><p>$\operatorname{ran}(D) = [0,R]$. For $0\le a\le R$, $\{D\le a\} = \{X^2+Y^2\le a^2\}$ is a disk of radius $a$:
+      $$F_D(a) = P(D\le a) = \frac{\pi a^2}{\pi R^2} = \frac{a^2}{R^2}.$$
+      In full: $F_D(a) = 0$ for $a&lt;0$, $a^2/R^2$ for $0\le a\le R$, 1 for $a&gt;R$. Differentiating, $f_D(a) = 2a/R^2$ on $(0,R)$, 0 otherwise.</p></div></details>
+    <details class="step"><summary>Step 4: (d) $\E[D]$ (the lecture's "exercise!!")</summary><div><p>$\displaystyle\E[D] = \int_0^R a\cdot\frac{2a}{R^2}\,da = \frac{2}{R^2}\cdot\frac{R^3}{3} = \frac{2R}{3}.$
+      Sanity check: it's above $R/2$, because there's more area (more "ring") far from the centre.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>The c.d.f. method: to find the distribution of $g(X,Y)$, write $\{g(X,Y)\le a\}$ as a region, compute its probability, then differentiate. A uniform joint distribution doesn't mean a uniform distance from the centre: the ring at radius $a$ has circumference $2\pi a$, which grows with $a$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="events">5. Events defined by inequalities: X ≥ Y, X + Y ≤ t, |X − Y| &gt; c</h2>
+
+  <p>Exam questions like to describe the event in words ("the first to arrive waits more than 10 minutes", "the pieces form a triangle"). The work is turning the words into inequalities, then into a shaded region. These shapes come up again and again:</p>
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Event</th><th>Boundary</th><th>Shaded side</th></tr>
+    <tr><td>$X\ge Y$</td><td>diagonal $y = x$</td><td>below the diagonal</td></tr>
+    <tr><td>$X+Y\le t$</td><td>line $y = t-x$ (slope −1)</td><td>below-left of it; a triangle for small $t$, a square minus a corner for large $t$</td></tr>
+    <tr><td>$|X-Y|&gt;c$</td><td>two lines $y = x\pm c$</td><td>two corner triangles, away from the diagonal</td></tr>
+    <tr><td>$X\ge kY$</td><td>line $y = x/k$</td><td>below it</td></tr>
+    <tr><td>$X^2+Y^2\le a^2$</td><td>circle</td><td>inside</td></tr>
+  </table></div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Example</span>$X+Y\le t$ for independent Unif(0,1)s</div>
+    <div class="g-body"><p>$(X,Y)$ uniform on $[0,1]^2$. Find $F(t) = P(X+Y\le t)$ for all $t$, and the density of $S = X+Y$.</p></div>
+    <details class="step"><summary>Step 1: Two shapes</summary><div><p>For $0\le t\le1$ the line $x+y = t$ cuts off a triangle at the origin with legs $t$: area $t^2/2$. For $1\le t\le 2$ the region is the square minus the top-right triangle with legs $2-t$: area $1-(2-t)^2/2$.</p></div></details>
+    <details class="step"><summary>Step 2: Differentiate</summary><div><p>$f_S(t) = t$ on $[0,1]$, $2-t$ on $[1,2]$, 0 otherwise. A triangle: the sum of two uniforms is <strong>not</strong> uniform.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>The shape of the region changes when the boundary line passes a corner of the support. Each change starts a new case of the c.d.f. Find those breakpoints first.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q3</span>Amy and Mark meet for dinner</div>
+    <div class="g-body"><p>Amy ($X$) and Mark ($Y$) arrive independently, each uniformly between 5:00 and 6:00 pm. (a) $P(\text{Mark arrives after 5:10}\mid\text{he arrives no later than 5:40})$? (b) $P(\text{the first to arrive waits longer than 10 minutes})$? Express (b) as an inequality and draw the region.</p></div>
+    <details class="step"><summary>Step 1: Set up</summary><div><p>Measure in minutes after 5:00. $X, Y\sim$ Unif$(0,60)$ independent, so $(X,Y)$ is uniform on $[0,60]^2$ with density $1/3600$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) one variable only</summary><div><p>$P(Y&gt;10\mid Y\le40) = \dfrac{P(10&lt;Y\le40)}{P(Y\le40)} = \dfrac{30/60}{40/60} = \dfrac34$. Conditioning a uniform on an interval gives a uniform on the smaller interval (more in <a href="continuous-conditioning.html">chapter 18</a>).</p></div></details>
+    <details class="step"><summary>Step 3: (b) the inequality</summary><div><p>"The first to arrive waits more than 10 minutes" means $|X-Y|&gt;10$: the two corner triangles above $y = x+10$ and below $y = x-10$. Each has legs $50$, so</p>
+      $$P(|X-Y|&gt;10) = \frac{2\cdot\tfrac12\cdot50^2}{60^2} = \frac{2500}{3600} = \frac{25}{36}\approx0.694.$$</div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>With a uniform density, measure areas of triangles instead of integrating. This is also HO8 Q9. Figure 2's last option shows why vertical slices force a split here (the region is two pieces), while the geometry is one line of arithmetic.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q1(b)</span>Breaking a stick into a triangle</div>
+    <div class="g-body"><p>Mark a stick of length 1 at two points $X, Y$, independent and uniform on $[0,1]$, and break it at both. What's the probability the three pieces form a triangle? (Hint: first argue the longest piece must be shorter than 1/2.)</p></div>
+    <details class="step"><summary>Step 1: Why the hint</summary><div><p>Three lengths $a, b, c$ with $a+b+c = 1$ form a triangle iff each is less than the sum of the other two, i.e. $a&lt;1-a$, i.e. $a&lt;\tfrac12$. So every piece must be shorter than $1/2$.</p></div></details>
+    <details class="step"><summary>Step 2: Case $X&lt;Y$</summary><div><p>The pieces are $X$, $Y-X$, $1-Y$. Conditions: $X&lt;\tfrac12$, $Y&gt;\tfrac12$, $Y-X&lt;\tfrac12$. In the square, that's the triangle with corners $(0,\tfrac12)$, $(\tfrac12,\tfrac12)$, $(\tfrac12,1)$: legs $\tfrac12$, area $\tfrac18$.</p></div></details>
+    <details class="step"><summary>Step 3: Symmetry</summary><div><p>The case $Y&lt;X$ gives the mirror-image triangle, another $\tfrac18$. Total area $\tfrac14$, and since the density is 1, $\boxed{P = \tfrac14}$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Translate the geometric condition into inequalities, split by the ordering of $X$ and $Y$, and use symmetry. Figure 4 simulates this.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q5</span>Buffon's needle</div>
+    <div class="g-body"><p>Parallel lines are drawn $D$ apart. A needle of length $L\le D$ is dropped so its midpoint lands between two lines. Let $X$ be the distance from the midpoint to the nearest line and $\theta$ the angle between the needle and the perpendicular segment of length $X$. The needle crosses the nearest line iff $X/\cos\theta &lt; L/2$. With $X\sim$ Unif$[0,D/2]$ and $\theta\sim$ Unif$[0,\pi/2]$ independent, find $P(\text{crosses})$. Contrast with the needle lying entirely inside the strip.</p></div>
+    <details class="step"><summary>Step 1: Joint density and region</summary><div><p>$f_{X,\theta}(x,t) = \dfrac{2}{D}\cdot\dfrac{2}{\pi} = \dfrac{4}{\pi D}$ on the rectangle $[0,D/2]\times[0,\pi/2]$. The event is $\{x&lt;\tfrac L2\cos t\}$: under the cosine curve.</p></div></details>
+    <details class="step"><summary>Step 2: Integrate (inner variable $x$)</summary><div><p>Because $L\le D$, the curve $\tfrac L2\cos t$ never exceeds $D/2$, so it stays inside the rectangle:
+      $$P = \int_0^{\pi/2}\!\int_0^{\frac L2\cos t}\frac{4}{\pi D}\,dx\,dt = \frac{4}{\pi D}\cdot\frac L2\int_0^{\pi/2}\cos t\,dt = \frac{2L}{\pi D}.$$
+      The needle lies entirely inside the strip with probability $1-\dfrac{2L}{\pi D}$.</p></div></details>
+    <details class="step"><summary>Step 3: Where $L\le D$ was used</summary><div><p>If $L&gt;D$, the curve pokes out of the top of the rectangle and the inner limit becomes $\min(\tfrac L2\cos t, \tfrac D2)$. The formula $2L/(\pi D)$ then overcounts, and it exceeds 1 once $L/D&gt;\pi/2$. Figure 4 lets you push $L/D$ past 1 and watch the formula drift away from the simulation.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>A condition stated in the problem, like $L\le D$, is usually there to keep an integration limit inside the support. When you use one, say where.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q6</span>Pollutant above two smokestacks</div>
+    <div class="g-body"><p>$X$ = pollutant above the stack without a cleaner, $Y$ = above the stack with one. $f_{X,Y}(x,y) = C$ for $x\in[0,2]$, $y\in[0,1]$, $x\ge 2y$; 0 otherwise. (a) Show $C = 1$. (b) $P(X\ge 3Y)$. (c) $P(Y&gt;1/2)$. (d) $P(X&gt;1.5\mid Y = 1/2)$. (e) Are $X, Y$ independent?</p></div>
+    <details class="step"><summary>Step 1: Draw</summary><div><p>Inside the box $[0,2]\times[0,1]$, the condition $y\le x/2$ keeps the triangle under the line from $(0,0)$ to $(2,1)$, with corners $(0,0)$, $(2,0)$, $(2,1)$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) and (b), by area</summary><div><p>(a) Triangle area $\tfrac12\cdot2\cdot1 = 1$, so $C = 1$.<br>
+      (b) $X\ge3Y$ means $y\le x/3$: the triangle $(0,0)$, $(2,0)$, $(2,\tfrac23)$, area $\tfrac12\cdot2\cdot\tfrac23 = \tfrac23$. So $P(X\ge3Y) = \tfrac23$. Integral check: $\int_0^2\!\int_0^{x/3}1\,dy\,dx = \int_0^2\tfrac x3dx = \tfrac23$ ✓.</p></div></details>
+    <details class="step"><summary>Step 3: (c) horizontal slices</summary><div><p>At height $y$, $x$ runs from $2y$ to 2, so $f_Y(y) = 2-2y$ on $[0,1]$. Then $P(Y&gt;\tfrac12) = \int_{1/2}^1(2-2y)\,dy = \tfrac14$.</p></div></details>
+    <details class="step"><summary>Step 4: (d) preview of conditioning</summary><div><p>Given $Y = \tfrac12$, the slice is $x\in[1,2]$ with constant density, so $X\mid Y=\tfrac12\sim$ Unif$[1,2]$ and $P(X&gt;1.5\mid Y=\tfrac12) = \tfrac12$. The formula $f_{X|Y} = f_{X,Y}/f_Y$ behind this is in <a href="continuous-conditioning.html">chapter 18</a>.</p></div></details>
+    <details class="step"><summary>Step 5: (e)</summary><div><p>No. The support is a triangle, not a rectangle. Concretely, $f_X(x) = x/2$ and $f_Y(y) = 2-2y$, so at $(0.5, 0.9)$, $f_X f_Y = 0.25\cdot0.2 = 0.05 \ne 0 = f_{X,Y}$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Constant density means you can do every part by area or slice length. The independence question is answered by the shape of the support alone.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: throw darts to estimate a region probability</div>
+    <canvas id="mcCan" width="640" height="340" style="width:100%;height:auto" role="img" aria-label="Random points in the support coloured by whether they land in the event, with a running estimate converging to the exact value"></canvas>
+    <div class="controls">
+      <label>Experiment
+        <select id="mcE">
+          <option value="stick">HW8 Q1(b): broken stick forms a triangle</option>
+          <option value="amy">HW9 Q3: |X − Y| &gt; 10 minutes</option>
+          <option value="buf">HW8 Q5: Buffon's needle crosses a line</option>
+          <option value="disk">HO8 Q3: D ≤ a on the unit disk</option>
+        </select></label>
+      <label>parameter <input type="range" id="mcP" min="0.1" max="2" step="0.05" value="0.8" data-out="mcPv" data-dp="2"><span class="val" id="mcPv"></span></label>
+      <button class="btn primary" id="mc100">+100 darts</button>
+      <button class="btn" id="mc1k">+1000</button>
+      <button class="btn" id="mcR">reset</button>
+    </div>
+    <div class="caption" id="mcOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: each dart is a sampled $(X,Y)$ (for Buffon, $(\theta, X)$), coloured accent if it hits the event and grey if not. Right: the running fraction of hits (accent) against the exact value (gold dashed). The parameter is $L/D$ for Buffon and $a$ for the disk; the other two experiments ignore it. The exact values are $1/4$, $25/36$, $2L/(\pi D)$ for $L\le D$, and $a^2$. To break it: on Buffon, push $L/D$ past 1. The output then also shows the correct probability for long needles, $\tfrac2\pi\int_0^{\pi/2}\min(1,\tfrac LD\cos t)\,dt$. The simulation tracks that value, not the HW formula, and the formula passes 1 at $L/D = \pi/2\approx1.57$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="functions">6. The distribution of a function of (X, Y)</h2>
+
+  <p>You've already done this twice: $D = \sqrt{X^2+Y^2}$ and $S = X+Y$. The method is always the same, and it's the one tool for "find the p.d.f. of $Z = g(X,Y)$" in this course:</p>
+  <div class="box key"><span class="label">The c.d.f. method</span>
+    <ol>
+      <li>Find $\operatorname{ran}(Z)$.</li>
+      <li>For $z$ in it, write $F_Z(z) = P(g(X,Y)\le z) = \iint_{\{g(x,y)\le z\}} f_{X,Y}\,dx\,dy$, a region that changes with $z$.</li>
+      <li>Compute it (by area, or the recipe of section 2), with cases at every $z$ where the region's shape changes.</li>
+      <li>$f_Z(z) = F_Z'(z)$. State it on all of $\R$.</li>
+    </ol>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW8 Q7</span>The p.d.f. of $X/Y$</div>
+    <div class="g-body"><p>$f_{X,Y}(x,y) = e^{-(x+y)}$ for $x, y\ge0$, 0 otherwise. Find the p.d.f. of $Z = X/Y$.</p></div>
+    <details class="step"><summary>Step 1: Range and region</summary><div><p>$Z\in(0,\infty)$. For $z&gt;0$, $\{X/Y\le z\} = \{X\le zY\}$ (we can multiply by $Y&gt;0$ without flipping): the part of the quadrant below the line $x = zy$, i.e. between the $y$-axis and that line.</p></div></details>
+    <details class="step"><summary>Step 2: Choose the order</summary><div><p>Fix $y$ (horizontal slice): $x$ runs from 0 to $zy$. Outer: $y$ from 0 to $\infty$.
+      $$F_Z(z) = \int_0^\infty\!\int_0^{zy}e^{-x}e^{-y}\,dx\,dy = \int_0^\infty e^{-y}\big(1-e^{-zy}\big)\,dy = 1-\frac{1}{1+z} = \frac{z}{1+z}.$$</p></div></details>
+    <details class="step"><summary>Step 3: Differentiate</summary><div><p>$f_Z(z) = \dfrac{1}{(1+z)^2}$ for $z&gt;0$, and 0 for $z\le 0$. Check: $\int_0^\infty(1+z)^{-2}dz = 1$ ✓.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Pick the slice direction that makes the inner limit simple. Here "$x$ from 0 to $zy$" is clean, while vertical slices need $y\ge x/z$ up to $\infty$, which works but is clumsier. Also note $\E[Z] = \int_0^\infty z/(1+z)^2\,dz = \infty$: the ratio of two well-behaved variables can have no mean.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">$(X,Y)$ uniform on $[0,1]^2$, $M = \max(X,Y)$. What is $F_M(m)$ for $0\le m\le1$?</div>
+    <button class="opt">$m$</button>
+    <button class="opt">$2m$</button>
+    <button class="opt">$1-(1-m)^2$</button>
+    <button class="opt">$m^2$</button>
+    <div class="why"><strong>Why:</strong> $\{\max\le m\} = \{X\le m\}\cap\{Y\le m\}$: the square $[0,m]^2$, area $m^2$. $1-(1-m)^2$ is the c.d.f. of the <em>minimum</em> (complement of "both $&gt;m$"). $m$ would treat the max as uniform. $2m$ is the density $f_M(m)$ confused with the c.d.f. (HO8 Q10 generalises this to $n$ variables in <a href="continuous-conditioning.html">chapter 18</a>.)</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">7. Recap and checklist</h2>
+  <ul>
+    <li>$P((X,Y)\in A) = \iint_A f_{X,Y}$: probability is volume. Uniform ⇒ ratio of areas, $c = 1/\text{area}$.</li>
+    <li><strong>Draw → shade → order → limits.</strong> Inner limits may be curves in the outer variable; outer limits are numbers. Do both orders when you can.</li>
+    <li>Marginals: integrate out the other variable over the slice at that point, then state the marginal's support. Each marginal must integrate to 1.</li>
+    <li>A support that isn't a product set means the variables are dependent.</li>
+    <li>For $g(X,Y)$: the c.d.f. method. The region $\{g\le z\}$ changes shape at breakpoints, so expect cases.</li>
+    <li>Answers to keep: HO8 Q1 $c = 6$, $P = 3/5$; Q2 $c = 21/4$, $P = 3/20$; Q3 $F_D = a^2/R^2$, $\E D = 2R/3$; stick $1/4$; Buffon $2L/(\pi D)$; Amy/Mark $25/36$; $X/Y$: $1/(1+z)^2$.</li>
+  </ul>
+  <p>Next, <a href="continuous-conditioning.html">chapter 18</a> slices the density and <em>rescales</em> the slice. That is the conditional p.d.f., which finishes HW8 Q6(d) and HO8 Q4–10.</p>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":12}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const f3 = v => (Math.round(v * 1000) / 1000).toFixed(3);
+
+  // canvas helper: crisp drawing + theme colours
+  function setup(can) {
+    const dpr = window.devicePixelRatio || 1, W = can.width, H = can.height;
+    if (!can.dataset.w) { can.dataset.w = W; can.dataset.h = H; }
+    const w = +can.dataset.w, h = +can.dataset.h;
+    can.width = w * dpr; can.height = h * dpr;
+    const ctx = can.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return {ctx, w, h};
+  }
+  const col = n => SG.css(n).trim() || "gray";
+  function alpha(c, a) { // works for #rrggbb / rgb(...)
+    c = c.trim();
+    if (c[0] === "#") { let h = c.slice(1); if (h.length === 3) h = h.split("").map(x => x + x).join(""); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+    const m = c.match(/[\d.]+/g); return m ? `rgba(${m[0]},${m[1]},${m[2]},${a})` : c;
+  }
+
+  // ---------------- Figure 2: region integration tool ----------------
+  (() => {
+    const can = document.getElementById("rgCan"), P = document.getElementById("rgP"), O = document.getElementById("rgO"),
+          S = document.getElementById("rgS"), N = document.getElementById("rgN"), setOut = document.getElementById("rgSet"), out = document.getElementById("rgOut");
+    const probs = {
+      q1: {box:[0,1,0,1], S:(x,y) => x >= 0 && x <= 1 && y >= 0 && y <= 1, E:(x,y) => x >= y, f:(x,y) => 6 * x * x * y, exact:3/5, ex:"3/5",
+           v:"∫₀¹ ∫₀ˣ 6x²y dy dx", h:"∫₀¹ ∫_y¹ 6x²y dx dy"},
+      q2: {box:[-1,1,0,1], S:(x,y) => y >= x * x && y <= 1, E:(x,y) => x >= y, f:(x,y) => 5.25 * x * x * y, exact:3/20, ex:"3/20",
+           v:"∫₀¹ ∫_{x²}^{x} (21/4)x²y dy dx", h:"∫₀¹ ∫_y^{√y} (21/4)x²y dx dy"},
+      h9: {box:[0,1,0,1], S:(x,y) => y >= 0 && y <= x && x <= 1, E:(x,y) => y > 0.5, f:(x,y) => 3 * x, exact:5/16, ex:"5/16",
+           v:"∫_{1/2}^1 ∫_{1/2}^{x} 3x dy dx", h:"∫_{1/2}^1 ∫_y^1 3x dx dy"},
+      h6: {box:[0,2,0,1], S:(x,y) => x >= 2 * y && x <= 2 && y >= 0, E:(x,y) => x >= 3 * y, f:() => 1, exact:2/3, ex:"2/3",
+           v:"∫₀² ∫₀^{x/3} 1 dy dx", h:"∫₀^{2/3} ∫_{3y}^2 1 dx dy"},
+      te: {box:[0.5,3.5,0.5,4.5], S:(x,y) => (x >= 1 && x <= 2 && y >= 1 && y <= 4) || (x >= 2 && x <= 3 && y >= 2 && y <= 3), E:(x,y) => x > 1.5, f:() => 0.25, exact:5/8, ex:"5/8",
+           v:"∫_{1.5}^2 ∫₁⁴ ¼ dy dx + ∫₂³ ∫₂³ ¼ dy dx   (2 pieces)", h:"∫₁² ∫_{1.5}^2 ¼ dx dy + ∫₂³ ∫_{1.5}^3 ¼ dx dy + ∫₃⁴ ∫_{1.5}^2 ¼ dx dy   (3 pieces)"},
+      am: {box:[0,60,0,60], S:(x,y) => x >= 0 && x <= 60 && y >= 0 && y <= 60, E:(x,y) => Math.abs(x - y) > 10, f:() => 1 / 3600, exact:25/36, ex:"25/36",
+           v:"∫₀⁵⁰ ∫_{x+10}^{60} dy dx/3600 + ∫₁₀⁶⁰ ∫₀^{x−10} dy dx/3600", h:"same shape with x and y swapped (2 pieces)"},
+    };
+    // numeric integrals cached
+    const cache = {};
+    function integ(k, naive) {
+      const key = k + naive; if (key in cache) return cache[key];
+      const p = probs[k], [a, b, c, d] = p.box, n = 400, dx = (b - a) / n, dy = (d - c) / n; let s = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = a + (i + 0.5) * dx, y = c + (j + 0.5) * dy;
+        if (p.E(x, y) && (naive || p.S(x, y))) s += p.f(x, y); }
+      return cache[key] = s * dx * dy;
+    }
+    function draw() {
+      const {ctx, w, h} = setup(can), p = probs[P.value], [a, b, c, d] = p.box, naive = N.checked, vert = O.value === "v";
+      ctx.clearRect(0, 0, w, h);
+      const L = 60, R = w - 30, Tp = 20, B = h - 40;
+      const sc = Math.min((R - L) / (b - a), (B - Tp) / (d - c)), ox = L, oy = B;
+      const X = x => ox + (x - a) * sc, Y = y => oy - (y - c) * sc, iX = px => a + (px - ox) / sc, iY = py => c + (oy - py) / sc;
+      const accent = col("--accent"), rose = col("--rose"), ink = col("--ink"), mute = col("--ink-mute"), line = col("--line-2");
+      // cells
+      const cell = 3;
+      for (let px = X(a); px < X(b); px += cell) for (let py = Y(d); py < Y(c); py += cell) {
+        const x = iX(px + cell / 2), y = iY(py + cell / 2), inS = p.S(x, y), inE = p.E(x, y);
+        if (inE && (inS || naive)) ctx.fillStyle = inS ? alpha(accent, 0.6) : alpha(rose, 0.45);
+        else if (inS) ctx.fillStyle = alpha(accent, 0.16);
+        else continue;
+        ctx.fillRect(px, py, cell, cell);
+      }
+      // axes
+      ctx.strokeStyle = mute; ctx.lineWidth = 1; ctx.fillStyle = mute; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      ctx.beginPath(); ctx.moveTo(X(a), Y(c)); ctx.lineTo(X(b), Y(c)); ctx.moveTo(X(a), Y(c)); ctx.lineTo(X(a), Y(d)); ctx.stroke();
+      ctx.fillText(String(a), X(a), Y(c) + 16); ctx.fillText(String(b), X(b), Y(c) + 16); ctx.fillText("x", X(b) + 14, Y(c) + 4);
+      ctx.textAlign = "right"; ctx.fillText(String(c), X(a) - 6, Y(c) + 4); ctx.fillText(String(d), X(a) - 6, Y(d) + 4); ctx.fillText("y", X(a) - 6, Y(d) - 6);
+      ctx.strokeStyle = line; ctx.strokeRect(X(a), Y(d), (b - a) * sc, (d - c) * sc);
+      // slice
+      const t = +S.value, M = 500, segs = []; let cur = null;
+      const pos = vert ? a + t * (b - a) : c + t * (d - c);
+      for (let i = 0; i <= M; i++) {
+        const u = vert ? c + (d - c) * i / M : a + (b - a) * i / M;
+        const x = vert ? pos : u, y = vert ? u : pos, ok = p.E(x, y) && (naive || p.S(x, y));
+        if (ok && !cur) cur = [u, u]; else if (ok) cur[1] = u; else if (cur) { segs.push(cur); cur = null; }
+      }
+      if (cur) segs.push(cur);
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = ink; ctx.lineWidth = 1;
+      ctx.beginPath(); if (vert) { ctx.moveTo(X(pos), Y(c)); ctx.lineTo(X(pos), Y(d)); } else { ctx.moveTo(X(a), Y(pos)); ctx.lineTo(X(b), Y(pos)); } ctx.stroke();
+      ctx.setLineDash([]); ctx.lineWidth = 4; ctx.strokeStyle = col("--gold");
+      segs.forEach(([u0, u1]) => { ctx.beginPath(); if (vert) { ctx.moveTo(X(pos), Y(u0)); ctx.lineTo(X(pos), Y(u1)); } else { ctx.moveTo(X(u0), Y(pos)); ctx.lineTo(X(u1), Y(pos)); } ctx.stroke(); });
+      const prec = (b - a) > 10 ? 1 : 2, v = vert ? "y" : "x", o = vert ? "x" : "y";
+      const segTxt = segs.length ? segs.map(([u0, u1]) => `${u0.toFixed(prec)} to ${u1.toFixed(prec)}`).join(" and ") : "(slice misses the region)";
+      setOut.textContent = `setup: ${vert ? p.v : p.h}`;
+      const exact = integ(P.value, false), nv = integ(P.value, true);
+      out.textContent = `at ${o} = ${pos.toFixed(prec)}: ${v} runs ${segTxt}  ·  numeric ∬ = ${f3(exact)} (exact ${p.ex} = ${f3(p.exact)})` +
+        (naive ? `  ·  ignoring support: ${f3(nv)} ✗` : "");
+    }
+    [P, O, N].forEach(e => e.addEventListener("change", draw)); S.addEventListener("input", draw);
+    document.addEventListener("themechange", draw); draw();
+  })();
+
+  // ---------------- Figure 3: disk ----------------
+  (() => {
+    const svg = document.getElementById("dkSvg"), xs = document.getElementById("dkX"), as = document.getElementById("dkA"), out = document.getElementById("dkOut");
+    function draw() {
+      svg.innerHTML = ""; const x = +xs.value, a = +as.value;
+      const cx = 110, cy = 150, r = 95;
+      svg.appendChild(SG.el("circle", {cx, cy, r, fill:"var(--accent)", "fill-opacity":0.12, stroke:"var(--ink)", "stroke-width":1.5}));
+      svg.appendChild(SG.el("circle", {cx, cy, r:a * r, fill:"var(--gold)", "fill-opacity":0.35, stroke:"var(--gold)"}));
+      const hh = Math.sqrt(1 - x * x);
+      svg.appendChild(SG.el("line", {x1:cx + x * r, y1:cy - hh * r, x2:cx + x * r, y2:cy + hh * r, stroke:"var(--accent)", "stroke-width":3}));
+      svg.appendChild(SG.el("line", {x1:cx - r - 8, y1:cy, x2:cx + r + 8, y2:cy, stroke:"var(--ink-mute)"}));
+      svg.appendChild(SG.el("line", {x1:cx, y1:cy - r - 8, x2:cx, y2:cy + r + 8, stroke:"var(--ink-mute)"}));
+      T(svg, cx, 285, "Unif(disk), R = 1", {fill:"var(--ink-mute)"});
+      // f_X plot
+      const px0 = 240, px1 = 420, py0 = 240, py1 = 60, fmax = 2 / Math.PI;
+      const PX = u => px0 + (u + 1) / 2 * (px1 - px0), PY = v => py0 - v / 0.7 * (py0 - py1);
+      let d = ""; for (let i = 0; i <= 100; i++) { const u = -1 + 2 * i / 100, v = 2 * Math.sqrt(Math.max(0, 1 - u * u)) / Math.PI; d += (i ? "L" : "M") + PX(u) + "," + PY(v); }
+      svg.appendChild(SG.el("line", {x1:px0, y1:py0, x2:px1, y2:py0, stroke:"var(--ink-mute)"}));
+      svg.appendChild(SG.el("path", {d, fill:"none", stroke:"var(--accent)", "stroke-width":2}));
+      const fx = 2 * hh / Math.PI;
+      svg.appendChild(SG.el("line", {x1:PX(x), y1:py0, x2:PX(x), y2:PY(fx), stroke:"var(--accent)", "stroke-dasharray":"4 3"}));
+      svg.appendChild(SG.el("circle", {cx:PX(x), cy:PY(fx), r:4, fill:"var(--accent)"}));
+      svg.appendChild(SG.el("line", {x1:px0, y1:PY(fmax), x2:px1, y2:PY(fmax), stroke:"var(--line-2)", "stroke-dasharray":"2 3"}));
+      T(svg, (px0 + px1) / 2, 30, "f_X(x) = 2√(1−x²)/π", {"font-size":12.5}); T(svg, px0, py0 + 16, "−1", {fill:"var(--ink-mute)"}); T(svg, px1, py0 + 16, "1", {fill:"var(--ink-mute)"});
+      T(svg, px0 - 6, PY(fmax) + 4, "2/π", {fill:"var(--ink-mute)", "text-anchor":"end", "font-size":11});
+      // F_D plot
+      const qx0 = 470, qx1 = 620;
+      const QX = u => qx0 + u * (qx1 - qx0), QY = v => py0 - v * (py0 - py1);
+      let e = ""; for (let i = 0; i <= 60; i++) { const u = i / 60; e += (i ? "L" : "M") + QX(u) + "," + QY(u * u); }
+      let lin = `M${QX(0)},${QY(0)} L${QX(1)},${QY(1)}`;
+      svg.appendChild(SG.el("line", {x1:qx0, y1:py0, x2:qx1, y2:py0, stroke:"var(--ink-mute)"}));
+      svg.appendChild(SG.el("line", {x1:qx0, y1:py0, x2:qx0, y2:py1, stroke:"var(--ink-mute)"}));
+      svg.appendChild(SG.el("path", {d:lin, fill:"none", stroke:"var(--ink-mute)", "stroke-dasharray":"4 4"}));
+      svg.appendChild(SG.el("path", {d:e, fill:"none", stroke:"var(--gold)", "stroke-width":2}));
+      svg.appendChild(SG.el("circle", {cx:QX(a), cy:QY(a * a), r:4, fill:"var(--gold)"}));
+      T(svg, (qx0 + qx1) / 2, 30, "F_D(a) = a²", {"font-size":12.5}); T(svg, qx1 - 30, QY(0.85) - 6, "Unif(0,1) c.d.f.", {fill:"var(--ink-mute)", "font-size":10});
+      T(svg, qx0, py0 + 16, "0", {fill:"var(--ink-mute)"}); T(svg, qx1, py0 + 16, "1", {fill:"var(--ink-mute)"});
+      out.textContent = `chord length 2√(1−x²) = ${(2 * hh).toFixed(3)} · f_X(${x.toFixed(2)}) = ${fx.toFixed(3)} · P(D ≤ ${a.toFixed(2)}) = ${(a * a).toFixed(3)} (Unif(0,1) would say ${a.toFixed(3)})`;
+    }
+    xs.addEventListener("input", draw); as.addEventListener("input", draw); draw();
+  })();
+
+  // ---------------- Figure 4: Monte Carlo ----------------
+  (() => {
+    const can = document.getElementById("mcCan"), E = document.getElementById("mcE"), Pm = document.getElementById("mcP"), out = document.getElementById("mcOut");
+    let pts = [], hits = 0, n = 0, trace = [];
+    const exps = {
+      stick: {lab:["X", "Y"], box:[0,1,0,1], sample:() => [Math.random(), Math.random()],
+              hit:([x, y]) => { const a = Math.min(x, y), b = Math.max(x, y); return a < 0.5 && b - a < 0.5 && 1 - b < 0.5; }, exact:() => 0.25, ex:() => "1/4"},
+      amy:   {lab:["X (min)", "Y (min)"], box:[0,60,0,60], sample:() => [60 * Math.random(), 60 * Math.random()], hit:([x, y]) => Math.abs(x - y) > 10, exact:() => 25 / 36, ex:() => "25/36"},
+      buf:   {lab:["θ", "X (D = 1)"], box:[0,Math.PI / 2,0,0.5], sample:() => [Math.PI / 2 * Math.random(), 0.5 * Math.random()],
+              hit:([t, x]) => x < (+Pm.value / 2) * Math.cos(t), exact:() => { const r = +Pm.value; let s = 0, m = 2000; for (let i = 0; i < m; i++) { const t = (i + 0.5) / m * Math.PI / 2; s += Math.min(1, r * Math.cos(t)); } return s / m; },
+              ex:() => { const r = +Pm.value; return `2L/(πD) = ${(2 * r / Math.PI).toFixed(3)}` + (r > 1 ? "  (HW formula, invalid for L > D)" : ""); }},
+      disk:  {lab:["X", "Y"], box:[-1,1,-1,1], sample:() => { let x, y; do { x = 2 * Math.random() - 1; y = 2 * Math.random() - 1; } while (x * x + y * y > 1); return [x, y]; },
+              hit:([x, y]) => Math.hypot(x, y) <= Math.min(1, +Pm.value), exact:() => Math.min(1, +Pm.value) ** 2, ex:() => `a² = ${(Math.min(1, +Pm.value) ** 2).toFixed(3)}`},
+    };
+    function reset() { pts = []; hits = 0; n = 0; trace = []; draw(); }
+    function add(k) {
+      const e = exps[E.value];
+      for (let i = 0; i < k; i++) { const p = e.sample(), h = e.hit(p); n++; if (h) hits++; if (pts.length < 4000) pts.push([p, h]); }
+      trace.push([n, hits / n]); draw();
+    }
+    function draw() {
+      const {ctx, w, h} = setup(can), e = exps[E.value], [a, b, c, d] = e.box;
+      ctx.clearRect(0, 0, w, h);
+      const accent = col("--accent"), mute = col("--ink-mute"), gold = col("--gold"), ink = col("--ink");
+      const L = 40, S = 270, Tp = 20; const sx = S / (b - a), sy = S / (d - c);
+      const X = x => L + (x - a) * sx, Y = y => Tp + S - (y - c) * sy;
+      ctx.strokeStyle = mute; ctx.strokeRect(L, Tp, S, S);
+      if (E.value === "disk") { ctx.beginPath(); ctx.arc(X(0), Y(0), sx, 0, 2 * Math.PI); ctx.stroke(); }
+      pts.forEach(([p, hh]) => { ctx.fillStyle = hh ? alpha(accent, 0.8) : alpha(mute, 0.45); ctx.fillRect(X(p[0]) - 1.2, Y(p[1]) - 1.2, 2.4, 2.4); });
+      ctx.fillStyle = mute; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(e.lab[0], L + S / 2, Tp + S + 16); ctx.save(); ctx.translate(L - 22, Tp + S / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(e.lab[1], 0, 0); ctx.restore();
+      // trace
+      const tx0 = 350, tx1 = w - 20, ty0 = Tp + S, ty1 = Tp;
+      ctx.strokeStyle = mute; ctx.beginPath(); ctx.moveTo(tx0, ty1); ctx.lineTo(tx0, ty0); ctx.lineTo(tx1, ty0); ctx.stroke();
+      const ex = e.exact(), TY = v => ty0 - v * (ty0 - ty1);
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx0, TY(ex)); ctx.lineTo(tx1, TY(ex)); ctx.stroke(); ctx.setLineDash([]);
+      if (E.value === "buf" && +Pm.value * 2 / Math.PI <= 1.05) { const hf = 2 * +Pm.value / Math.PI; ctx.strokeStyle = col("--rose"); ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(tx0, TY(Math.min(1, hf))); ctx.lineTo(tx1, TY(Math.min(1, hf))); ctx.stroke(); ctx.setLineDash([]); }
+      if (trace.length) {
+        const nmax = trace[trace.length - 1][0], TX = m => tx0 + Math.log(m) / Math.log(Math.max(nmax, 10)) * (tx1 - tx0);
+        ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.beginPath();
+        trace.forEach(([m, v], i) => { i ? ctx.lineTo(TX(m), TY(v)) : ctx.moveTo(TX(m), TY(v)); }); ctx.stroke();
+        ctx.fillStyle = mute; ctx.textAlign = "right"; ctx.fillText("n = " + nmax + " (log scale)", tx1, ty0 + 16);
+      }
+      ctx.fillStyle = mute; ctx.textAlign = "right"; ctx.fillText("0", tx0 - 4, ty0 + 4); ctx.fillText("1", tx0 - 4, ty1 + 8);
+      const est = n ? hits / n : NaN;
+      out.textContent = `${n} darts · estimate ${n ? est.toFixed(4) : "—"} · exact ${ex.toFixed(4)}` + (E.value === "stick" || E.value === "amy" ? ` (${e.ex()})` : ` · ${e.ex()}`) +
+        (n ? ` · typical error ≈ ±${(Math.sqrt(ex * (1 - ex) / n)).toFixed(4)}` : "");
+    }
+    E.addEventListener("change", reset); Pm.addEventListener("input", reset);
+    document.getElementById("mc100").addEventListener("click", () => add(100));
+    document.getElementById("mc1k").addEventListener("click", () => add(1000));
+    document.getElementById("mcR").addEventListener("click", reset);
+    document.addEventListener("themechange", draw);
+    add(200);
+  })();
+});
+</script>
+</body>
+</html>

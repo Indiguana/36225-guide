@@ -3,33 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>36-225 Exam 2 Guide</title>
+<title>36-225 Final Exam Guide</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="index">
 <main>
 
-  <div class="eyebrow">36-225 Introduction to Probability · Exam 2 · Unofficial student guide</div>
-  <h1>Exam 2 study guide</h1>
-  <p class="subtitle">Lectures 12–21 and Handouts 3–6, rebuilt as thirteen chapters with intuition first, full derivations (including every proof the lecture left as an exercise), interactive figures, and every handout problem worked step by step.</p>
+  <div class="eyebrow">36-225 Introduction to Probability · Final exam · Unofficial student guide</div>
+  <h1>Final exam study guide</h1>
+  <p class="subtitle">Lectures 12–32, Handouts 3–9 and Homeworks 4–9, rebuilt as twenty-one chapters. Each one puts intuition first, gives full derivations, and has interactive figures and step-by-step guided problems. The new material (joint and continuous distributions, covariance, Markov chains) gets the most depth.</p>
 
   <div data-toc></div>
 
   <!-- ============================================================ -->
-  <h2 id="scope">1. What's on the exam</h2>
+  <h2 id="scope">1. What's on the final</h2>
 
-  <div class="box key"><span class="label">Coverage</span>
-    <p>Lecture 21's handwritten note, right after the variances of the named distributions: "<strong>coverage of Exam 2 ends here.</strong>" So Exam 2 runs from <strong>independence (lecture 12)</strong> through <strong>variance (lecture 21)</strong>, which is chapters 2–12 of this guide.</p>
+  <div class="box key"><span class="label">Exam details</span>
+    <p>Lecture 22 gives the date: <strong>Thursday, December 10, 5:30–7:30 p.m.</strong> (location TBA). The final is cumulative. The material after Exam 2 is new to any exam, so this guide gives it the most depth:</p>
     <ul>
-      <li><strong>Chapter 1</strong> reviews conditional probability and Bayes. Lecture 12 opens by recapping them and HO3 Q1–11 drill them, so it's worth an hour even if Exam 1 already tested it.</li>
-      <li><strong>Chapter 13</strong> (joint distributions, Handout 6) is <em>after</em> the cutoff. It's included because HO6 is next in the course.</li>
+      <li><strong>Part IV, several random variables</strong> (lectures 21–25, Handout 6): joint p.m.f.s, conditional expectation, independence of random variables.</li>
+      <li><strong>Part V, continuous random variables</strong> (lectures 25–31, Handouts 7–8): densities and CDFs, the exponential and normal, joint densities over regions, conditioning, covariance.</li>
+      <li><strong>Part VI, Markov chains</strong> (lectures 31–32, Handout 9). The lectures so far stop at periodicity, but Handout 9 already asks about long-run limits and absorption, so chapter 21 covers those as well.</li>
     </ul>
+    <p>Chapters 1–12 are the Exam 2 material, unchanged. Skim them, and redo their handout problems.</p>
   </div>
 
   <div class="box defn"><span class="label">Sources used</span>
-    <p>Lecture slides 12–21 (Jing Lei), including the handwritten annotations, which hold most of the worked solutions; Handouts 3 (conditional probability, Bayes, independence), 4 (discrete distributions), 5 (expectation) and 6 (joint distributions).
-    The handouts have no posted solutions, so every handout answer here was worked out for this guide and checked numerically. Where the lecture solved something, the guide follows its method.</p>
+    <p>Lecture slides 12–32 (Jing Lei), including the handwritten annotations, which hold most of the worked solutions; Handouts 3–9; Homeworks 4–9. The handouts and homeworks have no posted solutions, so every answer here was worked out for this guide and checked numerically. Where a lecture solved something, the guide follows its method. The <a href="homework.html">homework map</a> lists every homework problem with the chapter that works it.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -56,24 +57,43 @@
     <a class="card" href="known-expectations.html"><div class="kicker">Chapter 11 · lectures 20–21</div><h3>Expectations of known distributions</h3><p>p.m.f. matching and the derivative trick; every proof, including the exercises.</p></a>
     <a class="card" href="variance.html"><div class="kicker">Chapter 12 · lecture 21</div><h3>Variance</h3><p>Definition, $V(aX+b)$, the short-cut formula, Jensen; Bin and Pois variances proved.</p></a>
   </div>
-  <h3>Beyond Exam 2, and exam prep</h3>
+  <h3>Part IV: Several random variables</h3>
   <div class="grid3">
-    <a class="card" href="joint-distributions.html"><div class="kicker">Chapter 13 · after the cutoff</div><h3>Joint distributions</h3><p>Joint/marginal/conditional p.m.f.s, indicators, conditioning arguments. All of HO6.</p></a>
-    <a class="card" href="practice.html"><div class="kicker">Exam prep</div><h3>Mixed practice exam</h3><p>13 new problems with stepwise solutions, plus a "name that distribution" drill.</p></a>
+    <a class="card" href="joint-distributions.html"><div class="kicker">Chapter 13 · lectures 21–24</div><h3>Joint distributions</h3><p>Joint, marginal and conditional p.m.f.s; indicators; conditioning arguments. All of HO6.</p></a>
+    <a class="card" href="conditional-expectation.html"><div class="kicker">Chapter 14 · lectures 22–25</div><h3>Conditional expectation &amp; independent r.v.s</h3><p>Multinomial, $\E(X\mid Y)$ as best predictor, towering, factorization, Poisson thinning. HW6–7.</p></a>
+  </div>
+  <h3>Part V: Continuous random variables</h3>
+  <div class="grid3">
+    <a class="card" href="continuous-rvs.html"><div class="kicker">Chapter 15 · lectures 25–26</div><h3>Densities, CDFs, E and V</h3><p>p.d.f. vs CDF, tail formula, the CDF method, inverse-CDF sampling, mixtures. HO7 Q1–4.</p></a>
+    <a class="card" href="exponential-normal.html"><div class="kicker">Chapter 16 · lectures 27–28</div><h3>Uniform, Exponential, Normal</h3><p>Memorylessness, geometric→exponential, standardizing and $\Phi$. HO7 Q5–8.</p></a>
+    <a class="card" href="joint-continuous.html"><div class="kicker">Chapter 17 · lectures 28–29</div><h3>Joint densities &amp; regions</h3><p>Setting up double integrals from a picture; marginals; Buffon; $X/Y$. HO8 Q1–3.</p></a>
+    <a class="card" href="continuous-conditioning.html"><div class="kicker">Chapter 18 · lectures 29–30</div><h3>Conditioning &amp; independence</h3><p>$f_{X|Y}$ as a renormalized slice, total variance, max/min. HO8 Q4–10.</p></a>
+    <a class="card" href="covariance.html"><div class="kicker">Chapter 19 · lecture 31</div><h3>Covariance &amp; correlation</h3><p>Bilinearity, uncorrelated ≠ independent, HG variance, hat problem, $S^2$.</p></a>
+  </div>
+  <h3>Part VI: Markov chains</h3>
+  <div class="grid3">
+    <a class="card" href="markov-chains.html"><div class="kicker">Chapter 20 · lectures 31–32</div><h3>Markov chains</h3><p>Markov property, transition matrices and diagrams, paths, $P^n$. HO9 Q1–10.</p></a>
+    <a class="card" href="markov-long-run.html"><div class="kicker">Chapter 21 · lecture 32 + HO9</div><h3>Classes &amp; long-run behaviour</h3><p>Recurrent/transient, periodicity, stationary distributions, absorption. HO9 Q11–12.</p></a>
+  </div>
+  <h3>Exam prep</h3>
+  <div class="grid3">
+    <a class="card" href="final-practice.html"><div class="kicker">Exam prep</div><h3>Final practice exam</h3><p>New exam-style problems weighted to the post-Exam-2 material, with a timer and self-scoring.</p></a>
+    <a class="card" href="homework.html"><div class="kicker">Exam prep</div><h3>Homework map</h3><p>Every HW4–9 problem: the tool it tests and where it's worked.</p></a>
+    <a class="card" href="practice.html"><div class="kicker">Review</div><h3>Exam 2 practice</h3><p>13 problems on chapters 1–12, plus the "name that distribution" drill.</p></a>
     <a class="card" href="cheatsheet.html"><div class="kicker">Reference</div><h3>Formula sheet</h3><p>Everything on one page, plus a calculator to check your answers.</p></a>
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="plan">3. A two-week plan, and your progress</h2>
+  <h2 id="plan">3. A plan to December 10, and your progress</h2>
 
-  <p>One way to pace it over two weeks. Compress it if you have less time. Each step is roughly a sitting; try each worked problem before opening its steps.</p>
+  <p>One way to pace the two weeks before the final. Compress it if you have less time. Each step is roughly one sitting; try each guided problem before opening its steps.</p>
 
   <div class="viz">
     <div class="viz-title">Figure 1: study checklist (saved in this browser)</div>
-    <svg id="planSvg" viewBox="0 0 640 380" role="img" aria-label="Checklist of study sessions with a progress bar"></svg>
+    <svg id="planSvg" viewBox="0 0 640 470" role="img" aria-label="Checklist of study sessions with a progress bar"></svg>
     <div class="controls"><button class="btn" id="planReset">Clear all ticks</button></div>
     <div class="caption" id="planOut" style="font-family:var(--mono)"></div>
-    <div class="caption">Click a row to tick it off. Ticks are stored only in this browser on this device. What to notice: the plan leaves the last few days for mixed practice and the formula sheet, because recognising which tool to use is what timed exams test.</div>
+    <div class="caption">Click a row to tick it off. Ticks are stored only in this browser on this device. What to notice: the new material comes first, while there is time to go deep, and the last days go to the cumulative review and timed practice, because recognising which tool to use is what timed exams test.</div>
   </div>
 
   <!-- ============================================================ -->
@@ -93,21 +113,23 @@
 document.addEventListener("shellready", () => {
   const svg = document.getElementById("planSvg"), out = document.getElementById("planOut");
   const items = [
-    ["Day 1", "Ch 1: conditional probability & Bayes review (HO3 Q1–11)"],
-    ["Day 2", "Ch 2–3: independence, conditional independence (HO3 Q12–16)"],
-    ["Day 3", "Ch 4: random variables, p.m.f.s, functions of X"],
-    ["Day 4", "Ch 5–6: binomial, geometric, NB (HO4 Q1–3)"],
-    ["Day 5", "Ch 7–8: hypergeometric, Poisson (HO4 Q4–6)"],
-    ["Day 6", "Ch 9: choosing distributions (HO4 Q7–9) + flash-card drill"],
-    ["Day 7", "Ch 10: expectation (all of HO5)"],
-    ["Day 8", "Ch 11: expectations of named distributions; redo the proofs yourself"],
-    ["Day 9", "Ch 12: variance; prove Bin & Pois variances from memory"],
-    ["Day 10", "Redo every handout problem cold (HO3–HO5)"],
-    ["Day 11", "Mixed practice exam, timed"],
-    ["Day 12", "Revisit the chapters behind any practice misses"],
-    ["Day 13", "Formula sheet: write your own from memory, then compare"],
+    ["Nov 26", "Ch 13–14: joint p.m.f.s, conditional expectation, independence (HO6, HW6–7)"],
+    ["Nov 27", "Ch 15: densities, CDFs, CDF method (HO7 Q1–4, HW8 Q1a/3/4)"],
+    ["Nov 28", "Ch 16: exponential & normal (HO7 Q5–8, HW8 Q2)"],
+    ["Nov 29", "Ch 17: joint densities and regions (HO8 Q1–3, HW8 Q5–7, HW9 Q3/9)"],
+    ["Nov 30", "Ch 18: conditioning, total variance, max/min (HO8 Q4–10, HW9 Q4/5/8)"],
+    ["Dec 1", "Ch 19: covariance & correlation (HW9 Q1–2)"],
+    ["Dec 2", "Ch 20: building Markov chains, P^n (HO9 Q1–10)"],
+    ["Dec 3", "Ch 21: classification, steady state, absorption (HO9 Q11–12)"],
+    ["Dec 4", "Redo HW7–9 cold using the homework map"],
+    ["Dec 5", "Cumulative review: ch 1–12 key boxes + Exam 2 practice"],
+    ["Dec 6", "Redo HW4–6 and HO3–5 misses"],
+    ["Dec 7", "Final practice exam, timed (2 hours)"],
+    ["Dec 8", "Revisit the chapters behind any practice misses"],
+    ["Dec 9", "Formula sheet: write your own from memory, then compare"],
+    ["Dec 10", "Light review; exam 5:30–7:30 p.m."],
   ];
-  const key = "36225-plan";
+  const key = "36225-final-plan";
   let done = new Set();
   try { const s = localStorage.getItem(key); if (s) done = new Set(JSON.parse(s)); } catch (e) {}
   const save = () => { try { localStorage.setItem(key, JSON.stringify([...done])); } catch (e) {} };

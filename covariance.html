@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Covariance &amp; Correlation · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="covariance">
+<main>
+
+  <div class="eyebrow">Part V · Chapter 19 · Lecture 31 · HW6 Q7, HW7 Q7, HW9 Q1, Q2, Q9</div>
+  <h1>Covariance &amp; correlation: how two random variables move together</h1>
+  <p class="subtitle">Covariance is the missing piece in the variance of a sum. This chapter defines it, proves the short-cut formula and bilinearity (both "exercise" on the slide), works through why zero covariance doesn't mean independence (the unit disc), derives the hypergeometric variance the lecture left as "remaining: exercise!", and proves $-1\le\operatorname{corr}\le1$. Five homework problems are walked through along the way.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="motivation">1. Why we need it: the variance of a sum</h2>
+
+  <p>You already know $\E(X+Y) = \E X+\E Y$ <em>always</em>, and (chapter 14) $V(X+Y) = V(X)+V(Y)$ <em>when $X\perp\!\!\!\perp Y$</em>. What about when they're dependent? Expand the square:</p>
+  $$ V(X+Y) = \E\big[\big((X-\E X)+(Y-\E Y)\big)^2\big] = V(X)+V(Y)+2\,\underbrace{\E\big[(X-\E X)(Y-\E Y)\big]}_{\text{the cross term}}. $$
+  <p>That cross term is the covariance. It's exactly the thing that tells you whether adding $Y$ to $X$ amplifies the randomness (they tend to be big together) or cancels it (one tends to be big when the other is small).</p>
+
+  <div class="box analogy"><span class="label">Analogy</span>
+    <p>Two people carrying a table. If they stumble <em>together</em> (positively associated), the table lurches a lot: the variance of the total adds up and then some. If one dips whenever the other rises (negatively associated), the wobbles cancel and the table stays level. If they stumble independently, the wobbles just add. Covariance measures which of these is happening. Where the analogy breaks: covariance only detects the <em>linear</em> part of "together", as section 4 shows.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="definition">2. Definition, the quadrant picture, and the short-cut</h2>
+
+  <div class="box defn"><span class="label">Covariance (lecture 31)</span>
+    <p>For random variables $X, Y$ on the same experiment, discrete <strong>or</strong> continuous,</p>
+    $$ \operatorname{cov}(X,Y) = \E\big[(X-\E X)(Y-\E Y)\big]. $$
+    <p>In words: centre each variable at its mean, multiply the two deviations, and average the product. $\operatorname{cov}(X,X) = \E[(X-\E X)^2] = V(X)$, so variance is the special case of a variable with itself.</p>
+    <ul>
+      <li>$\operatorname{cov}(X,Y) &gt; 0$: $X, Y$ are <strong>positively correlated</strong> (above-average $X$ tends to come with above-average $Y$).</li>
+      <li>$\operatorname{cov}(X,Y) &lt; 0$: <strong>negatively correlated</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="box intuition"><span class="label">The quadrant picture</span>
+    <p>Draw a cross through the point $(\E X, \E Y)$. In the top-right and bottom-left quadrants both deviations have the same sign, so the product $(X-\E X)(Y-\E Y)$ is <strong>positive</strong>. In the other two it's <strong>negative</strong>. Covariance is the probability-weighted average of these products: it asks which pair of quadrants carries more mass, weighted by how far out the points are.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: quadrant products and sample covariance</div>
+    <svg id="scSvg" viewBox="0 0 640 380" role="img" aria-label="Scatter plot of 300 points with a cross at the means; points coloured by the sign of the product of deviations"></svg>
+    <div class="controls">
+      <label>Shape
+        <select id="scMode">
+          <option value="lin" selected>linear: Y = ρX + noise</option>
+          <option value="par">parabola: Y = X² − 1 + noise</option>
+          <option value="circ">circle: points on a ring</option>
+        </select></label>
+      <label><span id="scLab">ρ</span> <input type="range" id="scR" min="-1" max="1" step="0.05" value="0.6"> <output id="scRo">0.60</output></label>
+      <button class="btn" id="scGo">New sample</button>
+    </div>
+    <div class="caption" id="scOut" style="font-family:var(--mono)"></div>
+    <div class="caption">300 simulated points. Teal points have a positive product $(x-\bar x)(y-\bar y)$, rose points a negative one; the dashed cross sits at the sample means. The readout counts each colour and computes the sample covariance and correlation. What to try: in linear mode drag ρ to ±1 and the cloud collapses onto a line with correlation ±1. Then switch to <em>parabola</em> or <em>circle</em>: $Y$ is obviously a function of (or tied to) $X$, yet the positive and negative products cancel and the correlation hovers near 0 from sample to sample. That's section 4 in a picture.</div>
+  </div>
+
+  <div class="box proof"><span class="label">Short-cut formula (slide says "Proof: exercise!")</span>
+    <p>$\operatorname{cov}(X,Y) = \E(XY)-\E X\,\E Y.$</p>
+    <p>Write $\mu_X = \E X$, $\mu_Y = \E Y$ (non-random numbers). Expand the product and use linearity of $\E$:</p>
+    $$ \begin{aligned}\E[(X-\mu_X)(Y-\mu_Y)] &amp;= \E[XY-\mu_Y X-\mu_X Y+\mu_X\mu_Y]\\ &amp;= \E(XY)-\mu_Y\E X-\mu_X\E Y+\mu_X\mu_Y\\ &amp;= \E(XY)-\mu_X\mu_Y-\mu_X\mu_Y+\mu_X\mu_Y = \E(XY)-\mu_X\mu_Y.\end{aligned} $$
+    <p>Setting $Y = X$ recovers chapter 12's $V(X) = \E(X^2)-(\E X)^2$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>A 2×2 joint p.m.f.</div>
+    <div class="g-body"><p>$X, Y\in\{0,1\}$ with $p_{X,Y}(0,0) = 0.4$, $p_{X,Y}(0,1) = 0.1$, $p_{X,Y}(1,0) = 0.1$, $p_{X,Y}(1,1) = 0.4$. Find $\operatorname{cov}(X,Y)$ and $V(X+Y)$.</p></div>
+    <details class="step"><summary>Step 1: what's being asked, and which formula?</summary><div><p>A covariance from a table. The short-cut needs three numbers: $\E X$, $\E Y$, $\E(XY)$. Then $V(X+Y) = V(X)+V(Y)+2\operatorname{cov}$.</p></div></details>
+    <details class="step"><summary>Step 2: the three expectations</summary><div><p>Marginals: $P(X=1) = 0.1+0.4 = 0.5$, likewise $P(Y=1) = 0.5$. So $\E X = \E Y = 0.5$. $XY = 1$ only at $(1,1)$, so $\E(XY) = 0.4$.</p></div></details>
+    <details class="step"><summary>Step 3: covariance and variance of the sum</summary><div><p>$\operatorname{cov} = 0.4-0.5\cdot0.5 = 0.15$. Each is Bernoulli(0.5), so $V(X) = V(Y) = 0.25$, and $V(X+Y) = 0.25+0.25+2(0.15) = 0.8$. Had they been independent it would be $0.5$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Mass piled on the diagonal $(0,0), (1,1)$ means positive covariance, and positive covariance inflates the variance of the sum. The test is whether you remember the $2\operatorname{cov}$ term.</p></div></details>
+  </div>
+
+  <h3>A continuous example: the integral version</h3>
+  <p>Nothing changes for densities except sums become integrals: $\E(XY) = \iint xy\,f_{X,Y}(x,y)\,dx\,dy$. The only real difficulty is the limits, which come from the region where the density is positive (chapter 17).</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q9 (extended)</span>Covariance on a triangle</div>
+    <div class="g-body"><p>$f_{X,Y}(x,y) = cx$ for $0\le y\le x\le1$, and 0 otherwise. HW9 asks you to draw the region, decide whether $X, Y$ can be independent, show $c = 3$ and show $f_Y(y) = \tfrac32(1-y^2)$ on $[0,1]$. Do that, then go further: find $\operatorname{cov}(X,Y)$ and $\operatorname{corr}(X,Y)$.</p></div>
+    <details class="step"><summary>Step 1: the region, and the independence question</summary><div><p>The region is the triangle under the diagonal $y = x$, with corners $(0,0), (1,0), (1,1)$. It is <strong>not a rectangle</strong>: at $x = 0.2$, $Y$ can only be in $[0, 0.2]$, so learning $X$ changes the possible values of $Y$. They can't be independent. (If they were, $f_{X,Y} = f_Xf_Y$ would be positive on the whole product of the two ranges, the full square.)</p></div></details>
+    <details class="step"><summary>Step 2: $c$ and the marginals</summary><div><p>$\int_0^1\!\int_0^x cx\,dy\,dx = \int_0^1 cx^2\,dx = c/3 = 1$, so $c = 3$.<br>
+      $f_X(x) = \int_0^x 3x\,dy = 3x^2$ on $[0,1]$. $f_Y(y) = \int_y^1 3x\,dx = \tfrac32(1-y^2)$ on $[0,1]$: note the inner limits run from $x = y$ to $x = 1$.</p></div></details>
+    <details class="step"><summary>Step 3: means and second moments</summary><div><p>$\E X = \int_0^1 x\cdot3x^2dx = 3/4$, $\E X^2 = 3/5$, so $V(X) = 3/5-9/16 = 3/80$.<br>
+      $\E Y = \tfrac32\int_0^1(y-y^3)dy = \tfrac32\cdot\tfrac14 = 3/8$, $\E Y^2 = \tfrac32(\tfrac13-\tfrac15) = 1/5$, so $V(Y) = 1/5-9/64 = 19/320$.</p></div></details>
+    <details class="step"><summary>Step 4: $\E(XY)$, covariance, correlation</summary><div><p>$\E(XY) = \int_0^1\!\int_0^x xy\cdot3x\,dy\,dx = \int_0^1 3x^2\cdot\frac{x^2}{2}dx = \frac{3}{10}$.<br>
+      $\operatorname{cov} = \frac3{10}-\frac34\cdot\frac38 = \frac{48-45}{160} = \frac{3}{160}\approx0.01875$. (A 400,000-point Monte Carlo run gave 0.0188.)<br>
+      $\operatorname{corr} = \dfrac{3/160}{\sqrt{(3/80)(19/320)}}\approx0.397$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Positive: a large $X$ raises the ceiling on $Y$. The skill tested is getting the inner limit right ($y$ from 0 to $x$), the same skill as the marginal.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="independence">3. Independence implies zero covariance</h2>
+
+  <div class="box key"><span class="label">Theorem</span>
+    <p>If $X\perp\!\!\!\perp Y$, then $\operatorname{cov}(X,Y) = 0$.</p>
+  </div>
+  <div class="box proof"><span class="label">Proof</span>
+    <p>By the factorization theorem (chapters 14 and 18), independence gives $\E[f(X)g(Y)] = \E f(X)\,\E g(Y)$ for any $f, g$. Take $f(x) = x$, $g(y) = y$: $\E(XY) = \E X\,\E Y$. The short-cut formula then gives $\operatorname{cov} = 0$.</p>
+    <p>For the discrete case directly: $\E(XY) = \sum_{x,y}xy\,p_X(x)p_Y(y) = \big(\sum_x x\,p_X(x)\big)\big(\sum_y y\,p_Y(y)\big)$.</p>
+  </div>
+
+  <p>This is why $V(X+Y) = V(X)+V(Y)$ for independent variables: the cross term vanishes.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="converse-false">4. …but zero covariance does not imply independence</h2>
+
+  <p>Covariance is a single number. Independence is a statement about <em>every</em> pair $(x, y)$. One number can't carry that much information, so the converse fails. The slide's counterexample is the unit disc; here's a simpler discrete one first.</p>
+
+  <div class="box example"><span class="label">Discrete counterexample</span>
+    <p>$X$ uniform on $\{-1,0,1\}$, $Y = X^2$. $Y$ is completely determined by $X$, so they're as dependent as can be: $P(Y=0\mid X=0) = 1\ne P(Y=0) = 1/3$.</p>
+    <p>But $\E X = 0$ and $\E(XY) = \E(X^3) = \frac13(-1+0+1) = 0$, so $\operatorname{cov}(X,Y) = 0-0\cdot\E Y = 0$.</p>
+    <p>The positive deviations at $x = 1$ cancel the negative ones at $x = -1$: the relationship is a "U", not a line.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 31</span>The unit disc, worked fully</div>
+    <div class="g-body"><p>$(X,Y)$ is uniform on the unit disc $\{x^2+y^2\le1\}$, so $f_{X,Y}(x,y) = 1/\pi$ there and 0 outside. Show $\operatorname{cov}(X,Y) = 0$ but $X, Y$ are not independent.</p></div>
+    <details class="step"><summary>Step 1: what has to be shown?</summary><div><p>Two separate facts: (i) $\E(XY) = \E X\,\E Y$; (ii) $f_{X,Y}(x,y)\ne f_X(x)f_Y(y)$ somewhere.</p></div></details>
+    <details class="step"><summary>Step 2: covariance by symmetry</summary><div><p>The reflection $(x,y)\mapsto(-x,y)$ maps the disc to itself and keeps the density, so $(-X, Y)$ has the same distribution as $(X, Y)$. Hence $\E X = \E(-X)$, forcing $\E X = 0$; likewise $\E Y = 0$. And $\E(XY) = \E(-XY)$, so $\E(XY) = 0$. Therefore $\operatorname{cov} = 0-0 = 0$.</p></div></details>
+    <details class="step"><summary>Step 3: not independent (the lecture's argument)</summary><div><p>The marginal is $f_X(x) = \int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}\frac1\pi dy = \frac2\pi\sqrt{1-x^2}$ on $[-1,1]$, and $f_Y$ is the same by symmetry. At $(0.9, 0.9)$: $0.81+0.81 &gt; 1$, so the point is outside the disc and $f_{X,Y}(0.9,0.9) = 0$. But $f_X(0.9) = f_Y(0.9) = \frac2\pi\sqrt{0.19}\approx0.2775 &gt; 0$, so $f_X(0.9)f_Y(0.9) &gt; 0$. The factorization fails.</p></div></details>
+    <details class="step"><summary>Step 4: a second way to see it</summary><div><p>Knowing $X$ is near $\pm1$ squeezes $Y$ near 0. So $X^2$ and $Y^2$ should be <em>negatively</em> related. In polar coordinates, $\E X^2 = \E Y^2 = 1/4$ and $\E(X^2Y^2) = \frac1\pi\int_0^{2\pi}\!\!\int_0^1 r^5\cos^2\theta\sin^2\theta\,dr\,d\theta = \frac1\pi\cdot\frac16\cdot\frac\pi4 = \frac1{24}$. So $\operatorname{cov}(X^2,Y^2) = \frac1{24}-\frac1{16} = -\frac1{48}\ne0$. If $X\perp\!\!\!\perp Y$, then $X^2\perp\!\!\!\perp Y^2$ and this would be 0.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>To prove dependence for continuous variables, find <strong>one</strong> point (really, a small region) where the joint density is 0 but both marginals are positive. A non-rectangular support always gives you one.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">Special case: jointly normal</span>
+    <p>If $(X,Y)$ is <strong>jointly normal</strong> (bivariate normal), then $\operatorname{cov}(X,Y) = 0\iff X\perp\!\!\!\perp Y$. The lecture states this without proof. The fine print: <em>jointly</em> normal is stronger than "$X$ is normal and $Y$ is normal". Both marginals being normal isn't enough.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">You compute $\operatorname{cov}(X,Y) = 0$ for two random variables. What can you conclude?</div>
+    <button class="opt">$X$ and $Y$ are independent.</button>
+    <button class="opt">$Y$ is not a function of $X$.</button>
+    <button class="opt">$V(X+Y) = V(X)+V(Y)$, and nothing about independence.</button>
+    <button class="opt">$\E(X\mid Y) = \E X$.</button>
+    <div class="why"><strong>Why:</strong> zero covariance kills the cross term, so variances add. The first option is the classic converse error. The second is refuted by $Y = X^2$ with symmetric $X$. The last is a property of independence (it's stronger than uncorrelated: it implies cov = 0, not the other way round).</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="bilinearity">5. Bilinearity and the variance of a sum</h2>
+
+  <div class="box defn"><span class="label">Bilinearity (lecture 31)</span>
+    $$ \operatorname{cov}\Big(\sum_{i=1}^n a_iX_i + a_0,\ \sum_{j=1}^m b_jY_j + b_0\Big) = \sum_{i=1}^n\sum_{j=1}^m a_ib_j\operatorname{cov}(X_i,Y_j). $$
+    <p>The $a_i, b_j$ are non-random constants. The handwritten $+a_0$, $+b_0$ say that adding constants doesn't change covariance (shifting moves the mean along with the variable).</p>
+  </div>
+  <div class="box proof"><span class="label">Proof (slide: "use short-cut formula! (exercise)")</span>
+    <p>Let $U = \sum_i a_iX_i+a_0$ and $W = \sum_j b_jY_j+b_0$. By linearity of $\E$:</p>
+    $$ \E(UW) = \sum_{i,j}a_ib_j\E(X_iY_j) + a_0\sum_j b_j\E Y_j + b_0\sum_i a_i\E X_i + a_0b_0, $$
+    $$ \E U\,\E W = \Big(\sum_i a_i\E X_i+a_0\Big)\Big(\sum_j b_j\E Y_j+b_0\Big) = \sum_{i,j}a_ib_j\E X_i\E Y_j + a_0\sum_j b_j\E Y_j + b_0\sum_i a_i\E X_i + a_0b_0. $$
+    <p>Subtract: every term containing $a_0$ or $b_0$ cancels, leaving $\sum_{i,j}a_ib_j\big(\E(X_iY_j)-\E X_i\E Y_j\big) = \sum_{i,j}a_ib_j\operatorname{cov}(X_i,Y_j)$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Consequence: variance of a linear combination</span>
+    <p>Take $W = U$, i.e. $Y_j = X_j$ and $b_j = a_j$:</p>
+    $$ V\Big(\sum_{i=1}^n a_iX_i\Big) = \sum_{i=1}^n\sum_{j=1}^n a_ia_j\operatorname{cov}(X_i,X_j) = \sum_{i=1}^n a_i^2V(X_i) + 2\!\!\sum_{1\le i&lt;j\le n}\!\! a_ia_j\operatorname{cov}(X_i,X_j). $$
+    <p>The diagonal terms ($i = j$) are variances. The off-diagonal terms come in pairs $(i,j), (j,i)$, hence the 2. Equivalently, $\sum_{i\ne j}$ without the 2, which is the form HW9's hint uses.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li>$V(X-Y) = V(X)+V(Y)-2\operatorname{cov}(X,Y)$. The variances still <strong>add</strong> (it's $(-1)^2 = 1$); only the cross term flips sign. Writing $V(X)-V(Y)$ can give a negative "variance".</li>
+      <li>$\operatorname{cov}(aX, bY) = ab\operatorname{cov}(X,Y)$, but $V(aX) = a^2V(X)$: the "square" in variance is really "$a$ from each slot".</li>
+      <li>Forgetting that there are $n(n-1)$ ordered off-diagonal pairs, i.e. $\binom n2$ unordered ones. Section 6 depends on this count.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q2</span>The hat problem: the variance is also 1</div>
+    <div class="g-body"><p>$n\ge2$ people throw their hats into a basket; the hats are shuffled and each person takes one at random (all $n!$ assignments equally likely). $X$ = number of people who get their own hat back. Lecture showed $\E X = 1$ for all $n$. Show $V(X) = 1$ for all $n$. Hint: $V(\sum X_i) = \sum V(X_i)+\sum_{i\ne j}\operatorname{cov}(X_i,X_j)$.</p></div>
+    <details class="step"><summary>Step 1: what's being asked?</summary><div><p>A variance of a count. Write the count as a sum of indicators: $X_i = 1$ if person $i$ gets their own hat, so $X = \sum_{i=1}^n X_i$. The $X_i$ are <strong>not</strong> independent (if persons 1 to $n-1$ all match, person $n$ must too), so we need the covariances.</p></div></details>
+    <details class="step"><summary>Step 2: the diagonal terms</summary><div><p>$P(X_i = 1) = 1/n$ (person $i$'s hat is equally likely to be any of the $n$). So $X_i\sim$ Bernoulli$(1/n)$ and $V(X_i) = \frac1n(1-\frac1n)$. Summing $n$ of them: $\sum_iV(X_i) = 1-\frac1n$.</p></div></details>
+    <details class="step"><summary>Step 3: one covariance</summary><div><p>For $i\ne j$, $X_iX_j = 1$ iff both match. $P(X_i = 1, X_j = 1) = \frac1n\cdot\frac1{n-1}$: person $i$ gets their hat, then person $j$ must pick theirs from the remaining $n-1$. So</p>
+      $$ \operatorname{cov}(X_i,X_j) = \frac{1}{n(n-1)}-\frac1{n^2} = \frac{n-(n-1)}{n^2(n-1)} = \frac{1}{n^2(n-1)}. $$
+      <p>It's positive: one match makes another slightly more likely, because it removes a wrong hat from the pool.</p></div></details>
+    <details class="step"><summary>Step 4: add them up</summary><div><p>There are $n(n-1)$ ordered pairs $i\ne j$:</p>
+      $$ V(X) = \Big(1-\frac1n\Big) + n(n-1)\cdot\frac1{n^2(n-1)} = 1-\frac1n+\frac1n = 1. $$
+      <p>(Checked exactly in Python for $n = 2, 3, 5, 10$.)</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Indicator decomposition works for variances too, as long as you include the covariances. Mean 1 and variance 1 is the signature of Poisson(1), which is the limiting distribution of $X$ as $n\to\infty$. The test is counting the $n(n-1)$ pairs correctly.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: hat-problem simulator</div>
+    <svg id="hatSvg" viewBox="0 0 640 300" role="img" aria-label="Histogram of the number of matches in random hat assignments, with Poisson(1) probabilities overlaid"></svg>
+    <div class="controls">
+      <label>People n <input type="range" id="hatN" min="2" max="60" step="1" value="5"> <output id="hatNo">5</output></label>
+      <button class="btn" id="hatGo">Reshuffle 20,000 times</button>
+    </div>
+    <div class="caption" id="hatOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Bars: simulated distribution of the number of matches over 20,000 random permutations. Gold dots: Poisson(1) probabilities. What to try: at $n = 2$ the only possibilities are 0 or 2 matches (exactly 1 is impossible), yet the simulated mean and variance still come out near 1. Raise $n$ and the bars settle onto the Poisson(1) dots while mean and variance stay near 1.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hypergeometric">6. Application: the hypergeometric variance</h2>
+
+  <p>Chapter 7 used $\E X = n\frac{r}{r+b}$ for $X\sim\mathrm{HG}(r,b,n)$, the number of red balls in $n$ draws <em>without replacement</em> from $r$ red and $b$ blue. Lecture 31 sets up the variance and leaves "remaining: exercise!". Here it is.</p>
+
+  <div class="box proof"><span class="label">Derivation</span>
+    <p>Let $N = r+b$ and $X_i = 1$ if the $i$-th draw is red, so $X = \sum_{i=1}^n X_i$.</p>
+    <p><strong>Diagonal.</strong> By symmetry each draw is equally likely to be any ball, so $X_i\sim$ Bernoulli$(\frac rN)$: $\E X_i = \frac rN$ and $V(X_i) = \frac rN\cdot\frac bN = \frac{rb}{N^2}$.</p>
+    <p><strong>Off-diagonal.</strong> $P(X_2 = 1\mid X_1 = 1) = \frac{r-1}{N-1}$ (one red gone), and by the lecture's "symmetric!" note the same holds for any pair $i\ne j$. So</p>
+    $$ \operatorname{cov}(X_i,X_j) = \frac rN\cdot\frac{r-1}{N-1}-\Big(\frac rN\Big)^2 = \frac rN\Big(\frac{r-1}{N-1}-\frac rN\Big) = \frac rN\cdot\frac{N(r-1)-r(N-1)}{N(N-1)} = -\frac{rb}{N^2(N-1)}, $$
+    <p>using $N(r-1)-r(N-1) = r-N = -b$. It's <strong>negative</strong>, as the lecture marks "&lt; 0": drawing a red leaves fewer reds for later.</p>
+    <p><strong>Assemble</strong> with $n$ diagonal terms and $n(n-1)$ ordered pairs:</p>
+    $$ V(X) = n\frac{rb}{N^2} - n(n-1)\frac{rb}{N^2(N-1)} = n\frac{rb}{N^2}\Big(1-\frac{n-1}{N-1}\Big) = \underbrace{n\cdot\frac rN\cdot\frac bN}_{\text{binomial variance}}\cdot\underbrace{\frac{N-n}{N-1}}_{\text{finite-population correction}}. $$
+  </div>
+
+  <div class="box intuition"><span class="label">Reading the formula</span>
+    <p>Without replacement is binomial with $p = r/N$, shrunk by $\frac{N-n}{N-1}\le1$. The shrink comes entirely from the negative covariances: each draw partly cancels the others. At $n = 1$ there are no pairs and the factor is 1. At $n = N$ you take every ball, $X = r$ for sure, and the factor is 0. When $N$ is huge compared with $n$ the factor is ≈ 1, which is why HG ≈ binomial (chapter 7).</p>
+    <p>Check: $r = b = 5$, $n = 4$: formula gives $4\cdot\frac12\cdot\frac12\cdot\frac69 = \frac23$; computing directly from the HG p.m.f. also gives $\frac23$, versus binomial variance 1.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: with vs without replacement</div>
+    <svg id="hgSvg" viewBox="0 0 640 300" role="img" aria-label="Variance of the number of red balls as the sample size n grows, for sampling with and without replacement"></svg>
+    <div class="controls">
+      <label>Red r <input type="range" id="hgR" min="1" max="40" step="1" value="6"> <output id="hgRo">6</output></label>
+      <label>Blue b <input type="range" id="hgB" min="1" max="40" step="1" value="14"> <output id="hgBo">14</output></label>
+    </div>
+    <div class="caption" id="hgOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Both curves are exact formulas, plotted for every sample size $n = 0, \dots, N$. Accent: binomial variance $np(1-p)$ (with replacement). Teal: hypergeometric variance (without replacement). What to try: the teal curve peaks near $n = N/2$ and comes back down to exactly 0 at $n = N$, while the binomial curve keeps climbing; the gap between them is the summed negative covariances. Make $r$ and $b$ large and the two curves agree for small $n$.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q7 (+ extension)</span>Objects chosen by A and B</div>
+    <div class="g-body"><p>A and B each choose 3 of the same 10 objects at random, independently of each other. $X$ = number chosen by both, $Y$ = number chosen by neither, $W$ = number chosen by exactly one. HW6 asks: (a) show $\E[X+Y+W] = 10$; (b) $\E X = 9/10$; (c) $\E Y = 49/10$; (d) $\E W$. <strong>Extension:</strong> find $V(X)$ with indicator covariances, then check it a second way.</p></div>
+    <details class="step"><summary>Step 1: (a)–(d), linearity</summary><div><p>(a) Each object is in exactly one of the three categories, so $X+Y+W = 10$ always, and so is its expectation.<br>
+      (b) $X_i = 1$ if both choose object $i$. A picks $i$ with probability $3/10$, B independently also, so $P(X_i = 1) = 0.09$ and $\E X = 10(0.09) = 0.9$.<br>
+      (c) $Y_i = 1$ if neither does: $(7/10)^2 = 0.49$, so $\E Y = 4.9$.<br>
+      (d) $\E W = 10-0.9-4.9 = 4.2$.</p></div></details>
+    <details class="step"><summary>Step 2: extension, one covariance</summary><div><p>$X_iX_j = 1$ iff both A and B chose both $i$ and $j$. $P(\text{A chooses } i \text{ and } j) = \binom81/\binom{10}3 = 8/120 = 1/15$, and the same for B, independently. So $P(X_iX_j = 1) = 1/225$, and</p>
+      $$ \operatorname{cov}(X_i,X_j) = \frac1{225}-(0.09)^2 = -\frac{329}{90000}. $$
+      <p>Negative: choosing $i$ uses up one of only 3 picks.</p></div></details>
+    <details class="step"><summary>Step 3: assemble $V(X)$</summary><div><p>$V(X) = 10(0.09)(0.91) + 90\cdot\left(-\frac{329}{90000}\right) = 0.819-0.329 = 0.49$.</p></div></details>
+    <details class="step"><summary>Step 4: check another way</summary><div><p>Fix A's 3 objects. B's overlap with them is the number of "A-objects" in 3 draws without replacement from 3 A-objects and 7 others: $X\sim\mathrm{HG}(3,7,3)$. Section 6's formula: $3\cdot\frac3{10}\cdot\frac7{10}\cdot\frac{10-3}{10-1} = 0.49$. ✓</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Same indicator decomposition for the mean and the variance; the variance just needs $\binom{10}2$ pairs worth of covariances. Spotting a hidden hypergeometric is the faster route on an exam.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="sample-variance">7. Why the sample variance divides by n − 1</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW9 Q1</span>$\E[S_n^2] = \sigma^2$</div>
+    <div class="g-body"><p>$X_1,\dots,X_n$ are independent with $\E X_i = \mu$ and $V(X_i) = \sigma^2$. The sample mean is $\bar X_n = \frac1n\sum X_i$ and the sample variance is $S_n^2 = \frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X_n)^2$. Show $\E[S_n^2] = \sigma^2$. You may use $V(\bar X_n) = \sigma^2/n$.</p></div>
+    <details class="step"><summary>Step 1: what's being asked?</summary><div><p>Show $\E\big[\sum(X_i-\bar X_n)^2\big] = (n-1)\sigma^2$, i.e. explain the $n-1$. The tool is "$\E(Z^2) = V(Z)+(\E Z)^2$" applied to the right $Z$.</p></div></details>
+    <details class="step"><summary>Step 2: an algebraic identity</summary><div><p>Expand, using $\sum X_i = n\bar X_n$:</p>
+      $$ \sum_i(X_i-\bar X_n)^2 = \sum_iX_i^2 - 2\bar X_n\sum_iX_i + n\bar X_n^2 = \sum_iX_i^2 - n\bar X_n^2. $$</div></details>
+    <details class="step"><summary>Step 3: take expectations</summary><div><p>$\E X_i^2 = V(X_i)+(\E X_i)^2 = \sigma^2+\mu^2$. $\E\bar X_n^2 = V(\bar X_n)+(\E\bar X_n)^2 = \frac{\sigma^2}n+\mu^2$. So</p>
+      $$ \E\Big[\sum_i(X_i-\bar X_n)^2\Big] = n(\sigma^2+\mu^2) - n\Big(\frac{\sigma^2}{n}+\mu^2\Big) = (n-1)\sigma^2. $$
+      <p>Divide by $n-1$. Done.</p></div></details>
+    <details class="step"><summary>Step 4: where independence was used, and the covariance view</summary><div><p>Only in $V(\bar X_n) = \sigma^2/n$, which is section 5's formula with all covariances 0: $V(\frac1n\sum X_i) = \frac1{n^2}\cdot n\sigma^2$.<br>
+      Intuition for $n-1$: each $X_i$ is measured against $\bar X_n$, which contains $X_i$ itself. $\operatorname{cov}(X_i,\bar X_n) = \frac1n\sigma^2 &gt; 0$, so deviations from $\bar X_n$ are systematically smaller than deviations from the true $\mu$. Dividing by $n$ would underestimate $\sigma^2$ by the factor $\frac{n-1}{n}$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Tests $\E(Z^2) = V(Z)+(\E Z)^2$ and $V(\bar X_n) = \sigma^2/n$, two of the most-used facts in the course.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="correlation">8. The correlation coefficient</h2>
+
+  <p>Covariance has units ("dollars × hours") and scales with them: measure $X$ in cents instead of dollars and the covariance becomes 100 times larger with nothing real changing. To measure the <em>strength</em> of a linear association we standardize.</p>
+
+  <div class="box defn"><span class="label">Correlation (lecture 31)</span>
+    $$ \operatorname{corr}(X,Y) = \frac{\operatorname{cov}(X,Y)}{\sqrt{V(X)\,V(Y)}} = \operatorname{cov}\Big(\frac{X}{\sqrt{V(X)}},\ \frac{Y}{\sqrt{V(Y)}}\Big). $$
+    <p>Unit-free (units cancel top and bottom). Unchanged by $X\to aX+b$ with $a &gt; 0$; sign flips if $a &lt; 0$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Theorem</span>
+    <p>$-1\le\operatorname{corr}(X,Y)\le1$, with equality if and only if $Y = aX+b$ for non-random $a, b$ (with probability 1). $a &gt; 0$ gives $+1$; $a &lt; 0$ gives $-1$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof of the bounds</span>
+    <p>Write $\sigma_X = \sqrt{V(X)}$, $\sigma_Y = \sqrt{V(Y)}$, $\rho = \operatorname{corr}(X,Y)$. Variances are never negative, so by section 5,</p>
+    $$ 0\le V\Big(\frac X{\sigma_X}\pm\frac Y{\sigma_Y}\Big) = \frac{V(X)}{\sigma_X^2}+\frac{V(Y)}{\sigma_Y^2}\pm\frac{2\operatorname{cov}(X,Y)}{\sigma_X\sigma_Y} = 2\pm2\rho. $$
+    <p>The "+" sign gives $\rho\ge-1$, the "−" sign gives $\rho\le1$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Equality, both directions</span>
+    <p><strong>"If"</strong> (lecture: exercise). Suppose $Y = aX+b$, $a\ne0$. Then $\operatorname{cov}(X,Y) = a\operatorname{cov}(X,X) = aV(X)$ by bilinearity (the $b$ drops out), and $V(Y) = a^2V(X)$. So $\rho = \dfrac{aV(X)}{\sqrt{V(X)\cdot a^2V(X)}} = \dfrac{a}{|a|} = \pm1$.</p>
+    <p><strong>"Only if"</strong> (lecture: exercise *). Suppose $\rho = 1$. The proof above gives $V\big(\frac X{\sigma_X}-\frac Y{\sigma_Y}\big) = 2-2 = 0$. A random variable with zero variance equals its mean with probability 1 (since $\E[(Z-\E Z)^2] = 0$ with a non-negative integrand). So $\frac X{\sigma_X}-\frac Y{\sigma_Y} = c$, i.e. $Y = \frac{\sigma_Y}{\sigma_X}X - c\sigma_Y$: linear with positive slope. For $\rho = -1$ use the "+" combination and get a negative slope.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li>$\rho = 0.9$ doesn't mean "$Y$ is 90% determined by $X$", and $\rho = 0$ doesn't mean "no relationship" (Figure 1's parabola).</li>
+      <li>Correlation is <em>linear</em> association: $Y = X^2$ on $X\ge0$ has $\rho$ close to but below 1, even though $Y$ is a function of $X$.</li>
+      <li>Leaving units on a correlation, or reporting a value outside $[-1,1]$, means an arithmetic error. Use it as a sanity check.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW7 Q7 (+ extension)</span>$Y = 2.5X^2$: uncorrelated or not?</div>
+    <div class="g-body"><p>$X$ takes values $-2,-1,0,1,2,3$ with probabilities $\frac2{15},\frac2{15},\frac13,\frac2{15},\frac2{15},\frac2{15}$, and $Y = 2.5X^2$. HW7 asks for $\E X$, $V(X)$, the distribution of $Y$, $\E Y$ and $V(Y)$. <strong>Extension:</strong> compute $\operatorname{cov}(X,Y)$ and $\operatorname{corr}(X,Y)$. Does the $Y = X^2$ counterexample of section 4 apply here?</p></div>
+    <details class="step"><summary>Step 1: what's being asked, and the trap</summary><div><p>It's tempting to say "$Y$ is a function of $X^2$, so cov = 0 like the counterexample". But that example needed $X$ <strong>symmetric</strong> about 0. Here the value 3 has no partner −3, so check.</p></div></details>
+    <details class="step"><summary>Step 2: moments of $X$</summary><div><p>$\E X = \frac2{15}(-2-1+1+2+3) = \frac25$. $\E X^2 = \frac2{15}(4+1+1+4+9) = \frac{38}{15}$, so $V(X) = \frac{38}{15}-\frac4{25} = \frac{178}{75}\approx2.373$.</p></div></details>
+    <details class="step"><summary>Step 3: distribution and moments of $Y$</summary><div><p>$Y\in\{0, 2.5, 10, 22.5\}$ with probabilities $\frac13, \frac4{15}, \frac4{15}, \frac2{15}$ (merge $\pm1$ and $\pm2$).<br>
+      $\E Y = 2.5\E X^2 = \frac{19}3$. $\E X^4 = \frac2{15}(16+1+1+16+81) = \frac{46}3$, so $\E Y^2 = 6.25\cdot\frac{46}3 = \frac{575}6$ and $V(Y) = \frac{575}6-\frac{361}9 = \frac{1003}{18}\approx55.72$.</p></div></details>
+    <details class="step"><summary>Step 4: covariance and correlation</summary><div><p>$\E(XY) = 2.5\E X^3 = 2.5\cdot\frac2{15}(-8-1+1+8+27) = 2.5\cdot\frac{18}{5} = 9$.<br>
+      $\operatorname{cov}(X,Y) = 9-\frac25\cdot\frac{19}3 = \frac{97}{15}\approx6.47$. $\operatorname{corr} = \frac{97/15}{\sqrt{(178/75)(1003/18)}}\approx0.562$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>The negative values cancel in pairs; the unmatched $x = 3$ (with the biggest $Y$) drives a clearly positive correlation. "Function of $X^2$" gives cov = 0 only for a distribution symmetric about 0. Whatever $\rho$ is, $X$ and $Y$ are dependent here.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">$V(X) = 4$, $V(Y) = 9$, $\operatorname{corr}(X,Y) = -0.5$. What is $V(2X-Y)$?</div>
+    <button class="opt">$16+9-6 = 19$</button>
+    <button class="opt">$16+9+12 = 37$</button>
+    <button class="opt">$16-9 = 7$</button>
+    <button class="opt">$8+9+6 = 23$</button>
+    <div class="why"><strong>Why:</strong> $\operatorname{cov} = -0.5\cdot2\cdot3 = -3$. $V(2X-Y) = 4V(X)+V(Y)+2(2)(-1)\operatorname{cov} = 16+9+12 = 37$. Option A misses that the two minus signs (from $-Y$ and negative cov) cancel; C subtracts variances; D forgets to square the 2.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">9. Recap</h2>
+  <div class="grid2">
+    <div class="box key"><span class="label">Formulas</span>
+      <ul>
+        <li>$\operatorname{cov}(X,Y) = \E[(X-\E X)(Y-\E Y)] = \E(XY)-\E X\E Y$</li>
+        <li>$\operatorname{cov}(X,X) = V(X)$; constants shift nothing</li>
+        <li>$\operatorname{cov}(\sum a_iX_i, \sum b_jY_j) = \sum_{i,j}a_ib_j\operatorname{cov}(X_i,Y_j)$</li>
+        <li>$V(\sum a_iX_i) = \sum a_i^2V(X_i)+2\sum_{i&lt;j}a_ia_j\operatorname{cov}(X_i,X_j)$</li>
+        <li>$\mathrm{HG}$: $V = n\frac rN\frac bN\frac{N-n}{N-1}$; hat problem: $V = 1$</li>
+        <li>$\rho = \operatorname{cov}/(\sigma_X\sigma_Y)\in[-1,1]$, $\pm1$ iff linear</li>
+      </ul>
+    </div>
+    <div class="box warn"><span class="label">Logic to remember</span>
+      <ul>
+        <li>Independent ⇒ cov = 0. Not the other way (unit disc, $Y = X^2$ with symmetric $X$).</li>
+        <li>Jointly normal is the one case where cov = 0 ⇔ independent.</li>
+        <li>Dependence proof: a point with $f_{X,Y} = 0$ but $f_Xf_Y &gt; 0$.</li>
+        <li>Variance of a count = indicators + all $n(n-1)$ ordered covariances.</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  // ---------- Figure 1: quadrant scatter ----------
+  (() => {
+    const svg = document.getElementById("scSvg"), M = document.getElementById("scMode"), R = document.getElementById("scR"),
+          Ro = document.getElementById("scRo"), lab = document.getElementById("scLab"), out = document.getElementById("scOut");
+    let base = [];
+    function resample() { base = []; for (let i = 0; i < 300; i++) base.push([gauss(), gauss(), Math.random()]); draw(); }
+    function pts() {
+      const m = M.value, r = +R.value;
+      return base.map(([a, b, u]) => {
+        if (m === "lin") return [a, r * a + Math.sqrt(Math.max(0, 1 - r * r)) * b];
+        const noise = Math.abs(r) * 0.6;
+        if (m === "par") return [a, a * a - 1 + noise * b];
+        const th = 2 * Math.PI * u, rad = 1.6 + noise * 0.5 * b; return [rad * Math.cos(th), rad * Math.sin(th)];
+      });
+    }
+    function draw() {
+      const m = M.value; lab.textContent = m === "lin" ? "ρ" : "noise"; Ro.textContent = (+R.value).toFixed(2);
+      const P = pts(), n = P.length;
+      const mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n;
+      let sxy = 0, sxx = 0, syy = 0, pos = 0, neg = 0;
+      P.forEach(([x, y]) => { const d = (x - mx) * (y - my); sxy += d; sxx += (x - mx) ** 2; syy += (y - my) ** 2; d >= 0 ? pos++ : neg++; });
+      const cov = sxy / (n - 1), cor = sxy / Math.sqrt(sxx * syy);
+      svg.innerHTML = "";
+      const x0 = 40, x1 = 600, y0 = 350, y1 = 20;
+      const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+      const lo = Math.min(-3, ...xs, ...ys), hi = Math.max(3, ...xs, ...ys);
+      const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), Y = v => y0 - (v - lo) / (hi - lo) * (y0 - y1);
+      svg.appendChild(SG.el("rect", {x:x0, y:y1, width:x1 - x0, height:y0 - y1, fill:"none", stroke:"var(--line)"}));
+      svg.appendChild(SG.el("rect", {x:X(mx), y:y1, width:x1 - X(mx), height:Y(my) - y1, fill:"var(--accent-2)", opacity:0.06}));
+      svg.appendChild(SG.el("rect", {x:x0, y:Y(my), width:X(mx) - x0, height:y0 - Y(my), fill:"var(--accent-2)", opacity:0.06}));
+      svg.appendChild(SG.el("rect", {x:x0, y:y1, width:X(mx) - x0, height:Y(my) - y1, fill:"var(--rose)", opacity:0.06}));
+      svg.appendChild(SG.el("rect", {x:X(mx), y:Y(my), width:x1 - X(mx), height:y0 - Y(my), fill:"var(--rose)", opacity:0.06}));
+      P.forEach(([x, y]) => svg.appendChild(SG.el("circle", {cx:X(x), cy:Y(y), r:3, fill:(x - mx) * (y - my) >= 0 ? "var(--accent-2)" : "var(--rose)", opacity:0.75})));
+      svg.appendChild(SG.el("line", {x1:X(mx), y1:y1, x2:X(mx), y2:y0, stroke:"var(--ink-mute)", "stroke-dasharray":"5 4"}));
+      svg.appendChild(SG.el("line", {x1:x0, y1:Y(my), x2:x1, y2:Y(my), stroke:"var(--ink-mute)", "stroke-dasharray":"5 4"}));
+      T(svg, x1 - 30, y1 + 18, "+", {"font-size":20, fill:"var(--accent-2)", "font-weight":700}); T(svg, x0 + 30, y0 - 8, "+", {"font-size":20, fill:"var(--accent-2)", "font-weight":700});
+      T(svg, x0 + 30, y1 + 18, "−", {"font-size":20, fill:"var(--rose)", "font-weight":700}); T(svg, x1 - 30, y0 - 8, "−", {"font-size":20, fill:"var(--rose)", "font-weight":700});
+      T(svg, x1 + 22, Y(my) + 4, "ȳ", {"font-size":13, fill:"var(--ink-mute)"}); T(svg, X(mx), y0 + 18, "x̄", {"font-size":13, fill:"var(--ink-mute)"});
+      out.textContent = `positive products: ${pos} · negative: ${neg} · sample cov = ${cov.toFixed(3)} · sample corr = ${cor.toFixed(3)}`;
+    }
+    M.addEventListener("change", draw); R.addEventListener("input", draw); document.getElementById("scGo").addEventListener("click", resample);
+    resample();
+  })();
+
+  // ---------- Figure 2: hat simulator ----------
+  (() => {
+    const svg = document.getElementById("hatSvg"), N = document.getElementById("hatN"), No = document.getElementById("hatNo"), out = document.getElementById("hatOut");
+    function sim() {
+      const n = +N.value, R = 20000, K = 8, counts = Array(K + 1).fill(0); No.textContent = n;
+      let s = 0, s2 = 0; const perm = new Array(n);
+      for (let r = 0; r < R; r++) {
+        for (let i = 0; i < n; i++) perm[i] = i;
+        for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+        let m = 0; for (let i = 0; i < n; i++) if (perm[i] === i) m++;
+        s += m; s2 += m * m; counts[Math.min(m, K)]++;
+      }
+      const mean = s / R, v = s2 / R - mean * mean;
+      svg.innerHTML = "";
+      const x0 = 50, x1 = 620, y0 = 250, H = 210, bw = (x1 - x0) / (K + 1);
+      const pois = k => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return Math.exp(-1) / f; };
+      const top = Math.max(...counts.map(c => c / R), 0.5);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      counts.forEach((c, k) => {
+        const h = c / R / top * H;
+        svg.appendChild(SG.el("rect", {x:x0 + k * bw + 6, y:y0 - h, width:bw - 12, height:h, fill:"var(--accent)", opacity:0.75}));
+        T(svg, x0 + k * bw + bw / 2, y0 + 16, k === K ? K + "+" : String(k), {"font-size":11.5, fill:"var(--ink-mute)"});
+        if (c > 0) T(svg, x0 + k * bw + bw / 2, y0 - h - 6, (c / R).toFixed(3), {"font-size":10.5, fill:"var(--ink-soft)"});
+        svg.appendChild(SG.el("circle", {cx:x0 + k * bw + bw / 2, cy:y0 - pois(k) / top * H, r:5, fill:"var(--gold)"}));
+      });
+      T(svg, 335, y0 + 34, "number of people who get their own hat", {"font-size":11.5, fill:"var(--ink-mute)"});
+      out.textContent = `n = ${n} · simulated mean ${mean.toFixed(3)} · simulated variance ${v.toFixed(3)} · theory: 1 and 1`;
+    }
+    N.addEventListener("input", sim); document.getElementById("hatGo").addEventListener("click", sim); sim();
+  })();
+
+  // ---------- Figure 3: HG vs binomial variance ----------
+  (() => {
+    const svg = document.getElementById("hgSvg"), Rr = document.getElementById("hgR"), Bb = document.getElementById("hgB"), out = document.getElementById("hgOut");
+    function draw() {
+      const r = +Rr.value, b = +Bb.value, N = r + b, p = r / N;
+      document.getElementById("hgRo").textContent = r; document.getElementById("hgBo").textContent = b;
+      const bin = [], hg = [];
+      for (let n = 0; n <= N; n++) { bin.push(n * p * (1 - p)); hg.push(n * p * (1 - p) * (N > 1 ? (N - n) / (N - 1) : 0)); }
+      svg.innerHTML = "";
+      const x0 = 55, x1 = 610, y0 = 255, y1 = 20, top = Math.max(...bin) * 1.05 || 1;
+      const X = n => x0 + n / N * (x1 - x0), Y = v => y0 - v / top * (y0 - y1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0, y2:y1, stroke:"var(--line-2)"}));
+      const path = arr => arr.map((v, n) => (n ? "L" : "M") + X(n).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+      svg.appendChild(SG.el("path", {d:path(bin), fill:"none", stroke:"var(--accent)", "stroke-width":2.5}));
+      svg.appendChild(SG.el("path", {d:path(hg), fill:"none", stroke:"var(--accent-2)", "stroke-width":2.5}));
+      [0, Math.round(N / 2), N].forEach(n => T(svg, X(n), y0 + 16, String(n), {"font-size":11, fill:"var(--ink-mute)"}));
+      [0, top / 2, top].forEach(v => T(svg, x0 - 8, Y(v) + 4, v.toFixed(2), {"font-size":10.5, fill:"var(--ink-mute)", "text-anchor":"end"}));
+      T(svg, 335, y0 + 34, "sample size n (out of N = " + N + ")", {"font-size":11.5, fill:"var(--ink-mute)"});
+      T(svg, x1 - 5, Y(bin[N]) - 8, "with replacement", {"font-size":11.5, fill:"var(--accent)", "text-anchor":"end"});
+      const peak = hg.indexOf(Math.max(...hg));
+      T(svg, X(peak), Y(hg[peak]) - 8, "without", {"font-size":11.5, fill:"var(--accent-2)"});
+      out.textContent = `N = ${N} · at n = N: binomial ${bin[N].toFixed(3)}, hypergeometric ${hg[N].toFixed(3)} · HG max ${hg[peak].toFixed(3)} at n = ${peak}`;
+    }
+    Rr.addEventListener("input", draw); Bb.addEventListener("input", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

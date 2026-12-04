@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Practice Exam · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="final-practice">
+<main>
+
+  <div class="eyebrow">Exam prep · final exam</div>
+  <h1>Final practice exam</h1>
+  <p class="subtitle">Eighteen new problems that follow the course's weighting: three cumulative warm-ups, then joint distributions, continuous random variables, covariance and Markov chains. Before them is a "which tool?" drill, and after them a scoring checklist that tells you which chapters to go back to.
+  None of these are copied from the handouts or homeworks, which are already worked in the chapters.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="how-to-use">1. How to use this page</h2>
+
+  <div class="box key"><span class="label">The exam</span>
+    <p>The final is on <strong>Thursday, December 10, 5:30–7:30 p.m.</strong> (announced in lecture 22; location TBA). It is cumulative, but most of the new material is lectures 22–32: joint distributions, continuous random variables, covariance, and Markov chains. This page follows the same weighting: 3 of the 18 problems are review and 15 are post-Exam-2.</p>
+  </div>
+
+  <ol>
+    <li><strong>Sit it like the exam.</strong> Use paper, no notes, and the 2-hour timer below. Write each answer down before you open any steps.</li>
+    <li><strong>Then mark it.</strong> Open the steps for each problem and score yourself in the <a href="#scoring">checklist</a> at the bottom. A slip in the arithmetic counts as right. Using the wrong method counts as wrong.</li>
+    <li><strong>Then go back.</strong> The checklist lists the chapters behind your misses. Reread those, then try the matching handout and homework problems again (see the <a href="homework.html">homework map</a>).</li>
+  </ol>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: 2-hour exam timer</div>
+    <svg id="tmSvg" viewBox="0 0 640 210" role="img" aria-label="Countdown timer ring showing time remaining"></svg>
+    <div class="controls">
+      <button class="btn primary" id="tmStart">Start</button>
+      <button class="btn" id="tmPause">Pause</button>
+      <button class="btn" id="tmReset">Reset</button>
+      <label>Length (minutes)
+        <input type="range" id="tmLen" min="15" max="120" step="15" value="120" data-out="tmLenV" data-fmt="int">
+        <span class="val" id="tmLenV"></span></label>
+    </div>
+    <div class="caption">The ring drains as time passes. It turns amber with 20 minutes left and red with 5. Pacing for 18 problems in 120 minutes: about 6½ minutes per problem. The tick marks show where you should be after each third of the exam (problems 1–6, 7–12, 13–18). Changing the length resets the timer.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="drill">2. Drill: which tool?</h2>
+
+  <p>Most points on a timed exam are lost before any arithmetic, by choosing the wrong method. Each question below describes a situation. Pick the tool you would reach for first.</p>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">D1. $N$ is the number of customers in a day, and each spends an amount with mean \$8, independently of $N$. You want the expected total spending.</div>
+    <button class="opt">LoTP on events: split into "$N$ even" and "$N$ odd"</button>
+    <button class="opt">Towering: $\E S = \E[\E(S\mid N)] = \E[8N]$</button>
+    <button class="opt">$\E S = 8\cdot\E N$ only if $N$ is Poisson</button>
+    <button class="opt">You need the joint p.m.f. of $N$ and every spend</button>
+    <div class="why"><strong>Why:</strong> conditioning on $N$ turns the random-length sum into a fixed-length one: $\E(S\mid N = n) = 8n$. This works whatever the distribution of $N$; it only needs independence between $N$ and the amounts (chapter 14).</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">D2. $X\sim\text{Unif}(0,1)$ and $Y = X^3$. You want the p.d.f. of $Y$.</div>
+    <button class="opt">$f_Y(y) = f_X(y^3)$</button>
+    <button class="opt">$f_Y(y) = f_X(y)^3$</button>
+    <button class="opt">CDF method: $F_Y(y) = P(X^3\le y) = P(X\le y^{1/3})$, then differentiate</button>
+    <button class="opt">$\E Y = (\E X)^3$, so $Y\sim\text{Unif}(0, 1/8)$</button>
+    <div class="why"><strong>Why:</strong> you can't plug into densities directly, because a density isn't a probability. Go through the CDF, which is: $F_Y(y) = y^{1/3}$, so $f_Y(y) = \tfrac13y^{-2/3}$ on $(0,1)$. Note that this density is unbounded near 0, and that's allowed (chapter 15).</div>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">D3. $(X, Y)$ has joint density $f$ on the unit square. You want $P(Y &gt; X^2)$.</div>
+    <button class="opt">Draw the region $\{y &gt; x^2\}$ inside the square, then integrate $f$ over it with limits read off the picture</button>
+    <button class="opt">$P(Y &gt; X^2) = 1 - P(Y &gt; X)^2$</button>
+    <button class="opt">$P(Y &gt; \E[X]^2)$</button>
+    <button class="opt">Integrate $f$ over the whole square, then multiply by $\tfrac12$</button>
+    <div class="why"><strong>Why:</strong> every joint-density probability is "integrate $f$ over a region." The picture gives you the limits: $x$ from 0 to 1, and $y$ from $x^2$ to 1. Option D works only when $f$ is uniform <em>and</em> the region is half the square (chapter 17).</div>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">D4. A battery's lifetime is $\text{Exp}(\lambda)$. It has already run 10 hours. You want the probability it lasts 5 more.</div>
+    <button class="opt">$e^{-15\lambda}$</button>
+    <button class="opt">$e^{-15\lambda} - e^{-10\lambda}$</button>
+    <button class="opt">$1 - e^{-5\lambda}$</button>
+    <button class="opt">$e^{-5\lambda}$, by memorylessness</button>
+    <div class="why"><strong>Why:</strong> $P(T &gt; 15\mid T &gt; 10) = e^{-15\lambda}/e^{-10\lambda} = e^{-5\lambda} = P(T &gt; 5)$. Option A is the unconditional $P(T &gt; 15)$, which forgets the conditioning. Option C is the probability that it <em>fails</em> within 5 more hours (chapter 16).</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">D5. $Y\mid X = x\sim\text{Unif}(0, x)$ and $X$ has a known distribution. You want $V(Y)$.</div>
+    <button class="opt">$V(Y) = \E[V(Y\mid X)]$</button>
+    <button class="opt">$V(Y) = \E[V(Y\mid X)] + V(\E[Y\mid X])$</button>
+    <button class="opt">$V(Y) = V(\E[Y\mid X])$</button>
+    <button class="opt">$V(Y) = V(X)/12$</button>
+    <div class="why"><strong>Why:</strong> the variance decomposition formula has two parts. The first is the average spread around each conditional mean. The second is how much the conditional mean itself moves. Leaving out either part underestimates $V(Y)$. Worked in problem P12 (chapter 18).</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">D6. $X$ counts how many of $n$ boxes end up empty. You want $V(X)$.</div>
+    <button class="opt">$X$ is binomial, so $V(X) = np(1-p)$</button>
+    <button class="opt">Write $X = \sum I_i$; then $V(X) = \sum V(I_i)$</button>
+    <button class="opt">Write $X = \sum I_i$; then $V(X) = \sum V(I_i) + \sum_{i\ne j}\text{cov}(I_i, I_j)$</button>
+    <button class="opt">$V(X) = \E X$</button>
+    <div class="why"><strong>Why:</strong> the indicators are <em>dependent</em>: if one box is empty, the balls are more crowded into the others. So the covariance terms stay, and that's what makes $X$ not binomial. This is the same technique as the hat problem's $V(X) = 1$ (HW9 Q2; worked in P15, chapter 19).</div>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">D7. A Markov chain has two absorbing states, 0 and 5. You want the probability of ending at 5 when you start from 2.</div>
+    <button class="opt">Solve $a_i = \sum_j p_{ij}a_j$ for the transient states, with $a_5 = 1$ and $a_0 = 0$</button>
+    <button class="opt">Find the stationary distribution $\pi$ and read off $\pi_5$</button>
+    <button class="opt">Compute $p_{25}$, the one-step transition probability</button>
+    <button class="opt">It's $2/5$, because the chain is a random walk</button>
+    <div class="why"><strong>Why:</strong> a chain with two absorbing states has many stationary distributions, so $\pi$ can't tell you where the chain started. Absorption probabilities depend on the starting state, and first-step analysis (HO9 Q12) captures that. $2/5$ is right only for a fair walk (chapter 21).</div>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">D8. A single recurrent class is aperiodic. You want $\lim_{n\to\infty}r_{ij}(n)$.</div>
+    <button class="opt">Compute $P^n$ for $n = 100$ by hand</button>
+    <button class="opt">It's $p_{ij}$</button>
+    <button class="opt">It doesn't exist, because the chain keeps moving</button>
+    <button class="opt">Solve $\pi = \pi P$, $\sum\pi_j = 1$; the limit is $\pi_j$, the same for every starting $i$</button>
+    <div class="why"><strong>Why:</strong> with a single recurrent class and no periodicity, the chain forgets where it started, and the balance equations give the limit. Periodicity is the only thing that breaks this: $r_{ij}(n)$ then oscillates (chapter 21).</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">D9. $\text{cov}(X, Y) = 0$. What can you conclude?</div>
+    <button class="opt">$X$ and $Y$ are independent</button>
+    <button class="opt">$V(X+Y) = V(X) + V(Y)$, and nothing more in general</button>
+    <button class="opt">$\E(X\mid Y) = \E X$</button>
+    <button class="opt">$P(X\le x, Y\le y) = P(X\le x)P(Y\le y)$</button>
+    <div class="why"><strong>Why:</strong> zero covariance only kills the cross term in $V(X+Y)$. It does not imply independence: for $(X, Y)$ uniform on the unit disc, $\text{cov} = 0$ but they are dependent (lecture 31). Options C and D are consequences of independence (chapter 19).</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">D10. $X_1,\dots,X_5$ are i.i.d. with CDF $F$. You want the CDF of $M = \min X_i$.</div>
+    <button class="opt">$F(m)^5$</button>
+    <button class="opt">$5F(m)$</button>
+    <button class="opt">$1 - (1 - F(m))^5$, through $P(M &gt; m) = P(\text{all } X_i &gt; m)$</button>
+    <button class="opt">$1 - F(m)^5$</button>
+    <div class="why"><strong>Why:</strong> the minimum is bigger than $m$ exactly when <em>every</em> $X_i$ is, and independence turns that "all" into a product. Option A is the CDF of the max. For the min, always go through the survival function (HO8 Q10, chapter 18).</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="cumulative">3. Cumulative warm-up (P1–P3)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P1</span>Which machine made the defective part?</div>
+    <div class="g-body"><p>Machines A, B and C make 50%, 30% and 20% of a factory's parts. Their defect rates are 1%, 2% and 5%. A randomly chosen part is defective. Find $P(\text{defective})$ and $P(\text{C}\mid\text{defective})$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>First an unconditional probability, which calls for LoTP over the partition {A, B, C}. Then a "reverse" conditional, which calls for Bayes' rule. The data gives $P(D\mid\cdot)$, and we want $P(\cdot\mid D)$.</p></div></details>
+    <details class="step"><summary>Step 2: LoTP</summary><div><p>$P(D) = 0.5(0.01) + 0.3(0.02) + 0.2(0.05) = 0.005 + 0.006 + 0.010 = 0.021$.</p></div></details>
+    <details class="step"><summary>Step 3: Bayes</summary><div><p>$P(C\mid D) = \dfrac{0.2\times0.05}{0.021} = \dfrac{0.010}{0.021} = \dfrac{10}{21}\approx0.476$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>C makes only 20% of parts but accounts for almost half the defects, because its defect rate is 5× A's. The usual mistake is answering with the prior 0.2, or with 0.05 (which is $P(D\mid C)$, the reverse direction). Revisit <a href="conditional-bayes.html">chapter 1</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P2</span>With or without replacement</div>
+    <div class="g-body"><p>A bag has 6 red and 4 blue marbles. You draw 3. Let $X$ be the number of red ones. Find $P(X = 2)$ (a) without replacement and (b) with replacement. Compare $\E X$ in the two cases.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Name the distribution in each case. Without replacement it's $\text{HG}(r = 6, b = 4, n = 3)$. With replacement it's $\text{Bin}(3, 0.6)$.</p></div></details>
+    <details class="step"><summary>Step 2: Hypergeometric</summary><div><p>$P(X = 2) = \dfrac{\binom62\binom41}{\binom{10}3} = \dfrac{15\cdot4}{120} = 0.5$.</p></div></details>
+    <details class="step"><summary>Step 3: Binomial</summary><div><p>$P(X = 2) = \binom32(0.6)^2(0.4) = 3(0.36)(0.4) = 0.432$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>The means are equal: $\E X = n\frac{r}{r+b} = 3(0.6) = 1.8$ in both cases, because linearity holds whether or not the draws are independent (lecture 22). The probabilities differ, and so do the variances. Revisit <a href="hypergeometric.html">chapter 7</a>. The variance difference is the finite-population factor derived with covariances in <a href="covariance.html">chapter 19</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P3</span>A linear function of a geometric</div>
+    <div class="g-body"><p>Roll a fair die until the first six. $X$ is the number of rolls. You pay \$2 to play and win \$3 per roll, so your profit is $Y = 3X - 2$. Find $\E Y$ and $\text{SD}(Y)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>$X\sim\text{Geom}(1/6)$. We need the mean and variance of a linear function of it, so use $\E(aX+b)$ and $V(aX+b)$.</p></div></details>
+    <details class="step"><summary>Step 2: Geometric moments</summary><div><p>$\E X = 1/p = 6$, and $V(X) = (1-p)/p^2 = (5/6)/(1/36) = 30$.</p></div></details>
+    <details class="step"><summary>Step 3: Linear rules</summary><div><p>$\E Y = 3(6) - 2 = 16$. $V(Y) = 3^2(30) = 270$, so $\text{SD}(Y) = \sqrt{270}\approx16.43$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>The shift $-2$ doesn't change the spread, and the scale enters the variance squared: $9$, not $3$. Revisit <a href="variance.html">chapter 12</a>.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="joint-discrete">4. Joint distributions &amp; conditional expectation (P4–P5)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P4</span>A joint p.m.f. table</div>
+    <div class="g-body">
+      <p>The joint p.m.f. of $X$ and $Y$ is:</p>
+      <table class="tight center">
+        <tr><th></th><th>$Y=0$</th><th>$Y=1$</th><th>$Y=2$</th></tr>
+        <tr><th>$X=0$</th><td>0.1</td><td>0.2</td><td>0.1</td></tr>
+        <tr><th>$X=1$</th><td>0.2</td><td>0.1</td><td>0.3</td></tr>
+      </table>
+      <p>(a) Find both marginals. (b) Find $\E(Y\mid X = 0)$ and $\E(Y\mid X = 1)$, and write $\E(Y\mid X)$ as a random variable. (c) Check the towering rule. (d) Are $X$ and $Y$ independent?</p>
+    </div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Row and column sums give the marginals. Dividing a row by its sum gives a conditional p.m.f. $\E(Y\mid X)$ is a function of $X$, so it takes one value for each value of $X$.</p></div></details>
+    <details class="step"><summary>Step 2: Marginals</summary><div><p>$p_X(0) = 0.4$, $p_X(1) = 0.6$. $p_Y(0) = 0.3$, $p_Y(1) = 0.3$, $p_Y(2) = 0.4$.</p></div></details>
+    <details class="step"><summary>Step 3: Conditional means</summary><div><p>Given $X = 0$: $p_{Y\mid X}(\cdot\mid0) = (0.25, 0.5, 0.25)$, so $\E(Y\mid X=0) = 0.5 + 0.5 = 1$.<br>Given $X = 1$: $(\tfrac13, \tfrac16, \tfrac12)$, so $\E(Y\mid X=1) = \tfrac16 + 1 = \tfrac76$.<br>So $\E(Y\mid X)$ equals $1$ with probability 0.4 and $\tfrac76$ with probability 0.6.</p></div></details>
+    <details class="step"><summary>Step 4: Towering and independence</summary><div><p>$\E[\E(Y\mid X)] = 0.4(1) + 0.6(\tfrac76) = 0.4 + 0.7 = 1.1$. Directly, $\E Y = 0.3 + 2(0.4) = 1.1$ ✓.<br>Not independent: $p(0,0) = 0.1$, but $p_X(0)p_Y(0) = 0.12$. One failing cell is enough.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>A common mistake is to divide by the column sum when conditioning on $X$. Divide by the sum of the variable you're conditioning on. Also, $\E(Y\mid X)$ is a <em>random variable</em>, not a number. Revisit <a href="joint-distributions.html">chapter 13</a> and <a href="conditional-expectation.html">chapter 14</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P5</span>Roll a die, then flip that many coins</div>
+    <div class="g-body"><p>Roll a fair die and get $N$. Then flip $N$ fair coins, and let $X$ be the number of heads. Find $\E X$ and $V(X)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>$X$ is a layered model: $X\mid N = n\sim\text{Bin}(n, \tfrac12)$. Condition on $N$, then average using towering for the mean and the variance decomposition for the variance.</p></div></details>
+    <details class="step"><summary>Step 2: Mean</summary><div><p>$\E(X\mid N) = N/2$, so $\E X = \E N/2 = 3.5/2 = 1.75$.</p></div></details>
+    <details class="step"><summary>Step 3: Variance</summary><div><p>$V(X\mid N) = N\cdot\tfrac12\cdot\tfrac12 = N/4$. So<br>
+    $V(X) = \E[N/4] + V(N/2) = \dfrac{3.5}{4} + \dfrac{35/12}{4} = \dfrac78 + \dfrac{35}{48} = \dfrac{77}{48}\approx1.604$.<br>
+    (I checked this by enumerating all 6 × $2^n$ outcomes.)</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>$X$ is <em>not</em> $\text{Bin}(3.5, \tfrac12)$: you can't plug the mean of $N$ into the parameter. That would give variance $0.875$ and miss the $V(\E[X\mid N])$ part. Revisit <a href="conditional-expectation.html">chapter 14</a> and the variance decomposition in <a href="continuous-conditioning.html">chapter 18</a>.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="continuous-single">5. One continuous random variable (P6–P8)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P6</span>From a density to everything</div>
+    <div class="g-body"><p>$f_X(x) = cx^2$ for $0\le x\le3$, and $0$ otherwise. Find (a) $c$, (b) the CDF $F_X$ for all real $x$, (c) $P(X &gt; 2)$, (d) $\E X$ and $V(X)$, and (e) the median.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>The standard pipeline: normalize, integrate to get the CDF (on all of $\R$), then compute moments with $\int x^kf(x)\,dx$.</p></div></details>
+    <details class="step"><summary>Step 2: $c$ and the CDF</summary><div><p>$\int_0^3cx^2dx = 9c = 1\Rightarrow c = \tfrac19$.<br>
+    $F_X(x) = 0$ for $x &lt; 0$; $F_X(x) = x^3/27$ for $0\le x\le3$; $F_X(x) = 1$ for $x &gt; 3$.</p></div></details>
+    <details class="step"><summary>Step 3: Probability and moments</summary><div><p>$P(X &gt; 2) = 1 - 8/27 = 19/27\approx0.704$.<br>
+    $\E X = \int_0^3x^3/9\,dx = 81/36 = 9/4$. $\E X^2 = \int_0^3x^4/9\,dx = 243/45 = 27/5$.<br>
+    $V(X) = 27/5 - 81/16 = 27/80 = 0.3375$.</p></div></details>
+    <details class="step"><summary>Step 4: Median</summary><div><p>$m^3/27 = 1/2\Rightarrow m = 3/2^{1/3}\approx2.381$. That's above the mean $2.25$, because the density leans right and has a long left tail.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>Writing the CDF only on $[0,3]$ loses marks. Lecture 27 insists you specify $F_X(x)$ for every $x\in\R$. Revisit <a href="continuous-rvs.html">chapter 15</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P7</span>Transforming a uniform</div>
+    <div class="g-body"><p>$U\sim\text{Unif}(0,1)$ and $Y = -2\ln U$. Find the CDF and p.d.f. of $Y$, name its distribution, and compute $P(Y &gt; 2)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>The distribution of a function of a continuous r.v. Use the CDF method: write $\{Y\le y\}$ as an event about $U$.</p></div></details>
+    <details class="step"><summary>Step 2: Range and inversion</summary><div><p>$U\in(0,1)$, so $\ln U &lt; 0$ and $Y &gt; 0$. For $y &gt; 0$:
+    $F_Y(y) = P(-2\ln U\le y) = P(\ln U\ge -y/2) = P(U\ge e^{-y/2}) = 1 - e^{-y/2}$.<br>
+    The inequality flipped when we divided by $-2$. For $y\le0$, $F_Y(y) = 0$.</p></div></details>
+    <details class="step"><summary>Step 3: Density and name</summary><div><p>$f_Y(y) = \tfrac12e^{-y/2}$ for $y\ge0$, so $Y\sim\text{Exp}(\lambda = \tfrac12)$ with mean 2. Then $P(Y &gt; 2) = e^{-1}\approx0.368$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>When you take the log of a probability event, watch the inequality direction: multiplying by a negative number flips it. This is the inverse-CDF idea from HW8 Q4, run backwards. Revisit <a href="continuous-rvs.html">chapter 15</a> and <a href="exponential-normal.html">chapter 16</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P8</span>Light bulbs and exam scores</div>
+    <div class="g-body"><p>(a) Bulb lifetimes are exponential with mean 500 hours. A bulb has lasted 400 hours. What's the probability it lasts past 1000?<br>
+    (b) Two such bulbs run independently. What is the distribution of the time until the first one fails, and what's the probability that both are still on at 200 hours?<br>
+    (c) Scores are $N(70, 100)$. Find $P(60 &lt; X &lt; 85)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>(a) memorylessness; (b) the minimum of independent exponentials; (c) standardizing a normal. Note that mean 500 means $\lambda = 1/500$, and that $N(70, 100)$ means variance 100, so $\sigma = 10$.</p></div></details>
+    <details class="step"><summary>Step 2: Memoryless</summary><div><p>$P(T &gt; 1000\mid T &gt; 400) = P(T &gt; 600) = e^{-600/500} = e^{-1.2}\approx0.301$.</p></div></details>
+    <details class="step"><summary>Step 3: Minimum</summary><div><p>$P(\min &gt; t) = P(T_1 &gt; t)P(T_2 &gt; t) = e^{-2t/500}$, so $\min\sim\text{Exp}(2/500)$ with mean 250 hours. $P(\min &gt; 200) = e^{-0.8}\approx0.449$.</p></div></details>
+    <details class="step"><summary>Step 4: Normal</summary><div><p>$P(60 &lt; X &lt; 85) = \Phi\!\left(\tfrac{85-70}{10}\right) - \Phi\!\left(\tfrac{60-70}{10}\right) = \Phi(1.5) - \Phi(-1) = 0.9332 - 0.1587 = 0.7745$, using $\Phi(-1) = 1 - \Phi(1)$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>Three slips to watch for: using $\lambda = 500$ instead of $1/500$; dividing by the variance (100) instead of the SD (10) when standardizing; and computing $e^{-1000/500}$ in (a), which ignores the conditioning. Revisit <a href="exponential-normal.html">chapter 16</a>.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="joint-continuous">6. Joint densities (P9–P11)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P9</span>Uniform on a triangle</div>
+    <div class="g-body"><p>$(X, Y)$ is uniform on the triangle $\{0\le y\le x\le2\}$. Find (a) the joint density, (b) $P(X + Y\le2)$, (c) both marginals, (d) whether $X$ and $Y$ are independent, and (e) $\E X$ and $\E Y$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Uniform on a region means the density is 1/area there. Probabilities become areas divided by the total area, and marginals come from integrating out the other variable <em>with limits that depend on where you are</em>. Draw the triangle: its vertices are $(0,0)$, $(2,0)$ and $(2,2)$.</p></div></details>
+    <details class="step"><summary>Step 2: Density and the probability</summary><div><p>The area is $\tfrac12\cdot2\cdot2 = 2$, so $f = \tfrac12$ on the triangle.<br>
+    Within it, $x + y\le2$ cuts out the smaller triangle with vertices $(0,0)$, $(2,0)$, $(1,1)$, which has area $\tfrac12\cdot2\cdot1 = 1$. So $P = 1/2$.</p></div></details>
+    <details class="step"><summary>Step 3: Marginals</summary><div><p>$f_X(x) = \int_0^x\tfrac12\,dy = \tfrac x2$ on $[0,2]$. $f_Y(y) = \int_y^2\tfrac12\,dx = \tfrac{2-y}2$ on $[0,2]$.</p></div></details>
+    <details class="step"><summary>Step 4: Independence and means</summary><div><p>They are not independent. The support isn't a rectangle: $f(0.5, 1.5) = 0$, but $f_X(0.5)f_Y(1.5) &gt; 0$.<br>
+    $\E X = \int_0^2x\cdot\tfrac x2\,dx = \tfrac43$. $\E Y = \int_0^2y\tfrac{2-y}2\,dy = \tfrac12(4 - \tfrac83) = \tfrac23$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>A uniform joint density does not give uniform marginals. Writing "$f_X = 1/2$" ignores that the slice at $x$ has length $x$. Also, a non-rectangular support rules out independence immediately. Revisit <a href="joint-continuous.html">chapter 17</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P10</span>A non-uniform joint density</div>
+    <div class="g-body"><p>$f_{X,Y}(x, y) = c(x + y)$ on $[0,1]^2$ and $0$ elsewhere. Find (a) $c$, (b) $f_X$, (c) $P(X + Y &lt; 1)$, and (d) whether $X$ and $Y$ are independent.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Normalize with a double integral, then find a marginal, a region probability, and test for factorization.</p></div></details>
+    <details class="step"><summary>Step 2: $c$ and the marginal</summary><div><p>$\int_0^1\!\!\int_0^1(x+y)\,dy\,dx = \int_0^1(x + \tfrac12)\,dx = 1$, so $c = 1$. The same inner integral gives $f_X(x) = x + \tfrac12$ on $[0,1]$, and by symmetry $f_Y(y) = y + \tfrac12$.</p></div></details>
+    <details class="step"><summary>Step 3: The region</summary><div><p>$P(X + Y &lt; 1) = \int_0^1\!\int_0^{1-x}(x+y)\,dy\,dx = \int_0^1\left[x(1-x) + \tfrac{(1-x)^2}2\right]dx = \int_0^1\tfrac{1 - x^2}{2}\,dx = \tfrac13$.<br>
+    That's less than $\tfrac12$, even though the region is half the square, because the density is smallest near the origin.</p></div></details>
+    <details class="step"><summary>Step 4: Independence</summary><div><p>$f_Xf_Y = (x+\tfrac12)(y+\tfrac12) = xy + \tfrac{x+y}2 + \tfrac14\ne x + y$ (try $(0,0)$: $\tfrac14\ne0$). So they are not independent, even though the support is a square.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>A rectangular support is <em>necessary</em> for independence but not sufficient. The density must also factor. Revisit <a href="joint-continuous.html">chapter 17</a>. We find $\text{cov}(X,Y)$ for this density in P14's follow-up.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P11</span>Products and maxima of uniforms</div>
+    <div class="g-body"><p>$X, Y$ are i.i.d. $\text{Unif}(0,1)$. Find (a) $P(XY\le\tfrac12)$ and (b) the p.d.f. and mean of $M = \max(X, Y)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>(a) is a region in the unit square under the curve $y = \frac1{2x}$; because the density is 1, the answer is that region's area. (b) is the CDF trick for maxima.</p></div></details>
+    <details class="step"><summary>Step 2: The region</summary><div><p>For $x\le\tfrac12$, $\frac1{2x}\ge1$, so the whole vertical strip counts, with area $\tfrac12$. For $x &gt; \tfrac12$, $y$ runs up to $\frac1{2x}$.<br>
+    $P = \tfrac12 + \int_{1/2}^1\frac{dx}{2x} = \tfrac12 + \tfrac12\ln2\approx0.847$.</p></div></details>
+    <details class="step"><summary>Step 3: The maximum</summary><div><p>$F_M(m) = P(X\le m, Y\le m) = m^2$ on $[0,1]$, so $f_M(m) = 2m$ and $\E M = \int_0^12m^2dm = \tfrac23$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>In (a), forgetting the strip where the curve leaves the square, and integrating $\frac1{2x}$ from 0, gives a divergent integral. That's the signal you've forgotten that the density is zero above $y = 1$. Revisit <a href="joint-continuous.html">chapter 17</a> and <a href="continuous-conditioning.html">chapter 18</a> (max and min).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="conditional-continuous">7. Conditioning with densities (P12–P13)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P12</span>Break a stick, then break the piece</div>
+    <div class="g-body"><p>$X\sim\text{Unif}(0, 2)$. Given $X = x$, $Y\sim\text{Unif}(0, x)$. Find (a) $\E Y$, (b) $V(Y)$, (c) $f_Y$, and (d) $\E(X\mid Y = y)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>A two-stage model. The joint density is $f_X(x)f_{Y\mid X}(y\mid x) = \tfrac12\cdot\tfrac1x$ on $0 &lt; y &lt; x &lt; 2$. Use towering for (a) and the variance decomposition for (b). Then integrate out $x$ for (c), and use Bayes for densities for (d).</p></div></details>
+    <details class="step"><summary>Step 2: Mean and variance</summary><div><p>$\E(Y\mid X) = X/2$, so $\E Y = \E X/2 = \tfrac12$.<br>
+    $V(Y\mid X) = X^2/12$, and $\E X^2 = \tfrac43$ (for $\text{Unif}(0,2)$, $\E X^2 = V(X) + (\E X)^2 = \tfrac13 + 1$).<br>
+    $V(Y) = \E[X^2/12] + V(X/2) = \tfrac{4/3}{12} + \tfrac{1/3}{4} = \tfrac19 + \tfrac1{12} = \tfrac7{36}\approx0.194$ (a simulation with $10^6$ draws gave 0.1947).</p></div></details>
+    <details class="step"><summary>Step 3: Marginal of $Y$</summary><div><p>$f_Y(y) = \int_y^2\frac1{2x}\,dx = \tfrac12\ln\frac2y$ for $0 &lt; y &lt; 2$. The lower limit is $x = y$ because $x$ must exceed $y$.</p></div></details>
+    <details class="step"><summary>Step 4: Reverse conditional</summary><div><p>$f_{X\mid Y}(x\mid y) = \dfrac{1/(2x)}{\tfrac12\ln(2/y)} = \dfrac{1}{x\ln(2/y)}$ for $y &lt; x &lt; 2$.<br>
+    $\E(X\mid Y = y) = \int_y^2\frac{x}{x\ln(2/y)}dx = \dfrac{2 - y}{\ln(2/y)}$. For example, at $y = 0.5$ this is $1.5/\ln4\approx1.082$ (simulation: 1.080).</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>Two classic slips: writing $f_{X,Y} = \tfrac12$ (it's $\tfrac1{2x}$, because the conditional density depends on $x$), and using $0$ to $2$ as the limits in the marginal. Revisit <a href="continuous-conditioning.html">chapter 18</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P13</span>Two production lines</div>
+    <div class="g-body"><p>60% of components come from line A, with lifetime $\text{Exp}(1)$ in years. The rest come from line B, with lifetime $\text{Exp}(1/2)$. (a) A component has lasted more than 2 years; what is the probability it came from line A? (b) Find $\E T$ and $V(T)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>A discrete label mixed with a continuous lifetime. (a) is Bayes' rule with the event $\{T &gt; 2\}$. (b) uses towering and the variance decomposition with $L\in\{A, B\}$ as the conditioning variable.</p></div></details>
+    <details class="step"><summary>Step 2: Bayes</summary><div><p>$P(T &gt; 2\mid A) = e^{-2}$ and $P(T &gt; 2\mid B) = e^{-1}$.<br>
+    $P(A\mid T &gt; 2) = \dfrac{0.6e^{-2}}{0.6e^{-2} + 0.4e^{-1}}\approx\dfrac{0.0812}{0.0812 + 0.1472}\approx0.356$. The prior 0.6 drops, because B's components last longer.</p></div></details>
+    <details class="step"><summary>Step 3: Moments</summary><div><p>$\E T = 0.6(1) + 0.4(2) = 1.4$.<br>
+    Decomposition: $\E[V(T\mid L)] = 0.6(1) + 0.4(4) = 2.2$. $V(\E[T\mid L]) = 0.6(1)^2 + 0.4(2)^2 - 1.4^2 = 2.2 - 1.96 = 0.24$.<br>
+    So $V(T) = 2.2 + 0.24 = 2.44$. As a check: $\E T^2 = 0.6(2) + 0.4(8) = 4.4$, and $4.4 - 1.96 = 2.44$ ✓.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>The mixture's variance is <em>not</em> $0.6(1) + 0.4(4)$. That's only the first term. The extra $0.24$ comes from not knowing which line the component came from. Revisit <a href="continuous-conditioning.html">chapter 18</a>, and compare with HW9 Q5 (two suppliers).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="covariance">8. Covariance &amp; correlation (P14–P15)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P14</span>Dice sums, and uncorrelated but dependent</div>
+    <div class="g-body"><p>Roll two fair dice, $X$ and $Y$. Let $S = X + Y$ and $D = X - Y$. Find (a) $\text{cov}(X, S)$ and $\text{corr}(X, S)$, (b) $\text{cov}(S, D)$, and decide whether $S$ and $D$ are independent. (c) Bonus, using P10's density $f = x + y$ on $[0,1]^2$: find $\text{cov}(X, Y)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Use bilinearity. Don't compute any joint p.m.f.s; expand the covariances into variances and $\text{cov}(X, Y) = 0$.</p></div></details>
+    <details class="step"><summary>Step 2: (a)</summary><div><p>$\text{cov}(X, X + Y) = V(X) + \text{cov}(X, Y) = \tfrac{35}{12} + 0$.<br>
+    $V(S) = \tfrac{35}{6}$, so $\text{corr} = \dfrac{35/12}{\sqrt{(35/12)(35/6)}} = \dfrac1{\sqrt2}\approx0.707$.</p></div></details>
+    <details class="step"><summary>Step 3: (b)</summary><div><p>$\text{cov}(X+Y, X-Y) = V(X) - V(Y) = 0$. But they are <strong>not independent</strong>: $S = 2$ forces $D = 0$, so $P(S = 2, D = 0) = \tfrac1{36}$, while $P(S=2)P(D=0) = \tfrac1{36}\cdot\tfrac16$.</p></div></details>
+    <details class="step"><summary>Step 4: (c)</summary><div><p>$\E X = \int_0^1x(x + \tfrac12)dx = \tfrac13 + \tfrac14 = \tfrac7{12}$, and likewise $\E Y$. $\E XY = \int\!\!\int xy(x+y) = \tfrac16 + \tfrac16 = \tfrac13$.<br>
+    $\text{cov} = \tfrac13 - \tfrac{49}{144} = -\tfrac1{144}$: a slight negative association.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>Zero covariance does not imply independence. (b) is the discrete version of lecture 31's unit-disc counterexample. Revisit <a href="covariance.html">chapter 19</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P15</span>Empty boxes</div>
+    <div class="g-body"><p>4 balls are tossed independently into 4 boxes, each box equally likely. Let $X$ be the number of empty boxes. Find $\E X$ and $V(X)$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Use the indicator method. $X = I_1 + \dots + I_4$, where $I_k = 1$ if box $k$ is empty. The variance needs pairwise covariances.</p></div></details>
+    <details class="step"><summary>Step 2: Mean</summary><div><p>$P(I_k = 1) = (3/4)^4 = 81/256$, so $\E X = 4\cdot81/256 = 81/64\approx1.266$.</p></div></details>
+    <details class="step"><summary>Step 3: Covariances</summary><div><p>$\E[I_jI_k] = P(\text{both empty}) = (2/4)^4 = 1/16$. So $\text{cov}(I_j, I_k) = \tfrac1{16} - \left(\tfrac{81}{256}\right)^2 &lt; 0$.<br>
+    $V(X) = 4\cdot\tfrac{81}{256}\cdot\tfrac{175}{256} + 12\left(\tfrac1{16} - \tfrac{6561}{65536}\right) = \tfrac{1695}{4096}\approx0.414$.<br>
+    Check by enumerating all $4^4 = 256$ tosses: 0, 1, 2, 3 empty boxes occur 24, 144, 84 and 4 times, which gives the same mean and variance.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>There are $4\cdot3 = 12$ ordered pairs $i\ne j$ (or $2\binom42$). Using 6 without the factor 2 is the most common slip. The negative covariance is also why $X$ is less spread out than a binomial would be. Revisit <a href="covariance.html">chapter 19</a> and the hat problem (HW9 Q2).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="markov">9. Markov chains (P16–P18)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P16</span>Weather chain: paths and two-step probabilities</div>
+    <div class="g-body">
+      <p>Tomorrow's weather depends only on today's. The states are Sunny, Cloudy and Rainy, and the transition matrix is (rows are today, columns are tomorrow):</p>
+      <table class="tight center">
+        <tr><th></th><th>S</th><th>C</th><th>R</th></tr>
+        <tr><th>S</th><td>0.6</td><td>0.3</td><td>0.1</td></tr>
+        <tr><th>C</th><td>0.3</td><td>0.4</td><td>0.3</td></tr>
+        <tr><th>R</th><td>0.2</td><td>0.4</td><td>0.4</td></tr>
+      </table>
+      <p>(a) Today is sunny. Find $P(X_1 = S, X_2 = C, X_3 = R\mid X_0 = S)$. (b) Find $P(X_2 = R\mid X_0 = S)$. (c) Today is sunny or cloudy with probability ½ each. Find $P(X_1 = R)$.</p>
+    </div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>(a) is a path probability, a product of one-step entries along the path. (b) is an entry of $P^2$, which sums over every middle state. (c) is the initial distribution times $P$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) The path</summary><div><p>$p_{SS}\,p_{SC}\,p_{CR} = 0.6\times0.3\times0.3 = 0.054$.</p></div></details>
+    <details class="step"><summary>Step 3: (b) Two steps</summary><div><p>$r_{SR}(2) = \sum_kp_{Sk}p_{kR} = 0.6(0.1) + 0.3(0.3) + 0.1(0.4) = 0.06 + 0.09 + 0.04 = 0.19$. The full first row of $P^2$ is $(0.47, 0.34, 0.19)$.</p></div></details>
+    <details class="step"><summary>Step 4: (c) Initial distribution</summary><div><p>$(0.5, 0.5, 0)P$ has third entry $0.5(0.1) + 0.5(0.3) = 0.2$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>$P(X_2 = R\mid X_0 = S)$ is not $p_{SR}^2 = 0.01$. You must sum over the middle day (Chapman–Kolmogorov). Squaring the matrix and squaring an entry are different things. Revisit <a href="markov-chains.html">chapter 20</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P17</span>Classify, then find the long run</div>
+    <div class="g-body">
+      <p><strong>Chain 1</strong> on $\{1,\dots,5\}$: $p_{12} = 1$; $p_{21} = p_{23} = \tfrac12$; $p_{33} = p_{34} = \tfrac12$; $p_{45} = 1$; $p_{54} = 1$.<br>
+      (a) Draw the diagram, find the recurrent and transient classes, and give the period of any periodic class. (b) Does $\lim_nr_{14}(n)$ exist?</p>
+      <p><strong>Chain 2</strong> on $\{1,2,3\}$: $P = \begin{pmatrix}\tfrac12&amp;\tfrac12&amp;0\\\tfrac14&amp;\tfrac12&amp;\tfrac14\\0&amp;\tfrac12&amp;\tfrac12\end{pmatrix}$.<br>
+      (c) Find the stationary distribution, and say why it is also $\lim_nr_{ij}(n)$.</p>
+    </div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Classification comes from the diagram: find out who can reach whom and who can return. Long-run limits need a single recurrent class, and that class must be aperiodic.</p></div></details>
+    <details class="step"><summary>Step 2: (a) Classes</summary><div><p>1 and 2 reach each other, but from 2 the chain can go to 3 and never return, so $\{1,2\}$ is transient. 3 can leave to 4 and never come back, so 3 is transient. $\{4,5\}$ is a closed recurrent class. Its return times to 4 are 2, 4, 6, …, so it is <strong>periodic with period 2</strong>.</p></div></details>
+    <details class="step"><summary>Step 3: (b) The limit</summary><div><p>No. Starting from 1, the chain is eventually trapped in $\{4,5\}$ and alternates between 4 and 5, so $r_{14}(n)$ keeps oscillating instead of settling. A stationary distribution still exists, $\pi = (0,0,0,\tfrac12,\tfrac12)$, but it isn't the limit. Periodicity breaks that link.</p></div></details>
+    <details class="step"><summary>Step 4: (c) Balance equations</summary><div><p>$\pi_1 = \tfrac12\pi_1 + \tfrac14\pi_2\Rightarrow\pi_2 = 2\pi_1$. By symmetry $\pi_3 = \pi_1$. Normalizing: $\pi = (\tfrac14, \tfrac12, \tfrac14)$.<br>
+    Chain 2 is a single recurrent class and is aperiodic ($p_{11} &gt; 0$, a self-loop), so $r_{ij}(n)\to\pi_j$ whatever $i$ is. (I checked that every row of $P^{50}$ is $(0.25, 0.5, 0.25)$.)</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>When you say a state is recurrent, name its class (lecture 32). And keep two questions separate: "a stationary distribution exists" and "$P^n$ converges." Revisit <a href="markov-long-run.html">chapter 21</a>, and compare with HO9 Q11.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">P18</span>Gambler's ruin with an unfair coin</div>
+    <div class="g-body"><p>You have \$1 and play rounds that win \$1 with probability 0.4 and lose \$1 with probability 0.6. You stop when you reach \$3 or \$0. (a) Write the transition matrix on $\{0,1,2,3\}$. (b) Find the probability of reaching \$3 starting from \$1 and from \$2. (c) <span class="pill">going deeper</span> Find the expected number of rounds from \$1.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Absorption probabilities, using first-step analysis (HO9 Q12): $a_3 = 1$, $a_0 = 0$, and $a_i = \sum_jp_{ij}a_j$ for $i = 1, 2$.</p></div></details>
+    <details class="step"><summary>Step 2: (a) Matrix</summary><div><p>Rows 0 and 3 are absorbing: $p_{00} = p_{33} = 1$. Row 1 is $(0.6, 0, 0.4, 0)$ and row 2 is $(0, 0.6, 0, 0.4)$.</p></div></details>
+    <details class="step"><summary>Step 3: (b) Solve</summary><div><p>$a_1 = 0.4a_2$ and $a_2 = 0.6a_1 + 0.4$. Substituting: $a_1 = 0.24a_1 + 0.16\Rightarrow a_1 = \tfrac{0.16}{0.76} = \tfrac4{19}\approx0.211$. Then $a_2 = 0.4 + 0.6\cdot\tfrac4{19} = \tfrac{10}{19}\approx0.526$.</p></div></details>
+    <details class="step"><summary>Step 4: (c) Expected time</summary><div><p>The same idea, but each step costs 1: $t_1 = 1 + 0.4t_2$ and $t_2 = 1 + 0.6t_1$, with $t_0 = t_3 = 0$. So $t_1 = 1.4 + 0.24t_1\Rightarrow t_1 = \tfrac{35}{19}\approx1.84$ rounds, and $t_2 = \tfrac{40}{19}$.</p></div></details>
+    <details class="step"><summary>The trap &amp; where to revisit</summary><div><p>$a_1$ is not the one-step probability $0.4$, nor $1/3$ (the fair-game answer). The equations must chain through every transient state. Revisit <a href="markov-long-run.html">chapter 21</a> and HO9 Q8 and Q12.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="scoring">10. Score yourself</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: scoring checklist (saved in this browser)</div>
+    <svg id="scSvg" viewBox="0 0 640 560" role="img" aria-label="Checklist of 18 problems with right and wrong buttons"></svg>
+    <div class="controls"><button class="btn" id="scReset">Clear all marks</button></div>
+    <div class="caption" id="scOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Click ✓ or ✗ on each row. Clicking the same mark again clears it. Marks are stored only in this browser on this device. The list below the bar shows the chapters behind every ✗, starting with the one you missed most.</div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------------- Timer ----------------
+  const tsvg = document.getElementById("tmSvg"), lenIn = document.getElementById("tmLen");
+  let total = 120 * 60, left = total, running = false, last = 0, timerId = null;
+  const fmt = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
+  function drawTimer() {
+    tsvg.innerHTML = "";
+    const cx = 120, cy = 105, r = 80, frac = left / total;
+    const col = left <= 300 ? "var(--rose)" : left <= 1200 ? "var(--gold)" : "var(--accent)";
+    tsvg.appendChild(SG.el("circle", {cx, cy, r, fill:"none", stroke:"var(--line)", "stroke-width":14}));
+    if (frac > 0) {
+      const a = 2 * Math.PI * frac, x = cx + r * Math.sin(a), y = cy - r * Math.cos(a);
+      const d = frac >= 0.9999 ? `M${cx},${cy - r} A${r},${r} 0 1 1 ${cx - 0.01},${cy - r}` : `M${cx},${cy - r} A${r},${r} 0 ${a > Math.PI ? 1 : 0} 1 ${x},${y}`;
+      tsvg.appendChild(SG.el("path", {d, fill:"none", stroke:col, "stroke-width":14, "stroke-linecap":"round"}));
+    }
+    [1/3, 2/3].forEach(f => { const a = 2 * Math.PI * (1 - f); tsvg.appendChild(SG.el("line", {x1:cx + (r - 12) * Math.sin(a), y1:cy - (r - 12) * Math.cos(a), x2:cx + (r + 12) * Math.sin(a), y2:cy - (r + 12) * Math.cos(a), stroke:"var(--ink-mute)", "stroke-width":2})); });
+    T(tsvg, cx, cy + 8, fmt(left), {"text-anchor":"middle", "font-size":24, "font-family":"var(--mono)"});
+    const elapsed = total - left, perProb = total / 18, should = Math.min(18, Math.floor(elapsed / perProb) + 1);
+    T(tsvg, 250, 60, running ? "Running" : (left <= 0 ? "Time's up: pens down" : (left === total ? "Ready" : "Paused")), {"font-size":18, "font-weight":600});
+    T(tsvg, 250, 95, `Elapsed ${fmt(elapsed)} of ${fmt(total)}`, {"font-family":"var(--mono)", fill:"var(--ink-soft)"});
+    T(tsvg, 250, 125, left > 0 ? `On pace you should be working on problem P${should}` : "Mark your answers in §10", {fill:"var(--ink-soft)"});
+    T(tsvg, 250, 155, `Budget: ${(perProb / 60).toFixed(1)} min per problem`, {fill:"var(--ink-mute)", "font-size":12});
+  }
+  function tick(now) {
+    if (!running) return;
+    left -= (now - last) / 1000; last = now;
+    if (left <= 0) { left = 0; running = false; }
+    drawTimer();
+    if (running) timerId = requestAnimationFrame(tick);
+  }
+  document.getElementById("tmStart").addEventListener("click", () => { if (running || left <= 0) return; running = true; last = performance.now(); timerId = requestAnimationFrame(tick); });
+  document.getElementById("tmPause").addEventListener("click", () => { running = false; cancelAnimationFrame(timerId); drawTimer(); });
+  const reset = () => { running = false; cancelAnimationFrame(timerId); total = +lenIn.value * 60; left = total; drawTimer(); };
+  document.getElementById("tmReset").addEventListener("click", reset);
+  lenIn.addEventListener("input", reset);
+  drawTimer();
+
+  // ---------------- Scoring checklist ----------------
+  const CH = {
+    "conditional-bayes": "Ch 1 Conditional probability & Bayes", "hypergeometric": "Ch 7 Hypergeometric", "variance": "Ch 12 Variance",
+    "joint-distributions": "Ch 13 Joint distributions", "conditional-expectation": "Ch 14 Conditional expectation",
+    "continuous-rvs": "Ch 15 Densities & CDFs", "exponential-normal": "Ch 16 Exponential & Normal", "joint-continuous": "Ch 17 Joint densities",
+    "continuous-conditioning": "Ch 18 Continuous conditioning", "covariance": "Ch 19 Covariance", "markov-chains": "Ch 20 Markov chains", "markov-long-run": "Ch 21 Long-run behaviour",
+  };
+  const probs = [
+    ["P1", "Which machine? (Bayes)", ["conditional-bayes"]],
+    ["P2", "With / without replacement", ["hypergeometric"]],
+    ["P3", "Linear function of a geometric", ["variance"]],
+    ["P4", "Joint p.m.f. table", ["joint-distributions", "conditional-expectation"]],
+    ["P5", "Die then coins (layered model)", ["conditional-expectation", "continuous-conditioning"]],
+    ["P6", "Density to CDF, moments, median", ["continuous-rvs"]],
+    ["P7", "Transforming a uniform", ["continuous-rvs", "exponential-normal"]],
+    ["P8", "Bulbs & exam scores", ["exponential-normal"]],
+    ["P9", "Uniform on a triangle", ["joint-continuous"]],
+    ["P10", "Density c(x+y)", ["joint-continuous"]],
+    ["P11", "Products & maxima of uniforms", ["joint-continuous", "continuous-conditioning"]],
+    ["P12", "Stick, then piece (total variance)", ["continuous-conditioning"]],
+    ["P13", "Two production lines", ["continuous-conditioning"]],
+    ["P14", "Dice covariances", ["covariance"]],
+    ["P15", "Empty boxes", ["covariance"]],
+    ["P16", "Weather chain", ["markov-chains"]],
+    ["P17", "Classify & long run", ["markov-long-run"]],
+    ["P18", "Gambler's ruin", ["markov-long-run"]],
+  ];
+  const ssvg = document.getElementById("scSvg"), out = document.getElementById("scOut"), key = "36225-final-practice";
+  let marks = {};
+  try { const s = localStorage.getItem(key); if (s) marks = JSON.parse(s); } catch (e) {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(marks)); } catch (e) {} };
+  function btn(x, y, label, on, col, cb) {
+    const g = SG.el("g", {style:"cursor:pointer"});
+    g.appendChild(SG.el("rect", {x, y, width:34, height:20, rx:5, fill: on ? col : "var(--panel)", "fill-opacity": on ? 0.3 : 1, stroke: on ? col : "var(--line-2)"}));
+    T(g, x + 17, y + 15, label, {"text-anchor":"middle", fill: on ? "var(--ink)" : "var(--ink-mute)"});
+    g.addEventListener("click", cb); ssvg.appendChild(g);
+  }
+  function drawScore() {
+    ssvg.innerHTML = "";
+    probs.forEach(([id, name, chs], i) => {
+      const y = 8 + i * 25, m = marks[id];
+      ssvg.appendChild(SG.el("rect", {x:10, y, width:620, height:22, rx:5, fill:"var(--bg-soft)", stroke:"var(--line)"}));
+      T(ssvg, 20, y + 15, id, {"font-family":"var(--mono)", "font-size":12, fill:"var(--ink-mute)"});
+      T(ssvg, 62, y + 15, name, {"font-size":12.5});
+      T(ssvg, 330, y + 15, chs.map(c => CH[c].split(" ")[0] + " " + CH[c].split(" ")[1]).join(", "), {"font-size":11.5, fill:"var(--ink-mute)"});
+      btn(540, y + 1, "✓", m === "r", "var(--accent-2)", () => { marks[id] = m === "r" ? undefined : "r"; save(); drawScore(); });
+      btn(584, y + 1, "✗", m === "w", "var(--rose)", () => { marks[id] = m === "w" ? undefined : "w"; save(); drawScore(); });
+    });
+    const r = probs.filter(p => marks[p[0]] === "r").length, w = probs.filter(p => marks[p[0]] === "w").length;
+    let y = 8 + probs.length * 25 + 8;
+    ssvg.appendChild(SG.el("rect", {x:10, y, width:620, height:10, rx:5, fill:"var(--line)"}));
+    ssvg.appendChild(SG.el("rect", {x:10, y, width:620 * r / probs.length, height:10, rx:5, fill:"var(--accent-2)"}));
+    ssvg.appendChild(SG.el("rect", {x:10 + 620 * r / probs.length, y, width:620 * w / probs.length, height:10, fill:"var(--rose)", "fill-opacity":0.6}));
+    const miss = {};
+    probs.forEach(([id, , chs]) => { if (marks[id] === "w") chs.forEach(c => { (miss[c] = miss[c] || []).push(id); }); });
+    const list = Object.entries(miss).sort((a, b) => b[1].length - a[1].length);
+    y += 30;
+    T(ssvg, 10, y, list.length ? "Revisit, starting from the top:" : (w + r === probs.length ? "All right. Redo the handouts cold as a final check." : "Mark problems to see which chapters to revisit."), {"font-weight":600});
+    list.slice(0, 5).forEach(([c, ids], k) => {
+      const a = SG.el("a", {href: c + ".html"});
+      T(a, 22, y + 22 + k * 20, `${CH[c]}  (missed ${ids.join(", ")})`, {fill:"var(--accent)", "font-size":12.5, "text-decoration":"underline"});
+      ssvg.appendChild(a);
+    });
+    if (list.length > 5) T(ssvg, 22, y + 22 + 5 * 20, `…and ${list.length - 5} more`, {fill:"var(--ink-mute)", "font-size":12});
+    out.textContent = `${r} right · ${w} wrong · ${probs.length - r - w} unmarked · score ${r}/${probs.length}`;
+  }
+  document.getElementById("scReset").addEventListener("click", () => { marks = {}; save(); drawScore(); });
+  drawScore();
+});
+</script>
+</body>
+</html>

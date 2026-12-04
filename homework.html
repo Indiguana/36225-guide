@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework map · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="homework">
+<main>
+
+  <div class="eyebrow">Exam prep · Homeworks 4–9</div>
+  <h1>Homework map</h1>
+  <p class="subtitle">Every problem from Homeworks 4–9, with the tool it tests and where this guide works it. Homeworks are the closest thing we have to the instructor's idea of an exam question, so redo them cold before the final.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="how-to-use">1. How to use this page</h2>
+
+  <p>The final is cumulative, but the homeworks show what the instructor thinks is worth practising. For each problem, the table below lists the <strong>tool</strong> it tests: the one idea you need to spot before any algebra starts. Spotting the tool is the skill a timed exam actually tests.</p>
+  <ul>
+    <li><strong>HW4–6</strong> cover Exam 2 material. Their walkthroughs are on this page (sections 3–5), with answers checked in Python.</li>
+    <li><strong>HW7–9</strong> cover the newer material. Each has a full guided walkthrough inside the chapter that teaches its tool. The table links straight there.</li>
+    <li>HW10 isn't in the downloaded materials yet, and no homework covers Markov chains. Handout 9 is the practice set for those (chapters <a href="markov-chains.html">20</a> and <a href="markov-long-run.html">21</a>).</li>
+  </ul>
+
+  <div class="box key"><span class="label">A good routine</span>
+    <p>Cover the solution. Read the problem, then write down the tool (one line) before anything else. Check that line against the table, then solve. If you named the wrong tool, re-read that chapter's key-idea boxes before moving on.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="map">2. The map</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: every homework problem by topic (filterable)</div>
+    <div class="controls" id="hwFilters"></div>
+    <div class="scroll-x"><table class="tight" id="hwTable"></table></div>
+    <div class="caption" id="hwCount" style="font-family:var(--mono)"></div>
+    <div class="caption">Click a topic to filter, or tick problems you can now redo without help. Ticks are saved only in this browser. What to notice: conditioning (towering rule, LoTP, Bayes) appears in every single homework, so it's the tool most worth drilling.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw4">3. Homework 4 walkthroughs (events)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q1</span>Two hunting dogs</div>
+    <div class="g-body"><p>Each dog independently picks the correct path with probability $p$. If the dogs agree, the hunter follows them; if they disagree, he picks a path at random. Is this better than following one dog?</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Compare $P(\text{correct})$ under the strategy with $p$, the probability for a single dog.</p></div></details>
+    <details class="step"><summary>Step 2: Condition on what the dogs do</summary><div><p>LoTP over three cases: both right ($p^2$, hunter right for sure), both wrong ($(1-p)^2$, hunter wrong), disagree ($2p(1-p)$, hunter right with probability $\tfrac12$).</p>
+    $$P(\text{correct}) = p^2 + \tfrac12\cdot 2p(1-p) = p^2 + p - p^2 = p.$$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>Exactly $p$: the strategy is <strong>no better</strong> than one dog. The tested skill is partitioning by the joint outcome of independent trials (<a href="independence.html">ch 2</a>). Intuition: when the dogs disagree, the coin flip throws away the second dog's information.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q2</span>The pardoned student (Monty Hall in disguise)</div>
+    <div class="g-body"><p>One of Antonio, Giuseppe and Carlo is pardoned uniformly at random. The teacher truthfully names one of Giuseppe/Carlo who will stay; if Antonio is pardoned she picks between them with equal probability. She says "Giuseppe stays" (event $W$). Show $P(A\mid W) = 1/3$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>A posterior probability: Bayes with the partition $\{A, G, C\}$ (who was pardoned).</p></div></details>
+    <details class="step"><summary>Step 2: The likelihoods</summary><div><p>$P(W\mid A) = \tfrac12$ (she picks at random), $P(W\mid G) = 0$ (she can't say Giuseppe stays if he's pardoned), $P(W\mid C) = 1$ (Giuseppe is the only name she can give).</p>
+    $$P(W) = \tfrac13\cdot\tfrac12 + \tfrac13\cdot 0 + \tfrac13\cdot 1 = \tfrac12.$$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div>$$P(A\mid W) = \frac{\tfrac13\cdot\tfrac12}{\tfrac12} = \tfrac13.$$<p>Antonio's "1/2" ignores <em>how</em> the information was produced. The tested skill: the likelihood $P(W\mid\cdot)$ depends on the teacher's rule (<a href="conditional-bayes.html">ch 1</a>). Note that Carlo's chance rose to $2/3$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q3</span>Points in a semicircle</div>
+    <div class="g-body"><p>$n$ independent uniform points on a circle. $A$: all lie in some semicircle. $A_i$: all lie in the semicircle starting at point $i$ and going clockwise 180°. (a) Express $A$ via the $A_i$. (b) Are the $A_i$ disjoint? (c) Show $P(A) = n/2^{n-1}$.</p></div>
+    <details class="step"><summary>Step 1: (a) and (b)</summary><div><p>If all points fit in some semicircle, slide the semicircle clockwise until its start hits a point; call it point $i$. Then $A_i$ holds. So $A = \bigcup_i A_i$. If $A_i$ holds, point $i$ is the "most counter-clockwise" point, and only one point can be that (ties have probability 0). So the $A_i$ are disjoint.</p></div></details>
+    <details class="step"><summary>Step 2: (c)</summary><div><p>$A_i$ requires each of the other $n-1$ points to land in a fixed half-circle: probability $\tfrac12$ each, independently, so $P(A_i) = (1/2)^{n-1}$. Disjointness lets you add them:</p>
+    $$P(A) = \sum_{i=1}^n P(A_i) = \frac{n}{2^{n-1}}.$$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The trick is decomposing an awkward event into <strong>disjoint</strong> pieces, each of which is a product of independent events. Check: $n = 2$ gives 1 (any two points fit in a semicircle), and $n = 3$ gives $3/4$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q4</span>A fair coin from a biased one</div>
+    <div class="g-body"><p>Flip twice; if HH or TT, repeat; otherwise report the second flip. Show the result is fair. Then show that "flip until the last two flips differ, report the last" is not fair when $p\ne\tfrac12$.</p></div>
+    <details class="step"><summary>Step 1: Use "A before B"</summary><div><p>Each pair of flips is one trial. $A = \{HT\}$ (report T) and $B = \{TH\}$ (report H) are disjoint with $P(A) = P(B) = p(1-p)$. The procedure reports whichever happens first:</p>
+    $$P(\text{report H}) = \frac{P(B)}{P(A) + P(B)} = \frac{p(1-p)}{2p(1-p)} = \tfrac12.$$</div></details>
+    <details class="step"><summary>Step 2: The "simpler" procedure</summary><div><p>Flipping until the first change, the last flip is always the opposite of the <em>first</em> flip (the run of identical flips ends exactly when it changes). So $P(\text{report H}) = P(\text{first flip T}) = 1 - p$, which is not $\tfrac12$ unless $p = \tfrac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The tested skill is the "A before B" formula (<a href="independence.html">ch 2</a>). The fair procedure works because the pairs are <em>independent fresh trials</em>; overlapping pairs aren't.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q5</span>Stock up or down</div>
+    <div class="g-body"><p>Each day the price goes up 1 with probability $p$, down 1 otherwise, independently. (a) P(back to start after 2 days)? (b) P(up 1 after 3 days)? (c) Given up 1 after 3 days, P(it went up on day 1)?</p></div>
+    <details class="step"><summary>Steps</summary><div><p>(a) UD or DU: $2p(1-p)$. (b) Two ups, one down, in any order: $3p^2(1-p)$. (c) Paths with net +1 that start with U: UUD and UDU, so $2p^2(1-p)$. Dividing, $\dfrac{2p^2(1-p)}{3p^2(1-p)} = \tfrac23$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Given the count of ups, every ordering is equally likely, whatever $p$ is. That's HW6 Q2 / HO6 Q4 in miniature, and it's why $p$ cancels.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q6</span>Which outcome comes last?</div>
+    <div class="g-body"><p>Trials are uniform on $\{1,2,3\}$ until all three outcomes have appeared. Given that 3 is the last new outcome ($L_3$), find (a) P(first trial is 1) and (b) P(first two trials are both 1).</p></div>
+    <details class="step"><summary>Step 1: $P(L_3)$</summary><div><p>By symmetry each outcome is equally likely to be last: $P(L_3) = \tfrac13$.</p></div></details>
+    <details class="step"><summary>Step 2: (a)</summary><div><p>$F_1\cap L_3$: the first trial is 1, and then 2 must appear before 3. By "A before B", that's $\tfrac{1/3}{2/3} = \tfrac12$. So $P(F_1\cap L_3) = \tfrac13\cdot\tfrac12 = \tfrac16$, and $P(F_1\mid L_3) = \tfrac{1/6}{1/3} = \tfrac12$.</p></div></details>
+    <details class="step"><summary>Step 3: (b)</summary><div><p>$P(F_1\cap S_1\cap L_3) = \tfrac19\cdot\tfrac12 = \tfrac1{18}$, so the conditional probability is $\tfrac{1/18}{1/3} = \tfrac16$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Conditioning on "3 is last" raises the chance of seeing 1 first from $\tfrac13$ to $\tfrac12$: the first trial can't be 3. Independence of later trials lets you split off the first ones.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q7</span>The doctor's coin</div>
+    <div class="g-body"><p>$C$ = cancerous, with $P(C) = \alpha$. A fair coin: on heads the doctor calls only if the news is good; on tails he doesn't call. $N$ = no call. Find $\beta = P(C\mid N)$ and show $\beta\ge\alpha$.</p></div>
+    <details class="step"><summary>Steps</summary><div><p>If cancerous, there's never a call: $P(N\mid C) = 1$. If benign, there's no call only on tails: $P(N\mid C^c) = \tfrac12$. So $P(N) = \alpha + \tfrac{1-\alpha}2 = \tfrac{1+\alpha}2$ and</p>
+    $$\beta = \frac{\alpha}{(1+\alpha)/2} = \frac{2\alpha}{1+\alpha}.$$
+    <p>$\beta - \alpha = \dfrac{\alpha(1-\alpha)}{1+\alpha}\ge0$, with equality exactly when $\alpha\in\{0,1\}$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>"No call" is still bad news, just softer. Any observation that's more likely under $C$ than under $C^c$ raises $P(C)$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW4 Q8</span>Survival without a C-section</div>
+    <div class="g-body"><p>$P(S) = 0.98$, $P(C) = 0.15$, $P(S\mid C) = 0.96$. Find $P(S\mid C^c)$.</p></div>
+    <details class="step"><summary>Steps</summary><div><p>LoTP run backwards: $0.98 = 0.15(0.96) + 0.85\,x$, so $x = (0.98 - 0.144)/0.85 = 0.836/0.85\approx 0.9835$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>LoTP is an equation; you can solve it for any one unknown.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw5">4. Homework 5 walkthroughs (Bayes updating, discrete distributions)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW5 Q1</span>Updating a posterior one toss at a time</div>
+    <div class="g-body"><p>A box has a fair coin ($B_1$) and a two-headed coin ($B_2$). Pick one at random and toss it twice, getting heads both times ($H_1, H_2$, conditionally independent given the coin). (a) Prove the conditional Bayes formula. (b) Show $P(B_1\mid H_1\cap H_2) = \tfrac15$ both directly and sequentially.</p></div>
+    <details class="step"><summary>Step 1: (a)</summary><div><p>$P(\cdot\mid C)$ is itself a probability, so Bayes applies to it. Explicitly, $P(A_i\mid B\cap C) = \frac{P(A_i\cap B\cap C)}{P(B\cap C)}$. The numerator is $P(C)P(A_i\mid C)P(B\mid A_i\cap C)$ by the chain rule, and the denominator is the sum of the same expression over $j$ by LoTP. The $P(C)$ cancels.</p></div></details>
+    <details class="step"><summary>Step 2: (b), directly</summary><div>$$P(B_1\mid H_1H_2) = \frac{\tfrac12\cdot\tfrac14}{\tfrac12\cdot\tfrac14 + \tfrac12\cdot 1} = \frac{1/8}{5/8} = \tfrac15.$$</div></details>
+    <details class="step"><summary>Step 3: (b), sequentially</summary><div><p>After one head, the posterior is $P(B_1\mid H_1) = \tfrac13$. Use it as the new prior:</p>
+    $$\frac{\tfrac13\cdot\tfrac12}{\tfrac13\cdot\tfrac12 + \tfrac23\cdot1} = \frac{1/6}{5/6} = \tfrac15.$$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Each head is twice as likely under the two-headed coin, so every head pushes belief away from "fair": $\tfrac12\to\tfrac13\to\tfrac15$. Updating in stages equals updating all at once, but only because the tosses are conditionally independent (<a href="conditional-independence.html">ch 3</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW5 Q2–Q4</span>Name the distribution, then plug in</div>
+    <div class="g-body"><p><strong>Q2</strong>: a fair die rolled 8 times; $X$ = number of 1s or 6s. <strong>Q3</strong>: two hybrid ($rd$) parents, 4 children; P(exactly 3 look dominant)? <strong>Q4</strong>: 20 gearboxes, 2 badly drilled; choose 5; $X$ = number that fit.</p></div>
+    <details class="step"><summary>Q2</summary><div><p>Fixed $n = 8$ independent trials with success $\{1,6\}$, $p = \tfrac13$: $X\sim\text{Bin}(8,\tfrac13)$ and $P(X = 2) = \binom82(\tfrac13)^2(\tfrac23)^6 = \tfrac{1792}{6561}\approx0.2731$.</p></div></details>
+    <details class="step"><summary>Q3</summary><div><p>A child looks dominant unless it is $rr$, which has probability $\tfrac14$. So the count is $\text{Bin}(4,\tfrac34)$ and $P(3) = 4(\tfrac34)^3\tfrac14 = \tfrac{27}{64}\approx0.4219$.</p></div></details>
+    <details class="step"><summary>Q4</summary><div><p>Sampling without replacement: $X\sim\text{HG}(18, 2, 5)$, so $p_X(x) = \binom{18}x\binom2{5-x}/\binom{20}5$ on $\{3,4,5\}$ (at most 2 can be bad). $P(X = 5) = \binom{18}5/\binom{20}5 = \tfrac{21}{38}\approx0.5526$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Q4's range is the classic slip: it's $\{3,4,5\}$, not $\{0,\dots,5\}$. Use the decision tree in <a href="choosing-distributions.html">ch 9</a>.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW5 Q5–Q6</span>Geometric tails; 3 vs 5 engines</div>
+    <div class="g-body"><p><strong>Q5</strong>: for $X\sim\text{Geom}(p)$ show $P(X&gt;x) = (1-p)^x$ and memorylessness. <strong>Q6</strong>: engines work independently with probability $p$, and a plane needs a majority. When is 5 engines better than 3?</p></div>
+    <details class="step"><summary>Q5</summary><div><p>$X &gt; x$ means the first $x$ trials all fail: $(1-p)^x$ (or sum the series using the hint). Then $P(X&gt;x+y\mid X&gt;y) = \frac{(1-p)^{x+y}}{(1-p)^y} = (1-p)^x$. Full version: <a href="geometric-negbin.html">ch 6</a>.</p></div></details>
+    <details class="step"><summary>Q6</summary><div><p>$P_5 = \sum_{k=3}^5\binom5kp^k(1-p)^{5-k}$ and $P_3 = \sum_{k=2}^3\binom3kp^k(1-p)^{3-k}$. Expanding and factoring (checked with sympy):</p>
+    $$P_5 - P_3 = 3p^2(1-p)^2(2p-1).$$
+    <p>So 5 engines are better exactly when $p &gt; \tfrac12$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Majority voting amplifies: it makes good components better and bad ones worse. Factor the difference rather than comparing the two sums numerically.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW5 Q7–Q8</span>Poisson, then geometric and binomial on top</div>
+    <div class="g-body"><p><strong>Q7</strong>: burnt pizzas per hour ~ Pois(3), independent across hours. (a) P(≥1 in an hour). (b) P(8 in the first two hours). (c) Given none in the first 3 hours, P(at least two more hours without one). (d) P(the second hour with a burnt pizza is hour 5). <strong>Q8</strong>: typos per page ~ Pois(1). (a) P(page clean). (b) P(exactly 7 of 20 pages clean). (c) P(page 3 is the first page with a typo).</p></div>
+    <details class="step"><summary>Q7</summary><div><p>(a) $1 - e^{-3}\approx0.9502$. (b) Two hours is Pois(6): $e^{-6}6^8/8!\approx0.1033$. (c) Hours are independent (memoryless), so you need two clean hours: $e^{-6}\approx0.00248$. (d) "An hour with a burnt pizza" is a success with $q = 1 - e^{-3}$, so this is NB(2, $q$) at 5: $\binom41q^2(1-q)^3 = 4q^2e^{-9}\approx0.000446$.</p></div></details>
+    <details class="step"><summary>Q8</summary><div><p>(a) $e^{-1}\approx0.3679$. (b) Clean pages ~ Bin(20, $e^{-1}$): $\binom{20}7e^{-7}(1-e^{-1})^{13}\approx0.1819$. (c) Geometric with success "has a typo": $(e^{-1})^2(1-e^{-1})\approx0.0855$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Layered models: a Poisson probability becomes the $p$ of a binomial, geometric or negative binomial at the next level up (<a href="choosing-distributions.html">ch 9</a>).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw6">5. Homework 6 walkthroughs (expectation)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q1</span>Commodity: maximize money or ounces?</div>
+    <div class="g-body"><p>You have \$1000; the commodity costs \$2/oz now and will be \$1 or \$4 next week, equally likely. Which strategy maximizes (a) expected money, (b) expected ounces, at the end of the week?</p></div>
+    <details class="step"><summary>Steps</summary><div><p>(a) Buy 500 oz now, worth \$500 or \$2000: expected value \$1250, more than \$1000 in cash. Expected money is linear in how much you buy, so <strong>buy all of it now</strong>. (b) Keep the cash and buy next week: $1000/1$ or $1000/4$ oz, which is 625 oz on average, more than the 500 oz from buying now. So <strong>wait</strong>.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>$\E[1/P]\ne1/\E[P]$: here $\E[1/P] = \tfrac58$ but $1/\E P = \tfrac25$. The two objectives give opposite strategies (Jensen, <a href="variance.html">ch 12</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q2</span>Orderings are equally likely given the count</div>
+    <div class="g-body"><p>Covered in full, with the proof, in <a href="conditional-expectation.html">ch 14</a> (also HO6 Q4 in <a href="joint-distributions.html">ch 13</a>). The answer is $P(A\mid X = k) = 1/\binom nk$ for any sequence with $k$ successes, and 0 otherwise.</p></div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q3</span>Tankers serviced</div>
+    <div class="g-body"><p>Arrivals $X\sim\text{Pois}(3)$, and at most 4 tankers can be serviced. Find $\E[\min(X,4)]$.</p></div>
+    <details class="step"><summary>Steps</summary><div><p>LOTUS with $f(x) = \min(x,4)$:</p>
+    $$\E\min(X,4) = \sum_{k=0}^{3}k\,p_X(k) + 4\,P(X\ge4)\approx 2.681.$$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>A capped variable's mean is below $\E X = 3$. Split the sum at the cap instead of summing to infinity.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q4</span>Tail-sum formula</div>
+    <div class="g-body"><p>For $X$ on $\{0,1,2,\dots\}$, $\E X = \sum_{i\ge1}P(X\ge i)$. Proof, and its continuous twin $\E X = \int_0^\infty(1-F)$: <a href="continuous-rvs.html">ch 15</a>.</p></div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q5</span>The "winning" roulette system</div>
+    <div class="g-body"><p>Bet \$1 on red (win probability $\tfrac{18}{38}$). On a win, quit. On a loss, bet \$1 on each of the next two spins, then quit. $X$ = winnings.</p></div>
+    <details class="step"><summary>Steps</summary><div><p>Outcomes: win the first spin, $+1$ (probability $a = \tfrac{18}{38}$). Lose it ($b = \tfrac{20}{38}$), then win both, $+1$ ($a^2$); win one, $-1$ ($2ab$); lose both, $-3$ ($b^2$).</p>
+    <p>$P(X&gt;0) = a + ba^2\approx0.592$. But $\E X = a + b(a^2 - 2ab - 3b^2) = -\tfrac{39}{361}\approx-0.108$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Winning more often than not isn't the same as positive expectation: rare $-3$ losses outweigh frequent $+1$ wins.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q6</span>First head on an even toss</div>
+    <div class="g-body"><p>$P(H) = 0.6$. Find P(first head on an even toss) and on an odd toss.</p></div>
+    <details class="step"><summary>Steps</summary><div>$$\sum_{k\ge1}0.4^{2k-1}(0.6) = \frac{0.6\cdot0.4}{1-0.16} = \frac{0.24}{0.84} = \frac27,$$<p>so odd is $\tfrac57$. Odd is more likely because toss 1, the likeliest place for the first head, is odd. That holds for every $p$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q7</span>A and B each choose 3 of 10 objects</div>
+    <div class="g-body"><p>$X$ = chosen by both, $Y$ = chosen by neither, $W$ = chosen by exactly one. Indicators give $\E X = 10(\tfrac3{10})^2 = 0.9$, $\E Y = 10(\tfrac7{10})^2 = 4.9$, $\E W = 10 - 5.8 = 4.2$. Full walkthrough in <a href="conditional-expectation.html">ch 14</a>; the variance version (covariance of indicators) is in <a href="covariance.html">ch 19</a>.</p></div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW6 Q8</span>A rare outcome eventually happens</div>
+    <div class="g-body"><p>If $0 &lt; P(\omega) = q &lt; 1$ and you repeat independently, P(never see $\omega$ in $n$ tries) $= (1-q)^n\to0$. So P(eventually) $= 1$. Equivalently, the first time you see it is Geom($q$), whose p.m.f. sums to $\sum_{n\ge1}(1-q)^{n-1}q = 1$.</p></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw7-9">6. Homeworks 7–9: where each is worked</h2>
+
+  <p>These are worked in full, step by step, in the chapters that teach their tools. Use the filter in Figure 1 or the links below.</p>
+  <ul>
+    <li><strong>HW7</strong> (conditioning, Poisson tricks, towering): <a href="conditional-expectation.html">ch 14</a> has Q1, Q3, Q4, Q5, Q6 and Q8. Q2 (Poisson factorial moments) is in <a href="variance.html">ch 12</a>, and Q7 ($Y = 2.5X^2$) in <a href="covariance.html">ch 19</a>.</li>
+    <li><strong>HW8</strong> (continuous): Q1(a), Q3 and Q4 in <a href="continuous-rvs.html">ch 15</a>; Q2 in <a href="exponential-normal.html">ch 16</a>; Q1(b), Q5, Q6 and Q7 in <a href="joint-continuous.html">ch 17</a>; Q6(d) and Q8 in <a href="continuous-conditioning.html">ch 18</a>.</li>
+    <li><strong>HW9</strong> (joint continuous, covariance): Q1 and Q2 in <a href="covariance.html">ch 19</a>; Q3 and Q9 in <a href="joint-continuous.html">ch 17</a>; Q4, Q5 and Q8 in <a href="continuous-conditioning.html">ch 18</a>; Q6 in <a href="continuous-rvs.html">ch 15</a>.</li>
+  </ul>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  // [hw, q, what, tool, topic, chapter slug, chapter label]
+  const R = [
+    [4,"1","Two hunting dogs","LoTP over joint outcomes","Events","homework.html#hw4","§3"],
+    [4,"2","Pardoned student","Bayes; likelihood depends on the rule","Events","homework.html#hw4","§3"],
+    [4,"3","Points in a semicircle","Disjoint decomposition + independence","Events","homework.html#hw4","§3"],
+    [4,"4","Fair coin from biased coin","A before B","Events","homework.html#hw4","§3"],
+    [4,"5","Stock up/down","Binomial paths, conditioning","Events","homework.html#hw4","§3"],
+    [4,"6","Which outcome is last","Symmetry, A before B","Events","homework.html#hw4","§3"],
+    [4,"7","Doctor's coin","Bayes","Events","homework.html#hw4","§3"],
+    [4,"8","C-section survival","LoTP solved for an unknown","Events","homework.html#hw4","§3"],
+    [5,"1","Sequential Bayes updating","Conditional Bayes, cond. independence","Events","homework.html#hw5","§4"],
+    [5,"2","1s or 6s in 8 rolls","Binomial","Discrete dists","homework.html#hw5","§4"],
+    [5,"3","Dominant genes","Binomial","Discrete dists","homework.html#hw5","§4"],
+    [5,"4","Gearboxes","Hypergeometric (range!)","Discrete dists","homework.html#hw5","§4"],
+    [5,"5","Geometric tail, memoryless","Geometric","Discrete dists","homework.html#hw5","§4"],
+    [5,"6","3 vs 5 engines","Binomial, factor the difference","Discrete dists","homework.html#hw5","§4"],
+    [5,"7","Burnt pizzas","Poisson → geometric / NB","Discrete dists","homework.html#hw5","§4"],
+    [5,"8","Typos per page","Poisson → binomial / geometric","Discrete dists","homework.html#hw5","§4"],
+    [6,"1","Commodity strategy","Linearity; E[1/P] ≠ 1/E[P]","Expectation","homework.html#hw6","§5"],
+    [6,"2","Orderings given k successes","Conditional p.m.f.","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [6,"3","Tankers serviced","LOTUS with min(X,4)","Expectation","homework.html#hw6","§5"],
+    [6,"4","Tail-sum formula","Swap order of summation","Expectation","continuous-rvs.html","ch 15"],
+    [6,"5","Roulette system","Expectation vs P(win)","Expectation","homework.html#hw6","§5"],
+    [6,"6","First head on even toss","Geometric series","Discrete dists","homework.html#hw6","§5"],
+    [6,"7","A and B choose objects","Indicators + linearity","Expectation","conditional-expectation.html","ch 14"],
+    [6,"8","Rare outcome eventually","Complement, geometric","Events","homework.html#hw6","§5"],
+    [7,"1","Cold drug","Bayes with Poisson likelihoods","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [7,"2","E[X(X−1)] for Poisson","Factorial moments","Expectation","variance.html","ch 12"],
+    [7,"3","X given X+Y for Poissons","Conditional p.m.f. → binomial","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [7,"4","Elevator stops","Towering + indicators","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [7,"5","Series to 2 wins","Expectation and variance of games","Expectation","conditional-expectation.html","ch 14"],
+    [7,"6","Kelly strategy","Towering, applied recursively","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [7,"7","Y = 2.5X²","Distribution of f(X); E, V","Covariance","covariance.html","ch 19"],
+    [7,"8","Max of uniforms, P(X1>X2)","Independence, symmetry","Joint & conditioning","conditional-expectation.html","ch 14"],
+    [8,"1a","Distance to triangle base","CDF method (geometry)","Continuous","continuous-rvs.html","ch 15"],
+    [8,"1b","Broken stick triangle","Region in the unit square","Joint continuous","joint-continuous.html","ch 17"],
+    [8,"2","Ceiling of an exponential","Exp → Geometric","Continuous","exponential-normal.html","ch 16"],
+    [8,"3","Mixture of uniforms","LoTP for CDFs","Continuous","continuous-rvs.html","ch 15"],
+    [8,"4","Inverse-CDF sampling","F⁻¹(U) has CDF F","Continuous","continuous-rvs.html","ch 15"],
+    [8,"5","Buffon's needle","Double integral, independent uniforms","Joint continuous","joint-continuous.html","ch 17"],
+    [8,"6","Pollutant joint density","Regions, marginals, conditioning","Joint continuous","joint-continuous.html","ch 17"],
+    [8,"7","p.d.f. of X/Y","CDF method in 2D","Joint continuous","joint-continuous.html","ch 17"],
+    [8,"8","P(X∈A) = E[P(X∈A|Y)]","Indicator + towering","Joint & conditioning","continuous-conditioning.html","ch 18"],
+    [9,"1","Sample variance unbiased","Expand, use V(X̄) = σ²/n","Covariance","covariance.html","ch 19"],
+    [9,"2","Hat problem variance","Covariance of indicators","Covariance","covariance.html","ch 19"],
+    [9,"3","Amy and Mark","Uniform on a square, regions","Joint continuous","joint-continuous.html","ch 17"],
+    [9,"4","Independence properties","Factorization proofs","Joint & conditioning","continuous-conditioning.html","ch 18"],
+    [9,"5","Two suppliers","Mixed discrete/continuous Bayes","Joint & conditioning","continuous-conditioning.html","ch 18"],
+    [9,"6","p.d.f. of |X|","CDF method, normal symmetry","Continuous","continuous-rvs.html","ch 15"],
+    [9,"8","Train depot","Total expectation and variance","Joint & conditioning","continuous-conditioning.html","ch 18"],
+    [9,"9","cx on a triangle","Support, constant, marginal","Joint continuous","joint-continuous.html","ch 17"],
+  ];
+  const topics = ["All", ...new Set(R.map(r => r[4]))];
+  const key = "36225-hw-done";
+  let done = new Set();
+  try { const s = localStorage.getItem(key); if (s) done = new Set(JSON.parse(s)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify([...done])); } catch (e) {} };
+  let cur = "All";
+  const fBox = document.getElementById("hwFilters"), tbl = document.getElementById("hwTable"), cnt = document.getElementById("hwCount");
+  topics.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "btn"; b.textContent = t;
+    b.addEventListener("click", () => { cur = t; draw(); });
+    fBox.appendChild(b);
+  });
+  function draw() {
+    [...fBox.children].forEach(b => b.style.outline = b.textContent === cur ? "2px solid var(--accent)" : "none");
+    const rows = R.filter(r => cur === "All" || r[4] === cur);
+    tbl.innerHTML = "<tr><th>✓</th><th>HW</th><th>Problem</th><th>Tool to spot</th><th>Topic</th><th>Worked in</th></tr>" +
+      rows.map(r => {
+        const id = `${r[0]}-${r[1]}`;
+        return `<tr><td><input type="checkbox" data-id="${id}" ${done.has(id) ? "checked" : ""}></td><td>HW${r[0]} Q${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><a href="${r[5]}">${r[6]}</a></td></tr>`;
+      }).join("");
+    tbl.querySelectorAll("input[type=checkbox]").forEach(c => c.addEventListener("change", () => {
+      c.checked ? done.add(c.dataset.id) : done.delete(c.dataset.id); save(); draw();
+    }));
+    const nd = rows.filter(r => done.has(`${r[0]}-${r[1]}`)).length;
+    cnt.textContent = `${rows.length} problems shown · ${nd} ticked as "can redo cold" · ${done.size}/${R.length} overall`;
+  }
+  draw();
+});
+</script>
+</body>
+</html>

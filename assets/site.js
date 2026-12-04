@@ -1,5 +1,5 @@
 /* ===========================================================
-   36-225 Exam 2 Guide — shared shell, nav, math, widgets
+   36-225 Final Exam Guide — shared shell, nav, math, widgets
    Every page only writes <main>; this file builds the rest.
    =========================================================== */
 
@@ -11,7 +11,7 @@
 // ---------------------------------------------------------------------------
 const CHAPTERS = [
   { group: "Start here" },
-  { slug: "index",                    n: "",   title: "Home & Exam 2 roadmap" },
+  { slug: "index",                    n: "",   title: "Home & final exam roadmap" },
 
   { group: "Part I: Events" },
   { slug: "conditional-bayes",        n: "1",  title: "Conditional probability & Bayes (review)" },
@@ -31,11 +31,25 @@ const CHAPTERS = [
   { slug: "known-expectations",       n: "11", title: "Expectations of known distributions" },
   { slug: "variance",                 n: "12", title: "Variance & standard deviation" },
 
-  { group: "Beyond Exam 2" },
+  { group: "Part IV: Several random variables" },
   { slug: "joint-distributions",      n: "13", title: "Joint distributions (HO6)" },
+  { slug: "conditional-expectation",  n: "14", title: "Conditional expectation & independent r.v.s" },
+
+  { group: "Part V: Continuous random variables" },
+  { slug: "continuous-rvs",           n: "15", title: "Densities, CDFs, E and V" },
+  { slug: "exponential-normal",       n: "16", title: "Uniform, Exponential & Normal" },
+  { slug: "joint-continuous",         n: "17", title: "Joint densities & regions" },
+  { slug: "continuous-conditioning",  n: "18", title: "Conditioning & independence (continuous)" },
+  { slug: "covariance",               n: "19", title: "Covariance & correlation" },
+
+  { group: "Part VI: Markov chains" },
+  { slug: "markov-chains",            n: "20", title: "Markov chains & transition matrices" },
+  { slug: "markov-long-run",          n: "21", title: "Classes, periodicity & long-run behaviour" },
 
   { group: "Exam prep" },
-  { slug: "practice",                 n: "",   title: "Mixed practice exam" },
+  { slug: "final-practice",           n: "",   title: "Final practice exam" },
+  { slug: "homework",                 n: "",   title: "Homework map (HW4–9)" },
+  { slug: "practice",                 n: "",   title: "Exam 2 practice (review)" },
   { slug: "cheatsheet",               n: "",   title: "Formula sheet" },
 ];
 
@@ -57,7 +71,7 @@ function buildShell() {
   bar.className = "topbar";
   bar.innerHTML = `
     <button class="iconbtn" id="menuToggle" aria-label="Toggle navigation">☰</button>
-    <a class="brand" href="index.html">36-225 <span>Exam 2 Guide</span></a>
+    <a class="brand" href="index.html">36-225 <span>Final Exam Guide</span></a>
     <span class="crumb">${me && me.slug !== "index" ? me.title : "Intro to Probability"}</span>
     <span class="spacer"></span>
     <button class="iconbtn" id="themeToggle" title="Toggle light/dark">◐</button>`;

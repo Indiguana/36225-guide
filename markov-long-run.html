@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes, Periodicity &amp; Long-run Behaviour · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="markov-long-run">
+<main>
+
+  <div class="eyebrow">Part VI · Chapter 21 · Lecture 32 (second half), Handout 9 Q11–12</div>
+  <h1>Classes, periodicity and long-run behaviour</h1>
+  <p class="subtitle">Where does a Markov chain end up if you let it run for a long time? This chapter covers accessibility, recurrent and transient states, recurrent classes, periodicity, stationary distributions and absorption probabilities, and works HO9 Q11 and Q12 in full. It builds on <a href="markov-chains.html">chapter 20</a> (definitions, transition matrices, $P^n$).</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">Scope</span>
+    <p>Lecture 32 stops after periodicity (slides 8–14). HO9 Q11(c)–(d) and Q12 ask about limits $\lim_n r_{ij}(n)$, stationary distributions and absorption probabilities, so sections 5–7 cover those too. Material that goes past the slides is marked <span class="pill">past the slides</span>. No homework has been posted on Markov chains yet, so the practice here is HO9 plus new problems.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Notation</span>
+    <p>The lecture writes the $n$-step transition probability as $P_{ij}(n)$; HO9 writes $r_{ij}(n)$. They mean the same thing:
+    $$ r_{ij}(n) = P_{ij}(n) = P(X_n = j\mid X_0 = i) = (P^n)_{ij}. $$
+    The subscript order is "from $i$, to $j$". Throughout, chains are first-order, time-homogeneous and have finitely many states (the lecture's "T-H FOMC").</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="why-long-run">1. Why ask about the long run?</h2>
+
+  <p>Chapter 20 ended with two tables from HO9 Q9–10. The up-to-date chain's matrices $r(1), r(2), \dots, r(5)$ get closer and closer to having <strong>two identical rows</strong>, $(0.75, 0.25)$: after a few weeks, it no longer matters whether Alice started the term up-to-date. The fly-and-spider chain's matrices also settle down, but their rows <strong>stay different</strong>: a fly that starts next to spider 1 is more likely to be eaten by spider 1.</p>
+  <p>A third behaviour is possible. Take the lecture's two-state chain that always switches state, $P = \begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}$. Then $P^n$ alternates between $P$ and the identity forever, so $r_{11}(n)$ is $0, 1, 0, 1, \dots$ and has <strong>no limit at all</strong>.</p>
+
+  <div class="box key"><span class="label">The question of this chapter</span>
+    <p>For a given chain, does $\lim_{n\to\infty} r_{ij}(n)$ exist? If it does, does it depend on the starting state $i$? How do you compute it? The answers depend only on the <strong>shape of the transition diagram</strong> (which arrows exist), through two ideas: <em>recurrent classes</em> and <em>periodicity</em>.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><div class="kicker">Up-to-date (HO9 Q9)</div><h3>Converges, forgets the start</h3><p>One recurrent class, aperiodic. Every row of $P^n$ tends to the same vector $\pi$.</p></div>
+    <div class="card"><div class="kicker">Fly &amp; spider (HO9 Q10)</div><h3>Converges, remembers the start</h3><p>Two recurrent classes, $\{1\}$ and $\{4\}$. The limit depends on which one you get absorbed into.</p></div>
+    <div class="card"><div class="kicker">Flip chain (lecture 32)</div><h3>Doesn't converge</h3><p>One recurrent class with period 2. $r_{11}(n)$ oscillates forever.</p></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recurrent-transient">2. Accessibility, recurrent and transient states</h2>
+
+  <p>Think of the transition diagram as a map of one-way streets. Some neighbourhoods have exits but no way back in; once you leave, you never return. Other neighbourhoods are closed: every street out of a house leads somewhere you can drive back from. Markov chains spend their long run in the closed neighbourhoods.</p>
+
+  <div class="box defn"><span class="label">Accessibility (lecture 32, slide 8)</span>
+    <p>For states $i, j\in S$: $j$ is <strong>accessible</strong> from $i$ if $P_{ij}(n) &gt; 0$ for some $n &gt; 0$. In diagram terms: there is a path of arrows (with positive probabilities) from $i$ to $j$.</p>
+    <p>$A(i) = \{\text{all } j\in S \text{ accessible from } i\}$. Note $n &gt; 0$: $i$ itself is in $A(i)$ only if some path leads back to $i$.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Recurrent and transient (slide 8, with the handwritten "= 1" and "&lt; 1")</span>
+    <ul>
+      <li>$i$ is <strong>recurrent</strong> ("always comes back") if $P(X_n = i\text{ for some }n &gt; 0\mid X_0 = i) = 1$.</li>
+      <li>$i$ is <strong>transient</strong> ("may not come back") if $P(X_n = i\text{ for some }n &gt; 0\mid X_0 = i) &lt; 1$.</li>
+    </ul>
+  </div>
+
+  <p>Computing that return probability directly is hard. In practice you read recurrence off the diagram:</p>
+
+  <div class="box key"><span class="label">The practical test (finite chains)</span>
+    <p>$i$ is recurrent <strong>if and only if</strong> every state you can reach from $i$ can reach back to $i$:
+    $$ i \text{ recurrent} \iff \text{for every } j\in A(i),\ i\in A(j). $$
+    So $i$ is transient exactly when there's some $j$ you can go to and never come back from.</p>
+    <p>(Bertsekas &amp; Tsitsiklis, the course textbook, uses this as its <em>definition</em>. For finite chains it agrees with the lecture's "return probability = 1" definition.)</p>
+  </div>
+
+  <div class="box proof"><span class="label">Why the test agrees with the definition</span>
+    <p><strong>Transient if some escape exists.</strong> Suppose $j\in A(i)$ but $i\notin A(j)$. There's a path from $i$ to $j$ with some positive probability $\varepsilon$. On that event the chain reaches $j$ and can never return to $i$. So $P(\text{never return to } i\mid X_0 = i)\ge\varepsilon &gt; 0$, which makes $i$ transient. This is exactly the slide's argument for fact (i) below.</p>
+    <p><strong>Recurrent if no escape exists.</strong> Suppose every $j\in A(i)$ can reach $i$. From each such $j$ there's a path back to $i$ of length at most $m = |S|$ with probability at least some $\delta &gt; 0$ (finitely many states, so take the smallest). Every block of $m$ steps then has chance at least $\delta$ of returning to $i$, independently of the past by the Markov property. The chance of failing $k$ blocks in a row is at most $(1-\delta)^k\to0$. So a return happens with probability 1.</p>
+  </div>
+
+  <h3>Recurrent classes</h3>
+
+  <div class="box defn"><span class="label">Recurrent class (slide 9)</span>
+    <p>For a recurrent state $i$, the set $A(i)$ is called a <strong>recurrent class</strong>.</p>
+  </div>
+
+  <div class="box proof"><span class="label">The slide's two facts, with proofs</span>
+    <p>Let $i$ be recurrent and $j\in A(i)$.</p>
+    <p><strong>(i) $i\in A(j)$.</strong> Otherwise the chain could go from $i$ to $j$ and never come back, so $i$ would be transient: a contradiction. (The handwritten note calls this "simple logic".)</p>
+    <p><strong>(ii) $j$ is also recurrent.</strong> Every time the chain returns to $i$, which happens infinitely often, it gets a fresh, independent chance to travel to $j$. A positive chance repeated infinitely often happens eventually (the same argument as HW6's "you will eventually see the special outcome"). From $j$, the chain returns to $i$ (because $i$ is recurrent and the visit to $j$ came after leaving $i$), and from $i$ it reaches $j$ again, and so on. So $j$ is visited again with probability 1.</p>
+    <p><strong>Consequence</strong> (handwritten): $A(i) = A(j)$. Accessibility among recurrent states is an equivalence relation, so the recurrent states split into disjoint classes.</p>
+  </div>
+
+  <div class="box key"><span class="label">Two consequences to remember (slide 10, filled in)</span>
+    <ol>
+      <li>If a Markov chain visits a recurrent state, it <strong>stays in that recurrent class forever</strong>.</li>
+      <li>A transient state <strong>cannot be accessed from any recurrent state</strong>.</li>
+    </ol>
+    <p>Both follow from fact (i): anything reachable from a recurrent state can reach back, so it's in the same class.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: the fly-and-spider chain ($m = 4$), classified</div>
+    <svg viewBox="0 0 640 210" role="img" aria-label="Four states in a row. States 1 and 4 are absorbing with self-loops of probability 1. States 2 and 3 move left or right with probability 0.3 and stay with probability 0.4.">
+      <defs>
+        <marker id="fsArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-mute)"/></marker>
+      </defs>
+      <rect x="40" y="70" width="90" height="100" rx="14" fill="var(--accent-2)" fill-opacity="0.12" stroke="var(--accent-2)"/>
+      <rect x="510" y="70" width="90" height="100" rx="14" fill="var(--accent-2)" fill-opacity="0.12" stroke="var(--accent-2)"/>
+      <rect x="180" y="70" width="280" height="100" rx="14" fill="var(--rose)" fill-opacity="0.10" stroke="var(--rose)"/>
+      <text x="85" y="190" text-anchor="middle" font-size="12" fill="var(--accent-2)">recurrent class {1}</text>
+      <text x="555" y="190" text-anchor="middle" font-size="12" fill="var(--accent-2)">recurrent class {4}</text>
+      <text x="320" y="190" text-anchor="middle" font-size="12" fill="var(--rose)">transient states {2, 3}</text>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <circle cx="85" cy="125" r="20"/><circle cx="250" cy="125" r="20"/><circle cx="390" cy="125" r="20"/><circle cx="555" cy="125" r="20"/>
+      </g>
+      <g font-size="15" text-anchor="middle" fill="var(--ink)"><text x="85" y="130">1</text><text x="250" y="130">2</text><text x="390" y="130">3</text><text x="555" y="130">4</text></g>
+      <g fill="none" stroke="var(--ink-mute)" stroke-width="1.4" marker-end="url(#fsArr)">
+        <path d="M75,107 C55,55 115,55 95,107"/>
+        <path d="M545,107 C525,55 585,55 565,107"/>
+        <path d="M240,107 C220,55 280,55 260,107"/>
+        <path d="M380,107 C360,55 420,55 400,107"/>
+        <path d="M230,128 L107,128"/>
+        <path d="M410,128 L533,128"/>
+        <path d="M268,116 Q320,98 371,116"/>
+        <path d="M372,136 Q320,154 269,136"/>
+      </g>
+      <g font-size="11.5" fill="var(--ink-soft)" text-anchor="middle">
+        <text x="85" y="55">1</text><text x="555" y="55">1</text><text x="250" y="55">0.4</text><text x="390" y="55">0.4</text>
+        <text x="168" y="121">0.3</text><text x="472" y="121">0.3</text><text x="320" y="97">0.3</text><text x="320" y="164">0.3</text>
+      </g>
+    </svg>
+    <div class="caption">HO9 Q2 with $m = 4$: the fly moves left or right with probability 0.3 each and stays with probability 0.4; spiders sit at 1 and 4. The lecture's handwritten answer on slide 8: recurrent $\{1, 4\}$, transient $\{2, 3\}$. What to notice: from 2 you can reach 1 and never come back, so 2 is transient even though it has a self-loop. $\{1\}$ and $\{4\}$ are <em>separate</em> recurrent classes, because neither is accessible from the other.</div>
+  </div>
+
+  <h3>The block structure of $P$</h3>
+  <p>Order the states as recurrent class 1, recurrent class 2, ..., recurrent class $r$, then the transient states $T$. Slide 12 fills in the zeros:</p>
+  <div class="scroll-x">
+  $$ P = \begin{array}{c|ccccc} &amp; \text{Rec }1 &amp; \text{Rec }2 &amp; \cdots &amp; \text{Rec }r &amp; T\\ \hline \text{Rec }1 &amp; * &amp; 0 &amp; 0 &amp; 0 &amp; 0\\ \text{Rec }2 &amp; 0 &amp; * &amp; 0 &amp; 0 &amp; 0\\ \vdots &amp; 0 &amp; 0 &amp; * &amp; 0 &amp; 0\\ \text{Rec }r &amp; 0 &amp; 0 &amp; 0 &amp; * &amp; 0\\ T &amp; * &amp; * &amp; * &amp; * &amp; * \end{array} $$
+  </div>
+  <p>Each recurrent row block is zero outside its own class (consequence 1: you never leave), including the $T$ column (consequence 2: you can't get back to transient states). Only the transient rows can have entries anywhere. The slide's last line: <strong>"For long-term behavior, we can focus on just one recurrent class"</strong>: once the chain lands in a class, the rest of $P$ is irrelevant.</p>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>"It has a self-loop, so it's recurrent."</strong> A self-loop only shows $i\in A(i)$. State 2 in Figure 1 has one and is transient.</li>
+      <li><strong>Calling a state recurrent without naming its class.</strong> Slide 12: "When you say a state is recurrent, you must do so by identifying the recurrent class it belongs to." On an exam, write "4 and 5 are recurrent; they form the recurrent class $\{4, 5\}$."</li>
+      <li><strong>Merging recurrent classes.</strong> 1 and 4 in Figure 1 are both recurrent but in different classes, because neither can reach the other.</li>
+      <li><strong>"Transient means visited only once."</strong> A transient state can be revisited several times; it's just visited finitely often with probability 1.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">State $i$ has an arrow to $j$, and $j$ has an arrow to $k$. State $k$ has a self-loop with probability 1. Nothing else leaves $k$. What can you conclude about $i$?</div>
+    <button class="opt">$i$ is recurrent if it has a self-loop</button>
+    <button class="opt">Nothing: it depends on the probabilities on the arrows</button>
+    <button class="opt">$i$ is transient</button>
+    <button class="opt">$i$ is recurrent, because $k$ is recurrent and reachable from $i$</button>
+    <div class="why"><strong>Why:</strong> $k\in A(i)$ but $i\notin A(k)$ (from $k$ you can only stay at $k$), so the practical test says $i$ is transient. Self-loops don't matter (option A). The exact probabilities don't matter either (option B): only <em>which</em> arrows have positive probability. Option D gets recurrence backwards: reaching a recurrent state you can't leave is exactly what makes $i$ transient.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="classify">3. Classifying states: a sandbox, and HO9 Q11</h2>
+
+  <p>The recipe for any diagram:</p>
+  <ol>
+    <li>For each state, list $A(i)$ by following arrows.</li>
+    <li>Group states that can reach each other into <em>communicating groups</em>.</li>
+    <li>A group is a <strong>recurrent class</strong> if <strong>no arrow leaves it</strong> (it's "closed"). Otherwise every state in it is <strong>transient</strong>.</li>
+    <li>For each recurrent class, find its period (section 4).</li>
+  </ol>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: state-classification sandbox (starts as HO9 Q11's graph)</div>
+    <svg id="sbSvg" viewBox="0 0 640 310" role="img" aria-label="Seven-state transition graph. Click an arrow to switch it on or off; states are coloured by classification."></svg>
+    <div class="controls">
+      <button class="btn" id="sbReset">Reset to HO9 Q11</button>
+      <button class="btn" id="sbExtra">Add a 4 → 3 arrow</button>
+    </div>
+    <div class="caption" id="sbOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Click any arrow to switch it on (solid) or off (dashed and faint). Solid arrows are the chain's positive transition probabilities; faint ones are extra arrows you can add. Green: recurrent, aperiodic class. Gold: recurrent, periodic class. Red: transient. The graph is redrawn from the handwritten diagram in HO9 Q11. The arrows read from it: self-loops at 1, 3, 4 and 5; $1\to2$, $2\to1$, $2\to3$, $1\to7$, $3\to4$, $4\to5$, $5\to4$, $6\to7$, $7\to6$. Check them against your copy of the handout. Things to break: switch off $3\to4$ (now 3 can't escape, so $\{3\}$ becomes recurrent), or turn on $4\to3$ (3, 4 and 5 merge into one recurrent class). Give 6 a self-loop and watch the period of $\{6, 7\}$ drop from 2 to 1.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q11(a)–(b)</span>Classify the states; find the periodic class</div>
+    <div class="g-body"><p>A chain on $\{1, \dots, 7\}$ has positive transition probabilities exactly on: self-loops at 1, 3, 4, 5; $1\to2$, $2\to1$, $2\to3$, $1\to7$, $3\to4$, $4\to5$, $5\to4$, $6\to7$, $7\to6$.<br>
+    (a) Identify the recurrent and transient classes. (b) Identify the periodic class and its period.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Group the states into classes and label each recurrent or transient, then find which recurrent class is periodic. Only the arrows matter, not their probabilities, which the handout doesn't give.</p></div></details>
+    <details class="step"><summary>Step 2: Accessible sets</summary><div><p>
+      $A(1) = A(2) = \{1, 2, 3, 4, 5, 6, 7\}$ (via $1\to7$ and $2\to3\to4$).<br>
+      $A(3) = \{3, 4, 5\}$. $A(4) = A(5) = \{4, 5\}$. $A(6) = A(7) = \{6, 7\}$.</p></div></details>
+    <details class="step"><summary>Step 3: Apply the test</summary><div><p>
+      $\{4, 5\}$: everything reachable ($4, 5$) reaches back. <strong>Recurrent class.</strong><br>
+      $\{6, 7\}$: same. <strong>Recurrent class.</strong><br>
+      $3$: reaches 4, but 4 can't reach 3. <strong>Transient</strong> (a class $\{3\}$ on its own).<br>
+      $1, 2$: they reach each other, but also reach 4 (or 7), which can't come back. <strong>Transient</strong> (the class $\{1, 2\}$).</p></div></details>
+    <details class="step"><summary>Step 4: Periods</summary><div><p>$\{6, 7\}$: from 6 the only move is to 7, and from 7 only to 6. Returns to 6 take $2, 4, 6, \dots$ steps, so it's <strong>periodic with period 2</strong> (sub-classes $\{6\}$, $\{7\}$).<br>
+    $\{4, 5\}$: 4 has a self-loop, so it can return in 1 step; the class is aperiodic.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>Recurrent classes: $\{4, 5\}$ (aperiodic) and $\{6, 7\}$ (period 2). Transient states: $1, 2, 3$. The problem tests whether you check <em>every</em> reachable state for a way back. 1 and 2 look "central" and communicate with each other, but communicating isn't enough. A class with an exit is transient.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="periodicity">4. Periodicity</h2>
+
+  <p>The flip chain shows why classification alone isn't enough. It has one recurrent class, $\{1, 2\}$, yet $r_{11}(n)$ never settles. The chain is perfectly predictable in rhythm: it's in state 1 at even times and state 2 at odd times. "Where will it be at time $n$?" depends on whether $n$ is even, forever.</p>
+
+  <div class="box analogy"><span class="label">Analogy</span>
+    <p>A metronome is "recurrent" (it always comes back to the left), but asking "where is it in the long run?" has no answer: it depends on the exact tick. Add a little randomness that lets it sometimes skip or repeat a beat (a self-loop) and the rhythm washes out.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Periodic state and class (slide 13, handwritten parts filled in)</span>
+    <p>A state $i$ is <strong>periodic with period $d &gt; 1$</strong> if
+    $$ P_{ii}(n) &gt; 0 \quad\text{only if}\quad n\equiv 0 \pmod d \qquad(n = d\times a\text{ for some integer }a). $$
+    Equivalently, $d$ is the greatest common divisor of all possible return times $\{n\ge1: P_{ii}(n) &gt; 0\}$. If that gcd is 1, $i$ is <strong>aperiodic</strong>.</p>
+    <p>A recurrent class is periodic if its states can be partitioned into $d$ sub-classes $C_1, \dots, C_d$ so that the chain always moves from $C_1$ to $C_2$, from $C_2$ to $C_3$, ..., and from $C_d$ back to $C_1$. All states in one class share the same period.</p>
+  </div>
+
+  <div class="box key"><span class="label">Quick checks</span>
+    <ul>
+      <li><strong>A self-loop anywhere in a recurrent class makes the whole class aperiodic</strong>: $P_{ii}(1) &gt; 0$, and $\gcd$ of a set containing 1 is 1.</li>
+      <li>Two cycles through $i$ with coprime lengths (say 2 and 3) also make it aperiodic.</li>
+      <li>To show a class has period $d$, exhibit the sub-classes $C_1, \dots, C_d$ and check every arrow goes from $C_l$ to $C_{l+1}$ (mod $d$).</li>
+    </ul>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: the lecture's period-3 example (slide 14), redrawn</div>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Six states in three groups. C1 = {1,2} points to C2 = {3,4,5}, which points to C3 = {6}, which points back to C1.">
+      <defs>
+        <marker id="p3Arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-mute)"/></marker>
+      </defs>
+      <rect x="70" y="50" width="100" height="180" rx="40" fill="var(--accent)" fill-opacity="0.10" stroke="var(--accent)"/>
+      <rect x="290" y="30" width="100" height="240" rx="40" fill="var(--accent-3)" fill-opacity="0.10" stroke="var(--accent-3)"/>
+      <rect x="480" y="100" width="100" height="100" rx="40" fill="var(--gold)" fill-opacity="0.12" stroke="var(--gold)"/>
+      <text x="120" y="44" text-anchor="middle" font-size="13" fill="var(--accent)">C₁</text>
+      <text x="340" y="24" text-anchor="middle" font-size="13" fill="var(--accent-3)">C₂</text>
+      <text x="530" y="94" text-anchor="middle" font-size="13" fill="var(--gold)">C₃</text>
+      <g fill="none" stroke="var(--ink-mute)" stroke-width="1.3" marker-end="url(#p3Arr)">
+        <path d="M138,98 L322,72"/><path d="M138,102 L320,146"/>
+        <path d="M138,182 L322,82"/><path d="M138,186 L320,226"/>
+        <path d="M358,74 L512,142"/><path d="M360,150 L510,150"/><path d="M358,226 L512,158"/>
+        <path d="M520,172 C450,290 200,280 132,204"/>
+        <path d="M512,160 C420,250 220,190 136,110"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <circle cx="120" cy="100" r="18"/><circle cx="120" cy="185" r="18"/>
+        <circle cx="340" cy="70" r="18"/><circle cx="340" cy="150" r="18"/><circle cx="340" cy="230" r="18"/>
+        <circle cx="530" cy="150" r="18"/>
+      </g>
+      <g font-size="14" text-anchor="middle" fill="var(--ink)">
+        <text x="120" y="105">1</text><text x="120" y="190">2</text><text x="340" y="75">3</text><text x="340" y="155">4</text><text x="340" y="235">5</text><text x="530" y="155">6</text>
+      </g>
+    </svg>
+    <div class="caption">Redrawn from the handwritten slide 14. The arrows read from it: $1\to3$, $1\to4$, $2\to3$, $2\to5$, $3\to6$, $4\to6$, $5\to6$, $6\to1$, $6\to2$. A few strokes on the original are hard to read, so check the exact arrows against your slides. The structure is what matters: every arrow goes $C_1\to C_2\to C_3\to C_1$. The lecture's annotation: "periodic ✓, $d = 3$". What to notice: any return to state 1 must pass through all three groups, so it takes 3, 6, 9, ... steps.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 32</span>When can the period-3 chain be where?</div>
+    <div class="g-body"><p>Use Figure 3's chain ($C_1 = \{1, 2\}\to C_2 = \{3, 4, 5\}\to C_3 = \{6\}\to C_1$). (a) For which $n$ is $P_{11}(n) &gt; 0$ possible? (b) For which $n$ is $P_{16}(n) &gt; 0$ possible? (c) Does $\lim_n P_{16}(n)$ exist?</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Which step counts are compatible with the cycle $C_1\to C_2\to C_3\to C_1$, regardless of the exact probabilities.</p></div></details>
+    <details class="step"><summary>(a)</summary><div><p>Leaving $C_1$ and returning takes a whole number of laps of 3 steps: $n\in\{3, 6, 9, \dots\}$, i.e. $n\equiv0\pmod 3$. And it is possible: $1\to3\to6\to1$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>From $C_1$ to $C_3$ takes 2 steps plus whole laps: $n\in\{2, 5, 8, \dots\}$, i.e. $n\equiv2\pmod3$.</p>
+    <p><strong>On the slide's formula.</strong> Slide 13 writes "$P_{ij}(n) &gt; 0$ only if $n\equiv l - k\pmod d$" for $i\in C_l$, $j\in C_k$. With the labelling where the chain moves $C_1\to C_2\to C_3$, the step count is $k - l$ (here $3 - 1 = 2$). The slide's $l - k$ fits labels that run the other way round the cycle. Don't memorise the sign: count arrows around the cycle.</p></div></details>
+    <details class="step"><summary>(c) Answer &amp; the takeaway</summary><div><p>No. $P_{16}(n) = 0$ for every $n\equiv0, 1\pmod 3$, but it is positive for $n\equiv2$. For example $P_{16}(2) = 1$, because from 1 every path goes into $C_2$ and then to 6, the only state in $C_3$. Since $P_{16}(n)$ keeps returning to 0 and to positive values, it has no limit. Periodicity is exactly what destroys the limit, even in a single recurrent class.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">A recurrent class has a cycle $a\to b\to a$ (length 2) and a cycle $a\to b\to c\to a$ (length 3), and no self-loops. Its period is:</div>
+    <button class="opt">2, the length of the shortest cycle</button>
+    <button class="opt">1: it's aperiodic</button>
+    <button class="opt">6, the least common multiple</button>
+    <button class="opt">3, the length of the longest cycle</button>
+    <div class="why"><strong>Why:</strong> returns to $a$ can take 2 or 3 steps, so $\gcd(2, 3) = 1$, and the class is aperiodic even without a self-loop. (From time 2 on, every $n$ is a possible return time: $2, 3, 4 = 2 + 2, 5 = 2 + 3, \dots$.) The shortest cycle (option A) is a common wrong guess: period is the gcd of <em>all</em> return times. The lcm (option C) is the time at which both cycles line up, which isn't what the period measures.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="steady-state">5. Steady state: the stationary distribution <span class="pill">past the slides</span></h2>
+
+  <p>Back to the good case: a chain with a <strong>single recurrent class that is aperiodic</strong> (transient states are allowed). The up-to-date chain is the example. Its rows of $P^n$ became identical. Two questions: why must they converge, and to what?</p>
+
+  <div class="box intuition"><span class="label">Intuition</span>
+    <p>The chain forgets where it started. Run two copies from different states. With one class they can reach the same state at the same time, and without periodicity nothing stops them from doing so. Once they meet they're indistinguishable from then on. The starting state washes out, and $P(X_n = j)$ settles to a number that depends only on $j$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Steady-state convergence theorem</span>
+    <p>If a finite chain has a single recurrent class, and that class is aperiodic, then for every $j$ there is a number $\pi_j$ with
+    $$ \lim_{n\to\infty} r_{ij}(n) = \pi_j \qquad\text{for every starting state } i. $$
+    The $\pi_j$ are the unique solution of
+    $$ \pi_j = \sum_{k=1}^m \pi_k\,p_{kj}\ \ (j = 1, \dots, m) \qquad\text{and}\qquad \sum_{j=1}^m \pi_j = 1. $$
+    In matrix form: $\pi = \pi P$ with $\pi$ a <strong>row</strong> vector. $\pi_j = 0$ for every transient $j$, and $\pi_j &gt; 0$ for every recurrent $j$. Any probability vector with $\pi = \pi P$ is called a <strong>stationary distribution</strong>.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Where the equations come from</span>
+    <p>The convergence itself is proved in Bertsekas &amp; Tsitsiklis §7.3 and isn't expected on the exam. But if the limit exists, the equations follow in one line. Condition on the state at time $n$ (LoTP plus the Markov property; this is the chapter 20 step $P^{n+1} = P^nP$):
+    $$ r_{ij}(n+1) = \sum_k r_{ik}(n)\,p_{kj}. $$
+    Let $n\to\infty$ on both sides: $\pi_j = \sum_k \pi_k p_{kj}$. And $\sum_j r_{ij}(n) = 1$ for every $n$ (row $i$ of $P^n$ is a p.m.f.), so $\sum_j\pi_j = 1$.</p>
+    <p><strong>Why "stationary":</strong> if $X_0$ has p.m.f. $\pi$, then $P(X_1 = j) = \sum_k\pi_k p_{kj} = \pi_j$. The distribution doesn't change from step to step.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Balance equations: a faster way for small chains</span>
+    <p>Each equation says "probability flowing in = probability flowing out" in the long run. For a two-state chain with $p_{12} = a$, $p_{21} = b$, the flow from 1 to 2 must equal the flow from 2 to 1:
+    $$ \pi_1 a = \pi_2 b \quad\Rightarrow\quad \pi = \Big(\frac{b}{a+b},\ \frac{a}{a+b}\Big). $$
+    For birth-death chains (moves only to neighbours, like the fly or gambler), the same cut argument works between each pair of neighbours: $\pi_i\,p_{i,i+1} = \pi_{i+1}\,p_{i+1,i}$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q1, Q9</span>Up-to-date in the long run</div>
+    <div class="g-body"><p>Alice is up-to-date (U) or behind (B) each week. $P(U\to U) = 0.8$, $P(U\to B) = 0.2$, $P(B\to U) = 0.6$, $P(B\to B) = 0.4$. Find $\lim_n r_{ij}(n)$ for all $i, j$.</p></div>
+    <details class="step"><summary>Step 1: Does the theorem apply?</summary><div><p>Both states reach each other: one recurrent class $\{U, B\}$. U has a self-loop, so it's aperiodic. The limits exist and don't depend on $i$.</p></div></details>
+    <details class="step"><summary>Step 2: Equations</summary><div><p>$\pi_U = 0.8\pi_U + 0.6\pi_B$, $\pi_B = 0.2\pi_U + 0.4\pi_B$, $\pi_U + \pi_B = 1$. The first gives $0.2\pi_U = 0.6\pi_B$, i.e. $\pi_U = 3\pi_B$. (The second says the same thing: with $m$ states, one balance equation is always redundant, which is why you need the normalisation.)</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$\pi_B = 1/4$, $\pi_U = 3/4$. So $r_{UU}(n)\to0.75$, $r_{BU}(n)\to0.75$, $r_{UB}(n)\to0.25$, $r_{BB}(n)\to0.25$. These are exactly the values HO9 Q9's table is approaching ($r(5)$ has rows $0.7501, 0.2499$ and $0.7498, 0.2502$). Check with the two-state formula: $a = 0.2$, $b = 0.6$, $\pi_U = 0.6/0.8 = 3/4$. ✓ The trap is forgetting $\sum\pi_j = 1$: the balance equations alone only fix ratios.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q7</span>The soaking-wet professor</div>
+    <div class="g-body"><p>The professor has 2 umbrellas and commutes between home and office. On each trip it rains with probability $p$ ($0 &lt; p &lt; 1$), independently. If it rains and an umbrella is at his current location, he takes it; if it doesn't rain, he never takes one. $X_n$ = number of umbrellas at his current location before trip $n$. With states $0, 1, 2$, the transition matrix is
+    $$ P = \begin{pmatrix} 0 &amp; 0 &amp; 1\\ 0 &amp; 1-p &amp; p\\ 1-p &amp; p &amp; 0\end{pmatrix}. $$
+    Find the stationary distribution and the long-run probability that he gets wet on a trip.</p></div>
+    <details class="step"><summary>Step 1: Why this matrix?</summary><div><p>From 0: no umbrella here means both are at the other end, so he arrives to find 2. From 1: one here, one there. Rain (prob. $p$): he carries it over and arrives at a place with 2. No rain: he arrives at the other place, which has 1. From 2: none at the other end. Rain: he brings one, so 1 is there. No rain: he arrives to 0.</p></div></details>
+    <details class="step"><summary>Step 2: Does the theorem apply?</summary><div><p>$0\to2\to1\to2\to0$: all three states communicate, so there's one recurrent class. State 1 has a self-loop (prob. $1-p &gt; 0$), so it's aperiodic.</p></div></details>
+    <details class="step"><summary>Step 3: Solve</summary><div><p>Column 0: $\pi_0 = (1-p)\pi_2$. Column 1: $\pi_1 = (1-p)\pi_1 + p\pi_2$, so $p\pi_1 = p\pi_2$ and $\pi_1 = \pi_2$. Normalise: $(1-p)\pi_2 + \pi_2 + \pi_2 = 1$, so $\pi_2 = \frac1{3-p}$.
+    $$ \pi = \Big(\frac{1-p}{3-p},\ \frac1{3-p},\ \frac1{3-p}\Big). $$</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>He gets wet when it rains <em>and</em> there's no umbrella at his location: $P(\text{wet}) = p\,\pi_0 = \dfrac{p(1-p)}{3-p}$. For $p = 0.3$, $\pi\approx(0.259, 0.370, 0.370)$ and $P(\text{wet})\approx0.078$; for $p = 0.5$, $\pi = (0.2, 0.4, 0.4)$ and $P(\text{wet}) = 0.1$. (Both checked by raising $P$ to the 200th power.) The method in one line: classify, check aperiodicity, solve $\pi = \pi P$ with $\sum\pi = 1$, then use $\pi$ as "the probability of being in that state at a typical time".</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: long-run simulator, exact $r_{ij}(n)$ and the fraction of time spent in each state</div>
+    <svg id="lrSvg" viewBox="0 0 640 330" role="img" aria-label="Left: lines of r_ij(n) against n for each target state j. Right: bars of the fraction of time a simulated path spent in each state."></svg>
+    <div class="controls">
+      <label>Chain
+        <select id="lrChain">
+          <option value="utd" selected>Up-to-date (HO9 Q1)</option>
+          <option value="flip">Flip chain (lecture 32)</option>
+          <option value="fly">Fly &amp; spider, m = 4 (HO9 Q2)</option>
+          <option value="q11">HO9 Q11 graph, made-up equal probabilities</option>
+        </select></label>
+      <label>Start state $i$ <select id="lrStart"></select></label>
+      <label>Simulated steps <input type="range" id="lrSteps" min="10" max="5000" step="10" value="500"><span class="out" id="lrStepsOut"></span></label>
+      <button class="btn" id="lrRun">Re-run simulation</button>
+    </div>
+    <div class="caption" id="lrOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left panel: the exact $r_{ij}(n)$ from matrix powers, one line per target state $j$, for $n = 0, \dots, 40$. Right panel: one random path of the chosen length, with the fraction of time it spent in each state. The Q11 option gives every arrow out of a state equal probability (for example $1\to1, 1\to2, 1\to7$ each $1/3$). The handout gives no numbers, so these probabilities are invented for the demo. What to notice: up-to-date lines flatten at $0.75$ and $0.25$ from either start. The flip chain's lines zig-zag between 0 and 1 forever, yet its time fractions approach $1/2$: a long-run <em>average</em> can exist when the limit doesn't. In the Q11 chain started from 1, $r_{1,6}(n)$ settles into alternating between about $0.476$ and $0.190$ (computed at $n = 400, 401$), because the periodic class $\{6, 7\}$ catches the chain with probability $2/3$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="when-limits-fail">6. When the limit fails, and HO9 Q11(c)–(d)</h2>
+
+  <p>The theorem needs two hypotheses. Each one, removed, breaks a different part of the conclusion.</p>
+
+  <div class="grid2">
+    <div class="box warn"><span class="label">Periodic recurrent class</span>
+      <p>Limits <strong>don't exist</strong>. Inside a class of period $d$, $r_{ij}(n)$ is forced to 0 except when $n$ has the right remainder mod $d$, so it keeps jumping. Example: the flip chain, $r_{11}(n) = 1, 0, 1, 0, \dots$ for $n = 0, 1, 2, 3, \dots$</p>
+      <p>A stationary distribution still <strong>exists</strong> (flip: $\pi = (1/2, 1/2)$ solves $\pi = \pi P$). It describes the long-run fraction of time, not a limit.</p></div>
+    <div class="box warn"><span class="label">Two or more recurrent classes</span>
+      <p>Limits can exist but <strong>depend on the start $i$</strong>. A chain starting inside class 1 stays there forever, so $r_{ij}(n) = 0$ for every $j$ in class 2. Started from a transient state, it ends up in each class with some probability (section 7).</p>
+      <p>Stationary distributions exist but aren't unique: any mixture of the classes' own stationary distributions works.</p></div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q11(c)</span>Limits and stationary distributions for the 7-state chain</div>
+    <div class="g-body"><p>Same chain as section 3 (recurrent classes $\{4, 5\}$, aperiodic, and $\{6, 7\}$, period 2; transient 1, 2, 3).<br>
+    (i) Are the limits $\lim_n r_{ij}(n)$ always defined? (ii) If a limit is defined, will it depend on $i$? (iii) Does the chain admit a stationary distribution?</p></div>
+    <details class="step"><summary>(i)</summary><div><p><strong>No.</strong> Start at 6: the chain alternates 6, 7, 6, 7, ..., so $r_{66}(n) = 1, 0, 1, 0, \dots$ has no limit. The same happens from 1 or 2: with positive probability the chain enters $\{6, 7\}$ (via $1\to7$), after which the parity of $n$ decides between 6 and 7. So $r_{16}(n)$ also fails to converge.</p></div></details>
+    <details class="step"><summary>(ii)</summary><div><p><strong>Yes, in general.</strong> Take $j = 4$, where limits do exist. From $i = 4$, the chain stays in $\{4, 5\}$, so $\lim r_{44}(n) = \pi_4 &gt; 0$. From $i = 6$ it never reaches 4: $\lim r_{64}(n) = 0$. From $i = 1$ the limit is in between (the probability of being absorbed into $\{4, 5\}$, times $\pi_4$). The cause is <em>two</em> recurrent classes.</p></div></details>
+    <details class="step"><summary>(iii)</summary><div><p><strong>Yes, but not a unique one.</strong> For instance, $\pi = (0, 0, 0, 0, 0, \tfrac12, \tfrac12)$ is stationary: $\{6, 7\}$ swaps deterministically, so half-and-half is preserved. Another one puts all its mass on $\{4, 5\}$ (in proportions that solve that class's own balance equation). Any mixture $\lambda\pi^{(1)} + (1-\lambda)\pi^{(2)}$ is stationary too. Transient states always get 0. A finite chain always has at least one stationary distribution; what fails here is <em>uniqueness</em>, and with it the interpretation as a limit.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Answer each part by naming the structural cause: "the class $\{6, 7\}$ is periodic" for (i), "there are two recurrent classes" for (ii). A bare yes/no earns little credit.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q11(d)</span>Remove states 6 and 7</div>
+    <div class="g-body"><p>Now delete 6 and 7 from the state space (and the arrow $1\to7$; state 1's remaining probabilities are rescaled to sum to 1). For $i, j\in\{1, \dots, 5\}$: (i) are the limits $\lim_n r_{ij}(n)$ always defined? (ii) Do they depend on $i$? (iii) Knowing $P$, how do you compute them?</p></div>
+    <details class="step"><summary>Step 1: New structure</summary><div><p>Transient: 1, 2, 3 (all still lead to 4 with no way back). Recurrent: $\{4, 5\}$, now the <strong>only</strong> recurrent class, and aperiodic (self-loops at 4 and 5). Both hypotheses of the theorem hold.</p></div></details>
+    <details class="step"><summary>(i) and (ii)</summary><div><p>(i) <strong>Yes</strong>, all limits exist. (ii) <strong>No</strong>, they don't depend on $i$: $\lim_n r_{ij}(n) = \pi_j$ for every $i$.</p></div></details>
+    <details class="step"><summary>(iii)</summary><div><p>Solve $\pi_j = \sum_{k=1}^5\pi_k p_{kj}$ for $j = 1, \dots, 5$ together with $\sum_j\pi_j = 1$. The solution automatically has $\pi_1 = \pi_2 = \pi_3 = 0$ (transient). On $\{4, 5\}$ the balance equation is $\pi_4\,p_{45} = \pi_5\,p_{54}$, so
+    $$ \pi_4 = \frac{p_{54}}{p_{45} + p_{54}},\qquad \pi_5 = \frac{p_{45}}{p_{45} + p_{54}}. $$
+    Then $\lim_n r_{ij}(n) = \pi_j$ for all $i$: every row of $P^n$ tends to $(0, 0, 0, \pi_4, \pi_5)$.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Deleting the periodic class removed both problems at once: no periodicity, and only one place to end up. Transient states don't spoil the theorem; they just get $\pi_j = 0$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Extension</span>Q11 with numbers (invented)</div>
+    <div class="g-body"><p>Give the 7-state chain equal probabilities on each state's outgoing arrows: $p_{11} = p_{12} = p_{17} = \frac13$; $p_{21} = p_{23} = \frac12$; $p_{33} = p_{34} = \frac12$; $p_{44} = p_{45} = p_{54} = p_{55} = \frac12$; $p_{67} = p_{76} = 1$. Starting from 1, what is the probability the chain ends up in $\{4, 5\}$? What is $\lim_n r_{14}(n)$?</p></div>
+    <details class="step"><summary>Step 1: Set up absorption probabilities</summary><div><p>Let $a_i = P(\text{eventually enter }\{4, 5\}\mid X_0 = i)$. Then $a_4 = a_5 = 1$, $a_6 = a_7 = 0$, and $a_3 = 1$ (from 3 the chain stays put or moves to 4, and it moves eventually). Condition on the first step (section 7 explains why this works):
+    $$ a_1 = \tfrac13a_1 + \tfrac13a_2 + \tfrac13\cdot0,\qquad a_2 = \tfrac12a_1 + \tfrac12\cdot1. $$</p></div></details>
+    <details class="step"><summary>Step 2: Solve</summary><div><p>The first gives $a_2 = 2a_1$. Substituting: $2a_1 = \frac12a_1 + \frac12$, so $a_1 = \frac13$ and $a_2 = \frac23$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(\text{end in }\{4, 5\}\mid X_0 = 1) = 1/3$. Inside $\{4, 5\}$, by symmetry $\pi_4 = \pi_5 = 1/2$. So $\lim_n r_{14}(n) = \frac13\cdot\frac12 = \frac16\approx0.167$. Raising $P$ to the 400th power agrees (0.1667). <strong>General recipe:</strong> $\lim r_{ij}(n) = P(\text{absorbed into }j\text{'s class}\mid i)\times\pi_j^{\text{class}}$, whenever $j$'s class is aperiodic.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="absorption">7. Absorption probabilities: HO9 Q12 <span class="pill">past the slides</span></h2>
+
+  <p>With several recurrent classes, the one question left is: <strong>which one does the chain end up in?</strong> The simplest setting is a chain where every state is either transient or <strong>absorbing</strong> ($p_{ss} = 1$, a recurrent class of one state), like the fly and spiders or the gambler.</p>
+
+  <div class="box key"><span class="label">First-step analysis</span>
+    <p>To find a probability or expectation that depends on the starting state, condition on where the chain goes <em>first</em>. After one step the chain is a fresh copy of itself started from the new state (Markov property plus time homogeneity), which gives one linear equation per state.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q12(a)</span>Derive the absorption equations</div>
+    <div class="g-body"><p>Every state of the chain on $\{1, \dots, m\}$ is transient or absorbing. Fix an absorbing state $s$ and let $a_i = P(\text{eventually reach } s\mid X_0 = i)$. Show
+    $$ a_s = 1,\qquad a_i = 0\ \text{for absorbing } i\ne s,\qquad a_i = \sum_{j=1}^m p_{ij}a_j\ \text{for transient } i. $$</p></div>
+    <details class="step"><summary>Step 1: The boundary cases</summary><div><p>If $X_0 = s$, the chain is at $s$ already: $a_s = 1$. If $X_0 = i$ is absorbing with $i\ne s$, the chain stays at $i$ forever and never reaches $s$: $a_i = 0$.</p></div></details>
+    <details class="step"><summary>Step 2: Transient $i$: LoTP over $X_1$</summary><div><p>Let $E$ = "eventually reach $s$". The events $\{X_1 = j\}$, $j = 1, \dots, m$, partition the sample space, so
+    $$ a_i = P(E\mid X_0 = i) = \sum_j P(X_1 = j\mid X_0 = i)\,P(E\mid X_1 = j, X_0 = i) = \sum_j p_{ij}\,P(E\mid X_1 = j, X_0 = i). $$</p></div></details>
+    <details class="step"><summary>Step 3: Markov property and time homogeneity</summary><div><p>Since $i$ is transient, $i\ne s$, so reaching $s$ means reaching it at some time $\ge1$. Given $X_1 = j$, the future $X_1, X_2, \dots$ doesn't depend on $X_0$ (Markov), and it behaves like a chain started at $j$ at time 0 (time homogeneous). So $P(E\mid X_1 = j, X_0 = i) = P(E\mid X_0 = j) = a_j$. Substituting gives $a_i = \sum_j p_{ij}a_j$. $\blacksquare$</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>This is the same law of total probability you used in chapter 1, with the first step as the partition. Expect to justify step 3 in words on an exam.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q12(b)</span>Find every $\lim_n r_{ij}(n)$</div>
+    <div class="g-body"><p>State space $\{1, 2, 3, 4\}$,
+    $$ P = \begin{pmatrix} 1 &amp; 0 &amp; 0 &amp; 0\\ 1/4 &amp; 1/4 &amp; 1/4 &amp; 1/4\\ 0 &amp; 1/2 &amp; 0 &amp; 1/2\\ 0 &amp; 0 &amp; 0 &amp; 1\end{pmatrix}. $$
+    Use part (a) to find $\lim_n r_{ij}(n)$ for all $i, j$.</p></div>
+    <details class="step"><summary>Step 1: Classify</summary><div><p>1 and 4 are absorbing (recurrent classes $\{1\}$ and $\{4\}$). 2 and 3 are transient: both can reach an absorbing state and never return.</p></div></details>
+    <details class="step"><summary>Step 2: Transient columns</summary><div><p>For $j = 2, 3$ (transient): $\lim_n r_{ij}(n) = 0$ for every $i$. The chain visits transient states only finitely often.</p></div></details>
+    <details class="step"><summary>Step 3: Absorption into 1</summary><div><p>With $s = 1$: $a_1 = 1$, $a_4 = 0$,
+    $$ a_2 = \tfrac14(1) + \tfrac14a_2 + \tfrac14a_3 + \tfrac14(0),\qquad a_3 = \tfrac12a_2 + \tfrac12(0). $$
+    Substitute $a_3 = a_2/2$: $a_2 = \frac14 + \frac14a_2 + \frac18a_2$, so $\frac58a_2 = \frac14$, giving $a_2 = \frac25$ and $a_3 = \frac15$.</p></div></details>
+    <details class="step"><summary>Step 4: Absorption into 4</summary><div><p>Absorption happens with probability 1 (from 2 or 3, each step has a positive chance of being absorbed), so $P(\text{reach }4\mid i) = 1 - a_i$: $\frac35$ from 2 and $\frac45$ from 3. Since 1 and 4 are absorbing, "eventually reach 1" is the same as "$X_n = 1$ for all large $n$", so $\lim_n r_{i1}(n) = a_i$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div>
+    $$ \lim_{n\to\infty} r(n) = \begin{pmatrix} 1 &amp; 0 &amp; 0 &amp; 0\\ 2/5 &amp; 0 &amp; 0 &amp; 3/5\\ 1/5 &amp; 0 &amp; 0 &amp; 4/5\\ 0 &amp; 0 &amp; 0 &amp; 1\end{pmatrix}. $$
+    <p>Checked numerically: $P^{200}$ has rows $(1, 0, 0, 0)$, $(0.4, 0, 0, 0.6)$, $(0.2, 0, 0, 0.8)$, $(0, 0, 0, 1)$. The rows differ, because there are two recurrent classes. The transient columns are zero, and each row sums to 1. Use those two facts to check your own answer.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q2, Q10</span>Fly and spiders: who eats the fly, and how soon?</div>
+    <div class="g-body"><p>Figure 1's chain: from 2 or 3 the fly moves left with probability 0.3, right with 0.3, and stays with 0.4; 1 and 4 are absorbing. (a) From each starting state, find the probability that spider 1 catches the fly. (b) <em>Extension:</em> find the expected number of steps until capture, starting from 2.</p></div>
+    <details class="step"><summary>(a) Equations</summary><div><p>$a_1 = 1$, $a_4 = 0$, $a_2 = 0.3(1) + 0.4a_2 + 0.3a_3$, $a_3 = 0.3a_2 + 0.4a_3 + 0.3(0)$.</p></div></details>
+    <details class="step"><summary>(a) Solve</summary><div><p>From the last equation: $0.6a_3 = 0.3a_2$, so $a_3 = a_2/2$. Then $0.6a_2 = 0.3 + 0.15a_2$, so $a_2 = 0.3/0.45 = 2/3$ and $a_3 = 1/3$. These match the last matrix in HO9 Q10, whose first column is $1, 2/3, 1/3, 0$.</p></div></details>
+    <details class="step"><summary>(b) Expected time: the same trick with a "+1"</summary><div><p>Let $t_i$ = expected steps until absorption from $i$. Then $t_1 = t_4 = 0$, and for transient $i$, one step is spent and then the chain restarts from wherever it went:
+    $$ t_i = 1 + \sum_j p_{ij}t_j. $$
+    Here $t_2 = 1 + 0.4t_2 + 0.3t_3$ and $t_3 = 1 + 0.3t_2 + 0.4t_3$. By symmetry $t_2 = t_3 = t$, so $t = 1 + 0.7t$ and $t = 10/3\approx3.33$ steps.</p></div></details>
+    <details class="step"><summary>Takeaway</summary><div><p>Absorption probabilities and expected absorption times use the same first-step method. Probabilities have boundary values 1 and 0 and no "+1". Times have boundary value 0 and a "+1" for the step just taken. (This is the law of iterated expectations from chapter 14, conditioning on $X_1$.)</p></div></details>
+  </div>
+
+  <h3>Gambler's ruin (HO9 Q8)</h3>
+  <p>The gambler wins \$1 with probability $p$ and loses \$1 with probability $q = 1 - p$, stopping at \$0 or \$$m$. States $0, \dots, m$; $0$ and $m$ are absorbing, and $1, \dots, m-1$ are transient. Let $a_i = P(\text{reach }m\mid\text{start with }i)$.</p>
+
+  <div class="box proof"><span class="label">Solving the first-step equations</span>
+    <p>For $0 &lt; i &lt; m$: $a_i = p\,a_{i+1} + q\,a_{i-1}$, with $a_0 = 0$, $a_m = 1$. Write $a_i = p\,a_i + q\,a_i$ and rearrange:
+    $$ p\,(a_{i+1} - a_i) = q\,(a_i - a_{i-1}). $$
+    So the gaps $\delta_i = a_i - a_{i-1}$ satisfy $\delta_{i+1} = \rho\,\delta_i$ with $\rho = q/p$, i.e. $\delta_i = \rho^{i-1}\delta_1$. Add the gaps up (they telescope, and $a_0 = 0$): $a_i = \delta_1(1 + \rho + \cdots + \rho^{i-1})$.</p>
+    <ul>
+      <li><strong>Fair game</strong> ($p = 1/2$, $\rho = 1$): $a_i = i\,\delta_1$, and $a_m = 1$ gives $\delta_1 = 1/m$: $\boxed{a_i = i/m}$.</li>
+      <li><strong>Unfair</strong> ($\rho\ne1$): geometric sum, $a_i = \delta_1\frac{1-\rho^i}{1-\rho}$, and $a_m = 1$ fixes $\delta_1$: $\boxed{a_i = \dfrac{1-\rho^i}{1-\rho^m}}$, with $\rho = q/p$.</li>
+    </ul>
+    <p><em>Extension:</em> for the fair game the expected number of rounds is $t_i = i(m-i)$, from $t_i = 1 + \frac12t_{i+1} + \frac12t_{i-1}$, $t_0 = t_m = 0$. (Check: $i = 5$, $m = 10$ gives 25 rounds; a linear solve agrees.)</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 5: gambler's ruin, probability of reaching \$$m$ before \$0</div>
+    <svg id="grSvg" viewBox="0 0 640 300" role="img" aria-label="Curve of the probability of reaching m against starting fortune i, with a simulated estimate at the chosen start."></svg>
+    <div class="controls">
+      <label>Win probability $p$ <input type="range" id="grP" min="0.30" max="0.70" step="0.01" value="0.47"><span class="out" id="grPOut"></span></label>
+      <label>Target $m$ <input type="range" id="grM" min="4" max="40" step="1" value="10"><span class="out" id="grMOut"></span></label>
+      <label>Start $i$ <input type="range" id="grI" min="1" max="9" step="1" value="5"><span class="out" id="grIOut"></span></label>
+      <button class="btn" id="grSim">Simulate 2,000 games</button>
+    </div>
+    <div class="caption" id="grOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The curve is the formula $a_i$ for $i = 0, \dots, m$; the dashed line is the fair game, $i/m$. The button plays 2,000 random games from the chosen start and marks the fraction that reached $m$ (it should land near the curve). What to break: at $p = 0.47$, $m = 10$, $i = 5$, the formula gives about $0.354$ (the matrix-power check agrees), well below the fair $0.5$, from a slight edge per round. Push $m$ to 40 with $i = m/2$ and the chance collapses towards 0. Above $p = 0.5$ the curve bows the other way: at $p = 0.6$, $m = 10$, $i = 3$ it's about $0.716$.</div>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>Writing $a_i = \sum_j p_{ij}a_j$ for absorbing states too.</strong> For an absorbing $i$ it reads $a_i = a_i$, which is true but useless. The boundary values are what pin down the solution.</li>
+      <li><strong>Mixing up $\rho = q/p$ and $p/q$.</strong> Sanity-check: if $p &gt; 1/2$, $a_i$ should be <em>above</em> $i/m$.</li>
+      <li><strong>Forgetting the "+1"</strong> in expected-time equations, or putting it in the probability equations.</li>
+      <li><strong>Using $\pi = \pi P$ for an absorbing chain.</strong> It has many stationary distributions (one per absorbing state, plus mixtures), so they can't tell you where the chain ends up from a given start. Use absorption probabilities.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">A chain has absorbing states 0 and 4 and transient states 1, 2, 3. From 2, you compute $P(\text{reach }0) = 0.35$ and $P(\text{reach }4) = 0.55$. What's wrong?</div>
+    <button class="opt">Nothing: the remaining 0.10 is the chance of staying in 2 forever</button>
+    <button class="opt">Nothing: absorption probabilities from a transient state needn't sum to 1</button>
+    <button class="opt">You should have used the stationary distribution instead</button>
+    <button class="opt">They must sum to 1: transient states are left eventually with probability 1</button>
+    <div class="why"><strong>Why:</strong> the chain visits transient states only finitely often, so from any start it is eventually absorbed somewhere. With only two absorbing states, the probabilities must sum to 1. Options A and B are the same misconception: "transient" doesn't allow lingering forever. Option C is the last common mistake above: with two absorbing states, the stationary distribution isn't unique and doesn't depend on the start.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">8. Recap and exam checklist</h2>
+
+  <div class="scroll-x">
+  <table>
+    <thead><tr><th>Structure of the chain</th><th>Do $\lim_n r_{ij}(n)$ exist?</th><th>Depend on $i$?</th><th>How to compute</th></tr></thead>
+    <tbody>
+      <tr><td>One recurrent class, aperiodic (transients allowed)</td><td>Yes</td><td>No</td><td>$\pi = \pi P$, $\sum\pi_j = 1$; transient $\pi_j = 0$</td></tr>
+      <tr><td>One recurrent class, period $d &gt; 1$</td><td>No (oscillate)</td><td>n/a</td><td>$\pi = \pi P$ still gives long-run time fractions</td></tr>
+      <tr><td>Several recurrent classes, all aperiodic</td><td>Yes</td><td>Yes</td><td>absorption probability into $j$'s class $\times\ \pi_j$ within the class</td></tr>
+      <tr><td>All states absorbing or transient</td><td>Yes</td><td>Yes</td><td>first-step equations $a_i = \sum_j p_{ij}a_j$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box key"><span class="label">Exam checklist</span>
+    <ol>
+      <li>Draw the diagram (arrows only where $p_{ij} &gt; 0$).</li>
+      <li>For each state, find $A(i)$. Recurrent iff everything in $A(i)$ can reach back to $i$.</li>
+      <li>Name each recurrent class explicitly, and list the transient states.</li>
+      <li>Find each recurrent class's period: self-loop ⇒ aperiodic; otherwise the gcd of the cycle lengths, or exhibit $C_1\to\cdots\to C_d$.</li>
+      <li>Answer the question with the table above, citing the structural reason.</li>
+      <li>Check: rows of the limit sum to 1, transient columns are 0, and a positive drift ($p &gt; 1/2$) pushes probabilities the way you'd expect.</li>
+    </ol>
+  </div>
+
+  <p>Back to <a href="markov-chains.html">chapter 20</a> for transition matrices, path probabilities and $P^n$, or on to the <a href="final-practice.html">final practice exam</a>.</p>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+
+  /* ---------- shared helpers ---------- */
+  function reach(n, adj) {               // R[i][j] = reachable in >= 1 step
+    const R = adj.map(r => r.slice());
+    for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) if (R[i][k]) for (let j = 0; j < n; j++) if (R[k][j]) R[i][j] = true;
+    return R;
+  }
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  function matMul(A, B) { const n = A.length; return A.map((r, i) => B[0].map((_, j) => { let s = 0; for (let k = 0; k < n; k++) s += A[i][k] * B[k][j]; return s; })); }
+  const PALETTE = ["--accent", "--accent-2", "--rose", "--gold", "--accent-3", "--ink-soft", "--ink-mute"];
+
+  /* =============== Figure 2: classification sandbox =============== */
+  const sb = document.getElementById("sbSvg"), sbOut = document.getElementById("sbOut");
+  const POS = { 1: [230, 120], 2: [340, 70], 3: [455, 125], 4: [425, 245], 5: [545, 230], 6: [110, 255], 7: [215, 255] };
+  const BASE = ["1-1", "1-2", "2-1", "2-3", "3-3", "1-7", "3-4", "7-6", "6-7", "4-4", "4-5", "5-4", "5-5"];
+  const EXTRA = ["4-3", "6-6", "7-1", "5-2", "3-2", "6-1"];
+  const ALL = BASE.concat(EXTRA);
+  let on = new Set(BASE);
+
+  function classify() {
+    const n = 7, adj = Array.from({ length: n }, () => Array(n).fill(false));
+    on.forEach(e => { const [a, b] = e.split("-").map(Number); adj[a - 1][b - 1] = true; });
+    const R = reach(n, adj);
+    const status = Array(n), cls = Array(n).fill(-1), classes = [];
+    for (let i = 0; i < n; i++) {
+      if (cls[i] >= 0) continue;
+      const members = [i];
+      for (let j = 0; j < n; j++) if (j !== i && R[i][j] && R[j][i]) members.push(j);
+      members.forEach(m => cls[m] = classes.length);
+      classes.push(members.sort((a, b) => a - b));
+    }
+    const info = classes.map(mem => {
+      const set = new Set(mem);
+      const i = mem[0];
+      const dead = !adj[i].some(x => x) ;
+      let rec = mem.every(m => adj[m].some(x => x));
+      for (const m of mem) for (let j = 0; j < n; j++) if (adj[m][j] && !set.has(j)) rec = false;
+      // period via BFS levels inside the class
+      let d = 0;
+      const lvl = {}; lvl[i] = 0; const q = [i];
+      while (q.length) { const u = q.shift(); for (let v = 0; v < n; v++) if (adj[u][v] && set.has(v) && lvl[v] === undefined) { lvl[v] = lvl[u] + 1; q.push(v); } }
+      for (const u of mem) for (const v of mem) if (adj[u][v] && lvl[u] !== undefined && lvl[v] !== undefined) d = gcd(d, lvl[u] + 1 - lvl[v]);
+      const hasCycle = mem.length > 1 || adj[i][i];
+      return { mem, rec: rec && hasCycle, d, hasCycle };
+    });
+    const deadStates = [];
+    for (let i = 0; i < n; i++) if (!adj[i].some(x => x)) deadStates.push(i + 1);
+    return { adj, cls, info, deadStates };
+  }
+
+  function edgePath(a, b) {
+    const [x1, y1] = POS[a], [x2, y2] = POS[b], r = 18;
+    if (a === b) return `M${x1 - 10},${y1 - 15} C${x1 - 42},${y1 - 58} ${x1 + 42},${y1 - 58} ${x1 + 10},${y1 - 15}`;
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const nx = -uy, ny = ux, off = 16;
+    const sx = x1 + ux * r + nx * 6, sy = y1 + uy * r + ny * 6, ex = x2 - ux * (r + 3) + nx * 6, ey = y2 - uy * (r + 3) + ny * 6;
+    const cx = (x1 + x2) / 2 + nx * off, cy = (y1 + y2) / 2 + ny * off;
+    return `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`;
+  }
+
+  function drawSandbox() {
+    sb.innerHTML = "";
+    const defs = SG.el("defs");
+    [["sbOn", "var(--ink-soft)"], ["sbOff", "var(--line-2)"]].forEach(([id, c]) => {
+      const m = SG.el("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" });
+      m.appendChild(SG.el("path", { d: "M0,0 L10,5 L0,10 z", fill: c })); defs.appendChild(m);
+    });
+    sb.appendChild(defs);
+    const res = classify();
+    ALL.forEach(e => {
+      const [a, b] = e.split("-").map(Number), isOn = on.has(e);
+      const d = edgePath(a, b);
+      const vis = SG.el("path", { d, fill: "none", stroke: isOn ? "var(--ink-soft)" : "var(--line-2)", "stroke-width": isOn ? 1.8 : 1.2, "stroke-dasharray": isOn ? "" : "4 4", "marker-end": `url(#${isOn ? "sbOn" : "sbOff"})` });
+      const hit = SG.el("path", { d, fill: "none", stroke: "transparent", "stroke-width": 14, style: "cursor:pointer" });
+      const t = SG.el("title"); t.textContent = `${a} → ${b} (${isOn ? "on" : "off"}; click to toggle)`; hit.appendChild(t);
+      hit.addEventListener("click", () => { isOn ? on.delete(e) : on.add(e); drawSandbox(); });
+      sb.appendChild(vis); sb.appendChild(hit);
+    });
+    for (let s = 1; s <= 7; s++) {
+      const inf = res.info[res.cls[s - 1]];
+      const col = inf.rec ? (inf.d > 1 ? "var(--gold)" : "var(--accent-2)") : "var(--rose)";
+      sb.appendChild(SG.el("circle", { cx: POS[s][0], cy: POS[s][1], r: 18, fill: col, "fill-opacity": 0.25, stroke: col, "stroke-width": 2 }));
+      sb.appendChild(SG.el("text", { x: POS[s][0], y: POS[s][1] + 5, "text-anchor": "middle", "font-size": 15, fill: "var(--ink)" }, String(s)));
+    }
+    // legend
+    [["var(--accent-2)", "recurrent, aperiodic"], ["var(--gold)", "recurrent, periodic"], ["var(--rose)", "transient"]].forEach(([c, t], k) => {
+      sb.appendChild(SG.el("circle", { cx: 20, cy: 20 + k * 20, r: 6, fill: c, "fill-opacity": 0.4, stroke: c }));
+      sb.appendChild(SG.el("text", { x: 32, y: 24 + k * 20, "font-size": 12, fill: "var(--ink-soft)" }, t));
+    });
+    const lines = [];
+    const fmt = mem => "{" + mem.map(x => x + 1).join(", ") + "}";
+    const recs = res.info.filter(c => c.rec), trans = res.info.filter(c => !c.rec);
+    lines.push("Recurrent classes: " + (recs.length ? recs.map(c => fmt(c.mem) + (c.d > 1 ? ` (period ${c.d})` : " (aperiodic)")).join(", ") : "none"));
+    lines.push("Transient states: " + (trans.length ? fmt([].concat(...trans.map(c => c.mem)).sort((a, b) => a - b)) : "none"));
+    if (res.deadStates.length) lines.push(`⚠ State ${res.deadStates.join(", ")} has no outgoing arrow, so its row of P can't sum to 1. Not a valid chain: add an arrow.`);
+    else if (recs.length === 1 && recs[0].d === 1) lines.push("→ One aperiodic recurrent class: lim r_ij(n) exists and doesn't depend on i.");
+    else if (recs.some(c => c.d > 1)) lines.push("→ A periodic recurrent class: some lim r_ij(n) do not exist.");
+    else lines.push("→ Several recurrent classes: limits exist but depend on the start i.");
+    sbOut.innerHTML = lines.join("<br>");
+  }
+  document.getElementById("sbReset").addEventListener("click", () => { on = new Set(BASE); drawSandbox(); });
+  document.getElementById("sbExtra").addEventListener("click", () => { on.add("4-3"); drawSandbox(); });
+  drawSandbox();
+
+  /* =============== Figure 4: long-run simulator =============== */
+  const CHAINS = {
+    utd: { names: ["U", "B"], P: [[0.8, 0.2], [0.6, 0.4]] },
+    flip: { names: ["1", "2"], P: [[0, 1], [1, 0]] },
+    fly: { names: ["1", "2", "3", "4"], P: [[1, 0, 0, 0], [0.3, 0.4, 0.3, 0], [0, 0.3, 0.4, 0.3], [0, 0, 0, 1]] },
+    q11: { names: ["1", "2", "3", "4", "5", "6", "7"], P: (() => {
+      const E = { 1: [1, 2, 7], 2: [1, 3], 3: [3, 4], 4: [4, 5], 5: [4, 5], 6: [7], 7: [6] };
+      const P = Array.from({ length: 7 }, () => Array(7).fill(0));
+      for (const i in E) E[i].forEach(j => P[i - 1][j - 1] = 1 / E[i].length);
+      return P; })() },
+  };
+  const lr = document.getElementById("lrSvg"), lrOut = document.getElementById("lrOut");
+  const selC = document.getElementById("lrChain"), selS = document.getElementById("lrStart");
+  const steps = document.getElementById("lrSteps"), stepsOut = document.getElementById("lrStepsOut");
+  let simFrac = null;
+
+  function fillStarts() {
+    const c = CHAINS[selC.value];
+    selS.innerHTML = c.names.map((nm, k) => `<option value="${k}">${nm}</option>`).join("");
+    if (selC.value === "fly") selS.value = "1";
+  }
+  function simulate() {
+    const c = CHAINS[selC.value], n = c.P.length, N = +steps.value;
+    let s = +selS.value; const cnt = Array(n).fill(0);
+    for (let t = 0; t < N; t++) {
+      cnt[s]++;
+      let u = Math.random(), k = 0;
+      while (k < n - 1 && u >= c.P[s][k]) { u -= c.P[s][k]; k++; }
+      s = k;
+    }
+    simFrac = cnt.map(x => x / N);
+  }
+  function drawLR() {
+    const c = CHAINS[selC.value], n = c.P.length, i0 = +selS.value, NMAX = 40;
+    stepsOut.textContent = steps.value;
+    // exact r_{i0, j}(n)
+    const rows = []; let row = Array(n).fill(0); row[i0] = 1;
+    for (let t = 0; t <= NMAX; t++) { rows.push(row); const nr = Array(n).fill(0); for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) nr[j] += row[k] * c.P[k][j]; row = nr; }
+    lr.innerHTML = "";
+    const X0 = 50, X1 = 400, Y0 = 290, Y1 = 30;
+    const sx = t => X0 + (X1 - X0) * t / NMAX, sy = v => Y0 - (Y0 - Y1) * v;
+    lr.appendChild(SG.el("line", { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: "var(--ink-mute)" }));
+    lr.appendChild(SG.el("line", { x1: X0, y1: Y0, x2: X0, y2: Y1, stroke: "var(--ink-mute)" }));
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+      lr.appendChild(SG.el("line", { x1: X0, y1: sy(v), x2: X1, y2: sy(v), stroke: "var(--line)" }));
+      lr.appendChild(SG.el("text", { x: X0 - 6, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, v.toFixed(2)));
+    });
+    [0, 10, 20, 30, 40].forEach(t => lr.appendChild(SG.el("text", { x: sx(t), y: Y0 + 16, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, t)));
+    lr.appendChild(SG.el("text", { x: (X0 + X1) / 2, y: 324, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-soft)" }, "n (steps)"));
+    lr.appendChild(SG.el("text", { x: X0, y: 18, "font-size": 12, fill: "var(--ink-soft)" }, `r_ij(n) from i = ${c.names[i0]}`));
+    for (let j = 0; j < n; j++) {
+      const col = `var(${PALETTE[j % PALETTE.length]})`;
+      const d = rows.map((r, t) => `${t ? "L" : "M"}${sx(t).toFixed(1)},${sy(r[j]).toFixed(1)}`).join(" ");
+      lr.appendChild(SG.el("path", { d, fill: "none", stroke: col, "stroke-width": 2 }));
+      lr.appendChild(SG.el("text", { x: X1 + 4, y: sy(rows[NMAX][j]) + 4 - (j % 2) * 0, "font-size": 11, fill: col }, "j=" + c.names[j]));
+    }
+    // bars
+    const BX = 450, BW = 170, bw = BW / n;
+    lr.appendChild(SG.el("text", { x: BX, y: 18, "font-size": 12, fill: "var(--ink-soft)" }, "fraction of time (simulated)"));
+    lr.appendChild(SG.el("line", { x1: BX, y1: Y0, x2: BX + BW, y2: Y0, stroke: "var(--ink-mute)" }));
+    [0.5, 1].forEach(v => lr.appendChild(SG.el("line", { x1: BX, y1: sy(v), x2: BX + BW, y2: sy(v), stroke: "var(--line)" })));
+    if (simFrac && simFrac.length === n) simFrac.forEach((f, j) => {
+      const col = `var(${PALETTE[j % PALETTE.length]})`;
+      lr.appendChild(SG.el("rect", { x: BX + j * bw + 3, y: sy(f), width: bw - 6, height: Y0 - sy(f), fill: col, "fill-opacity": 0.7 }));
+      lr.appendChild(SG.el("text", { x: BX + j * bw + bw / 2, y: Y0 + 16, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, c.names[j]));
+    });
+    const last = rows[NMAX], prev = rows[NMAX - 1];
+    lrOut.innerHTML = `r(${NMAX - 1}) row: [${prev.map(v => v.toFixed(3)).join(", ")}]<br>r(${NMAX}) row: [${last.map(v => v.toFixed(3)).join(", ")}]<br>` +
+      (simFrac ? `time fractions over ${steps.value} steps: [${simFrac.map(v => v.toFixed(3)).join(", ")}]` : "");
+  }
+  selC.addEventListener("change", () => { fillStarts(); simulate(); drawLR(); });
+  selS.addEventListener("change", () => { simulate(); drawLR(); });
+  steps.addEventListener("input", () => { simulate(); drawLR(); });
+  document.getElementById("lrRun").addEventListener("click", () => { simulate(); drawLR(); });
+  fillStarts(); simulate(); drawLR();
+
+  /* =============== Figure 5: gambler's ruin =============== */
+  const gr = document.getElementById("grSvg"), grOut = document.getElementById("grOut");
+  const gP = document.getElementById("grP"), gM = document.getElementById("grM"), gI = document.getElementById("grI");
+  let grSim = null;
+  const aFn = (i, m, p) => { const q = 1 - p; if (Math.abs(p - 0.5) < 1e-9) return i / m; const r = q / p; return (1 - Math.pow(r, i)) / (1 - Math.pow(r, m)); };
+  function drawGR() {
+    const p = +gP.value, m = +gM.value;
+    gI.max = m - 1; if (+gI.value > m - 1) gI.value = m - 1;
+    const i0 = +gI.value;
+    document.getElementById("grPOut").textContent = p.toFixed(2);
+    document.getElementById("grMOut").textContent = m;
+    document.getElementById("grIOut").textContent = i0;
+    gr.innerHTML = "";
+    const X0 = 55, X1 = 610, Y0 = 260, Y1 = 25;
+    const sx = i => X0 + (X1 - X0) * i / m, sy = v => Y0 - (Y0 - Y1) * v;
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+      gr.appendChild(SG.el("line", { x1: X0, y1: sy(v), x2: X1, y2: sy(v), stroke: "var(--line)" }));
+      gr.appendChild(SG.el("text", { x: X0 - 6, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, v.toFixed(2)));
+    });
+    gr.appendChild(SG.el("line", { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: "var(--ink-mute)" }));
+    const tick = Math.max(1, Math.round(m / 10));
+    for (let i = 0; i <= m; i += tick) gr.appendChild(SG.el("text", { x: sx(i), y: Y0 + 16, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, i));
+    gr.appendChild(SG.el("text", { x: (X0 + X1) / 2, y: 294, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-soft)" }, "starting fortune i"));
+    gr.appendChild(SG.el("line", { x1: sx(0), y1: sy(0), x2: sx(m), y2: sy(1), stroke: "var(--ink-mute)", "stroke-dasharray": "5 4" }));
+    let d = ""; for (let i = 0; i <= m; i++) d += `${i ? "L" : "M"}${sx(i).toFixed(1)},${sy(aFn(i, m, p)).toFixed(1)}`;
+    gr.appendChild(SG.el("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 }));
+    for (let i = 0; i <= m; i++) gr.appendChild(SG.el("circle", { cx: sx(i), cy: sy(aFn(i, m, p)), r: i === i0 ? 6 : 2.5, fill: i === i0 ? "var(--accent)" : "var(--accent)" }));
+    if (grSim && grSim.key === `${p}-${m}-${i0}`) {
+      gr.appendChild(SG.el("rect", { x: sx(i0) - 7, y: sy(grSim.f) - 7, width: 14, height: 14, fill: "none", stroke: "var(--rose)", "stroke-width": 2.5 }));
+    }
+    const a = aFn(i0, m, p);
+    grOut.innerHTML = `a_${i0} = P(reach ${m} before 0 | start ${i0}) = ${a.toFixed(4)}   (fair game: ${(i0 / m).toFixed(4)})` +
+      (grSim && grSim.key === `${p}-${m}-${i0}` ? `<br>simulated: ${grSim.wins} of 2000 games reached ${m} → ${grSim.f.toFixed(3)} (red square)` : "");
+  }
+  function simGR() {
+    const p = +gP.value, m = +gM.value, i0 = +gI.value; let wins = 0;
+    for (let g = 0; g < 2000; g++) { let x = i0; while (x > 0 && x < m) x += Math.random() < p ? 1 : -1; if (x === m) wins++; }
+    grSim = { key: `${p}-${m}-${i0}`, wins, f: wins / 2000 };
+    drawGR();
+  }
+  [gP, gM, gI].forEach(el => el.addEventListener("input", drawGR));
+  document.getElementById("grSim").addEventListener("click", simGR);
+  drawGR();
+});
+</script>
+</body>
+</html>

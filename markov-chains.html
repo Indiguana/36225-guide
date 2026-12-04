@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markov Chains &amp; Transition Matrices · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="markov-chains">
+<main>
+
+  <div class="eyebrow">Part VI · Chapter 20 · Lecture 31 (second half), Lecture 32 (first half), Handout 9 Q1–10</div>
+  <h1>Markov chains: random processes with a short memory</h1>
+  <p class="subtitle">How to turn a story ("if it rained the last two days…", "the rat leaves through each door with probability 1/k") into a state space, a transition matrix and a diagram. Then how to compute the probability of a whole path, and the $n$-step probabilities $r_{ij}(n) = [P^n]_{ij}$. All of HO9 Q1–10 is worked here. Chapter 21 covers what happens as $n\to\infty$ (classes, periodicity, stationary distributions, absorption).</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">Homework note</span>
+    <p>No homework on Markov chains is in the posted materials yet: HW9 is the latest, and it ends at covariance and conditioning. <strong>Handout 9 is the practice set for this chapter</strong>, so treat every HO9 problem below as exam-style practice. Try each one before opening its steps.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="markov-property">1. Stochastic processes and the Markov property</h2>
+
+  <p>Until now each experiment produced a handful of random variables. Many real questions instead follow a quantity <em>over time</em>: whether a student is up to date week by week, a gambler's fortune after each bet, where a fly is after each second. Those values are dependent. If the fly is at position 3 now it can't be at position 7 one second later. So we can't treat them as i.i.d. draws.</p>
+
+  <div class="box defn"><span class="label">Stochastic process (lecture 31)</span>
+    <p>A <strong>discrete-time stochastic process</strong> is a collection of random variables $\{X_n : n = 0, 1, 2, \dots\}$ on one experiment. $\{0, 1, 2, \dots\}$ is the <strong>index set</strong> (think "time"). The <strong>state space</strong> $S = \operatorname{ran}(X_n)$ is the same for every $n$. We take $S$ finite, $|S| = m &lt; \infty$, and usually label the states $1, \dots, m$.</p>
+  </div>
+
+  <p>The most general question about such a process is</p>
+  $$ P(X_n = i_n \mid X_{n-1} = i_{n-1}, \dots, X_0 = i_0), \qquad (i_n, \dots, i_0) \in S^{n+1}. $$
+  <p>That's a different conditional p.m.f. for every possible history, $m^{n}$ of them at time $n$. The lecture calls this "typically intractable". The fix is to assume the process forgets.</p>
+
+  <div class="box analogy"><span class="label">Analogy: a board game</span>
+    <p>In a board game like snakes-and-ladders, your next square depends on your <em>current</em> square and a fresh die roll. How you got to the current square doesn't matter. That's the Markov property: <strong>the present screens off the past.</strong> The analogy breaks down for chains of order $k &gt; 1$, where the last $k$ squares matter. Section 3 shows that those can be turned back into "only the present matters" by redefining what the present is.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Markov property of order $k$ (lecture 31)</span>
+    $$ P(X_n = i_n \mid X_{n-1} = i_{n-1}, \dots, X_0 = i_0) = P(X_n = i_n \mid X_{n-1} = i_{n-1}, \dots, X_{n-k} = i_{n-k}) $$
+    <p><strong>for all</strong> $(i_n, \dots, i_0) \in S^{n+1}$. In words: $X_n$ is <strong>conditionally independent</strong> of the distant past $(X_{n-k-1}, \dots, X_0)$ given the recent past $(X_{n-1}, \dots, X_{n-k})$. The case $k = 1$ is a <strong>first-order</strong> Markov chain: given today, tomorrow doesn't care about yesterday.</p>
+  </div>
+
+  <p>The conditional-independence wording links back to chapter 3. "Conditionally independent given the present" does <em>not</em> mean the past and future are independent. Yesterday's weather tells you a lot about tomorrow's, because it tells you about today. Once today is known, yesterday adds nothing more.</p>
+
+  <div class="box warn"><span class="label">Common mistake</span>
+    <p>"The Markov property means $X_{n+1}$ is independent of $X_{n-1}$." No. In the up-to-date chain below, $P(X_2 = U\mid X_0 = U) = 0.76$ while $P(X_2 = U\mid X_0 = B) = 0.72$: $X_2$ and $X_0$ are dependent. They're only <em>conditionally</em> independent given $X_1$.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Let $X_n$ be the weather (R or D) on day $n$, with tomorrow's rain probability depending on today <em>and</em> yesterday as in HO9 Q5 (0.7 after RR, 0.5 after "rain today, dry yesterday"). Is $\{X_n\}$ a first-order Markov chain?</div>
+    <button class="opt">Yes: every chain of weather variables is first-order</button>
+    <button class="opt">Yes, because the transition probabilities don't depend on $n$</button>
+    <button class="opt">No: $P(X_{n+1} = R\mid X_n = R, X_{n-1} = R) = 0.7 \ne 0.5 = P(X_{n+1} = R\mid X_n = R, X_{n-1} = D)$</button>
+    <button class="opt">No, because weather is continuous</button>
+    <div class="why"><strong>Why:</strong> first-order would require the conditional probability given $(X_n, X_{n-1})$ to depend only on $X_n$. Here, fixing today = R, the answer still changes with yesterday. It's an <em>order-2</em> chain. Option 2 confuses time-homogeneity (no dependence on $n$) with the order of the chain (how much of the past matters). Those are separate properties.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="transition-matrix">2. First-order, time-homogeneous chains and the transition matrix</h2>
+
+  <p>Even a first-order chain could change its rules over time: $P(X_{n+1} = j\mid X_n = i)$ might be different at $n = 3$ than at $n = 300$. The second simplifying assumption rules that out.</p>
+
+  <div class="box defn"><span class="label">Time-homogeneous (lecture 31)</span>
+    <p>A first-order chain is <strong>time-homogeneous</strong> if $P(X_{n+1} = j\mid X_n = i)$ does not depend on $n$. Then the whole evolution is determined by the $m^2$ <strong>transition probabilities</strong></p>
+    $$ p_{ij} = P(X_{n+1} = j\mid X_n = i) = P(X_1 = j\mid X_0 = i), \qquad 1\le i, j\le m, $$
+    <p>collected in the $m\times m$ <strong>transition matrix</strong> $P$ whose $(i, j)$ entry is $p_{ij}$: <strong>row = where you are now, column = where you go next.</strong> The lecture abbreviates "first-order, time-homogeneous" as <strong>FOTH</strong>. (Lecture 31 writes $\mathbb P(\cdot)$ for probability and plain $P$ for the matrix. Here the context makes it clear which is which.)</p>
+  </div>
+
+  <div class="box key"><span class="label">Each row is a conditional p.m.f.</span>
+    <p>Row $i$, $(p_{i1}, \dots, p_{im})$, is the conditional p.m.f. of $X_{n+1}$ given $X_n = i$. So by definition</p>
+    $$ p_{ij}\in[0, 1], \qquad \sum_{j=1}^m p_{ij} = 1\quad\text{for every } i. $$
+    <p><strong>Rows sum to 1. Columns need not.</strong> A matrix with these two properties is called <em>stochastic</em>.</p>
+  </div>
+
+  <p>The <strong>transition diagram</strong> draws the same information as a graph: one node per state, and an arrow $i\to j$ labelled $p_{ij}$ whenever $p_{ij} &gt; 0$, including self-loops $i\to i$. A check you should always do: the labels on the arrows <em>leaving</em> each node sum to 1.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q1</span>The up-to-date example</div>
+    <div class="g-body"><p>Each week Alice is either up-to-date (U) or behind (B). If she is up-to-date this week, next week she is up-to-date with probability 0.8 and behind with probability 0.2. If she is behind, next week she is up-to-date with probability 0.6 and behind with probability 0.4, regardless of earlier weeks. Define the Markov chain, give $P$ and draw the diagram. (Lecture 31's slide for this just says "exercise! $S = ?$, what is $P$?, transition diagram?")</p></div>
+    <details class="step"><summary>Step 1: What is a "state", and is it FOTH?</summary><div>
+      <p>$X_n$ = Alice's status in week $n$, so $S = \{U, B\}$, $m = 2$. "These probabilities do not depend on whether she was up-to-date or behind in previous weeks" makes it <strong>first-order</strong>. The same numbers every week make it <strong>time-homogeneous</strong>.</p></div></details>
+    <details class="step"><summary>Step 2: The matrix</summary><div>
+      $$ P = \begin{array}{c|cc} & U & B\\ \hline U & 0.8 & 0.2\\ B & 0.6 & 0.4\end{array} $$
+      <p>Row U is "given U this week": $(0.8, 0.2)$. Row B: $(0.6, 0.4)$. Both rows sum to 1. Columns sum to 1.4 and 0.6, which is fine.</p></div></details>
+    <details class="step"><summary>Step 3: The diagram</summary><div>
+      <svg id="dgUpdo" viewBox="0 0 640 200" role="img" aria-label="Transition diagram: U to U 0.8, U to B 0.2, B to U 0.6, B to B 0.4"></svg>
+      <p>Two self-loops (0.8 at U, 0.4 at B) and a pair of opposite arrows. Out of U: $0.8 + 0.2 = 1$. Out of B: $0.6 + 0.4 = 1$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Reading "from → to" correctly. The most common slip is writing $0.6$ in the (U, B) slot because it's "the probability of U". But $0.6$ is the probability of moving <em>to</em> U <em>from</em> B, so it belongs in row B, column U.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">Which of these could be a row of a transition matrix?</div>
+    <button class="opt">$(0.5,\ 0.6,\ -0.1)$</button>
+    <button class="opt">$(0,\ 0,\ 1)$</button>
+    <button class="opt">$(0.3,\ 0.3,\ 0.3)$</button>
+    <button class="opt">$(1,\ 1,\ 1)$, since each state is reachable</button>
+    <div class="why"><strong>Why:</strong> a row must be a p.m.f.: non-negative entries summing to 1. $(0, 0, 1)$ is fine; it means "from here, always go to state 3". If it's the row for state 3, the state is <em>absorbing</em> (the spiders in Q2). Option 1 has a negative entry. Option 3 sums to 0.9, so 10% of the probability goes nowhere. Option 4 confuses "reachable" (a yes/no fact) with a probability.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="enlarging-state">3. Order 2 → order 1: enlarge the state</h2>
+
+  <p>HO9 Q5's weather depends on the last <em>two</em> days. Matrix tools need first order. The trick is to put the whole relevant memory into the state: let the state on day $n$ be the <strong>pair</strong> (weather today, weather yesterday). Then "the last two days" is just "the current state", and the pair process is first-order.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q5</span>The weather example (lecture 31 started this matrix)</div>
+    <div class="g-body"><p>If it has rained the last two days, it rains tomorrow w.p. 0.7. If it rained today but not yesterday, w.p. 0.5. If it rained yesterday but not today, w.p. 0.4. If it rained on neither of the last two days, w.p. 0.2. Define a first-order Markov chain and find its transition matrix and diagram.</p></div>
+    <details class="step"><summary>Step 1: Choose the state</summary><div>
+      <p>Following lecture 31: $k = 2$ and time-homogeneous. Let the state be (today, yesterday), so $S = \{RR, RD, DR, DD\} = \{R, D\}^2$, $m = 4$. <strong>The first letter is today, the second is yesterday</strong>: RD means "rained today, dry yesterday". The lecture labels the rows "day 2, day 1" and the columns "day 3, day 2".</p></div></details>
+    <details class="step"><summary>Step 2: Which moves are even possible?</summary><div>
+      <p>Moving forward one day, today's weather becomes yesterday's. So from $(a, b)$ you can only go to $(c, a)$: <strong>the new second letter must equal the old first letter.</strong> From RR you can reach RR or DR, never RD or DD. That forces two zeros in every row. The lecture's handwritten matrix first had 0.3 under RD in row RR. It was crossed out and moved to DR for exactly this reason.</p></div></details>
+    <details class="step"><summary>Step 3: Fill in the matrix</summary><div>
+      $$ P = \begin{array}{c|cccc} & RR & RD & DR & DD\\ \hline RR & 0.7 & 0 & 0.3 & 0\\ RD & 0.5 & 0 & 0.5 & 0\\ DR & 0 & 0.4 & 0 & 0.6\\ DD & 0 & 0.2 & 0 & 0.8\end{array} $$
+      <p>Row DR = "dry today, rained yesterday": rain tomorrow w.p. 0.4 (go to RD), dry w.p. 0.6 (go to DD). Every row sums to 1.</p>
+      <svg id="dgWeather" viewBox="0 0 640 260" role="img" aria-label="Weather chain on four pair-states with arrows only to states whose second letter equals the current first letter"></svg></div></details>
+    <details class="step"><summary>Step 4: Use it. Given RR today, P(rain the day after tomorrow)?</summary><div>
+      <p>Two steps ahead, rain on that day means the state's <em>first</em> letter is R, i.e. state RR or RD. By paths: rain tomorrow (0.7), then rain again (0.7), gives $0.49$. Dry tomorrow (0.3, go to DR), then rain (0.4), gives $0.12$. Total $0.61$. Section 6 gets the same number from $[P^2]_{RR,RR} + [P^2]_{RR,RD} = 0.49 + 0.12$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Two things: building pair states, and the <strong>consistency constraint</strong> that rules out half the transitions. If your 4×4 matrix has no zeros, the state labels are inconsistent.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">General recipe</span>
+    <p>An order-$k$ chain on $S$ becomes a first-order chain on $S^k$: the state is the last $k$ values. That's $m^k$ states, and from each one only $m$ moves are possible: shift the window and append the new value.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="model-gallery">4. Model-building gallery: HO9 Q2–Q4, Q6–Q8</h2>
+
+  <p>Every exam Markov chain problem starts the same way: <strong>(1) what is a state, (2) what is $S$, (3) is it first-order and time-homogeneous, (4) what is each row of $P$.</strong> The rest of HO9's models are worked below. Do each on paper first, then open the steps.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q2</span>The spiders and the fly (lecture 31's worked slide)</div>
+    <div class="g-body"><p>A fly moves on a line in unit steps: left w.p. 0.3, right w.p. 0.3, stay w.p. 0.4, independently of its past. Spiders sit at positions 1 and $m$. If the fly lands there it is captured and the process stops. Give the chain for $m = 4$.</p></div>
+    <details class="step"><summary>Step 1: States and absorbing states</summary><div>
+      <p>$S = \{1, 2, 3, 4\}$, first-order and time-homogeneous (the lecture ticks both). "Captured and the process terminates" is modelled by staying put forever: $p_{11} = p_{44} = 1$. These are <strong>absorbing</strong> states.</p></div></details>
+    <details class="step"><summary>Step 2: Matrix and diagram</summary><div>
+      $$ P = \begin{array}{c|cccc} & 1 & 2 & 3 & 4\\ \hline 1 & 1 & 0 & 0 & 0\\ 2 & 0.3 & 0.4 & 0.3 & 0\\ 3 & 0 & 0.3 & 0.4 & 0.3\\ 4 & 0 & 0 & 0 & 1\end{array} $$
+      <svg id="dgSpider" viewBox="0 0 640 200" role="img" aria-label="Spider chain: 1 and 4 absorbing, 2 and 3 move left or right 0.3, stay 0.4"></svg>
+      <p>For general $m$: rows $2, \dots, m-1$ have $0.3, 0.4, 0.3$ around the diagonal, and rows $1$ and $m$ are rows of the identity.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Encoding "the process stops" as an absorbing state with $p_{ii} = 1$. The row can't be all zeros, because rows must sum to 1.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q3</span>The drunk man's walk</div>
+    <div class="g-body"><p>A drunk man on a 4-foot-wide bridge sidesteps 1 foot right w.p. $p$ or left w.p. $q = 1 - p$. $X_n$ is his distance (in feet) from the left edge. If he reaches an edge he falls in and stays there. Give $P$ and the diagram.</p></div>
+    <details class="step"><summary>Step 1: State space</summary><div><p>Distances in whole feet from the left edge of a 4-foot bridge: $S = \{0, 1, 2, 3, 4\}$. States 0 and 4 are the edges (in the water), so they're absorbing.</p></div></details>
+    <details class="step"><summary>Step 2: Matrix and diagram</summary><div>
+      $$ P = \begin{array}{c|ccccc} & 0 & 1 & 2 & 3 & 4\\ \hline 0 & 1 & 0 & 0 & 0 & 0\\ 1 & q & 0 & p & 0 & 0\\ 2 & 0 & q & 0 & p & 0\\ 3 & 0 & 0 & q & 0 & p\\ 4 & 0 & 0 & 0 & 0 & 1\end{array} $$
+      <svg id="dgDrunk" viewBox="0 0 640 200" role="img" aria-label="Drunk man's walk on states 0 to 4, edges absorbing, interior moves right p and left q"></svg></div></details>
+    <details class="step"><summary>Step 3: Quick use. From the middle (state 2), P(in the water after 2 steps)?</summary><div>
+      <p>Only two 2-step paths end at an edge: $2\to1\to0$ (prob $q^2$) and $2\to3\to4$ (prob $p^2$). So the answer is $p^2 + q^2$. For $p = \tfrac12$ that's $\tfrac12$. Check: row 2 of $P^2$ with $p = \tfrac12$ is $(0.25, 0, 0.5, 0, 0.25)$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Unlike the fly, the man never stays put: the diagonal is 0 at interior states. Read the story for "stays" before copying the spider matrix.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q4</span>The rat in the maze</div>
+    <div class="g-body">
+      <p>Rooms F (food), 2, 3, 4, 5, S (shock) are laid out as a 3×2 grid: top row F, 3, 5; bottom row 2, 4, S. Doors connect F–3, 3–5, F–2, 3–4, 5–S, 2–4 and 4–S. A rat in a room with $k$ doors leaves through each with probability $1/k$. F and S keep the rat there (the experiment stops).</p>
+      <p class="tiny muted">The door list was read off the handout's figure, a small scanned image; check it against your copy.</p></div>
+    <details class="step"><summary>Step 1: Count doors per room</summary><div>
+      <p>Room 2: doors to F, 4 ($k = 2$). Room 3: F, 4, 5 ($k = 3$). Room 4: 2, 3, S ($k = 3$). Room 5: 3, S ($k = 2$). F and S are absorbing.</p></div></details>
+    <details class="step"><summary>Step 2: Matrix and diagram</summary><div>
+      $$ P = \begin{array}{c|cccccc} & F & 2 & 3 & 4 & 5 & S\\ \hline F & 1 & 0 & 0 & 0 & 0 & 0\\ 2 & \tfrac12 & 0 & 0 & \tfrac12 & 0 & 0\\ 3 & \tfrac13 & 0 & 0 & \tfrac13 & \tfrac13 & 0\\ 4 & 0 & \tfrac13 & \tfrac13 & 0 & 0 & \tfrac13\\ 5 & 0 & 0 & \tfrac12 & 0 & 0 & \tfrac12\\ S & 0 & 0 & 0 & 0 & 0 & 1\end{array} $$
+      <svg id="dgMaze" viewBox="0 0 640 260" role="img" aria-label="Rat maze chain laid out like the maze grid"></svg></div></details>
+    <details class="step"><summary>Step 3: Starting in room 4, P(rat is at the food within 2 moves)?</summary><div>
+      <p>F can't be reached in one move from 4. Two-move paths into F: $4\to2\to F$, $\tfrac13\cdot\tfrac12 = \tfrac16$; and $4\to3\to F$, $\tfrac13\cdot\tfrac13 = \tfrac19$. Total $\tfrac16 + \tfrac19 = \tfrac5{18}\approx0.278$. Because F is absorbing, "at F at time 2" is the same as "reached F by time 2". This matches $[P^2]_{4F}$ (computed with numpy).</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Turning a picture into rows: the denominator of each row is that room's door count, and each row sums to 1.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q6</span>The Pólya urn (epidemics): first-order but <em>not</em> time-homogeneous</div>
+    <div class="g-body"><p>An urn starts with $R$ red and $G$ green balls. Each step, draw a ball at random and return it with $k$ more of the same colour, so after step $n$ there are $R + G + nk$ balls. $X_n$ = number of red balls after step $n$. Find $S$ and the transition probabilities. Is the chain time-homogeneous?</p></div>
+    <details class="step"><summary>Step 1: State space</summary><div><p>Red balls only ever increase in multiples of $k$: $S = \{R, R + k, R + 2k, \dots\}$, which is infinite. That's the one HO9 chain outside the finite-$S$ setting.</p></div></details>
+    <details class="step"><summary>Step 2: Transition probabilities (as in lecture 32)</summary><div>
+      <p>Before step $n + 1$ there are $R + G + nk$ balls, $i$ of them red. So</p>
+      $$ p_{n;ij} = P(X_{n+1} = j\mid X_n = i) = \begin{cases} \dfrac{i}{R + G + nk} & j = i + k\\[2mm] 1 - \dfrac{i}{R + G + nk} & j = i\\[2mm] 0 & \text{otherwise.}\end{cases} $$
+      <p>First-order: given $X_n$ (and knowing $n$) the urn's contents are known exactly, so the earlier history adds nothing.</p></div></details>
+    <details class="step"><summary>Step 3: Why not time-homogeneous? A concrete check</summary><div>
+      <p>Take $R = G = k = 1$. State 2 can occur at time 1 (after one red draw) and at time 2 (one red and one green draw). From state 2 at $n = 1$: up w.p. $2/3$ (2 red out of 3). From state 2 at $n = 2$: up w.p. $2/4 = 1/2$. Same state, different transition probability. It depends on $n$, so the chain is <strong>not</strong> time-homogeneous. Lecture 32: "1st order ✓, T-H ✗".</p>
+      <p>Bonus: $P(X_2 = 3\mid X_0 = 1) = \tfrac12\cdot\tfrac23 = \tfrac13$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>That "first-order" and "time-homogeneous" are separate checks. The denominator $R + G + nk$ grows with $n$, so the rule changes over time. There's no single matrix $P$ here, so $P^n$ tools don't apply.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q7</span>The soaking-wet professor</div>
+    <div class="g-body"><p>A professor has 2 umbrellas and commutes home ↔ office. If it rains (probability $p$, independently each commute) and an umbrella is at his current location, he takes it. If it doesn't rain he never takes one. $X_n$ = number of umbrellas at his current location at time $n$ (just before commute $n$). Give $P$ and the diagram.</p></div>
+    <details class="step"><summary>Step 1: The key observation</summary><div><p>$S = \{0, 1, 2\}$. If $i$ umbrellas are here, the <em>other</em> location has $2 - i$. After the commute he's at the other location, which has $2 - i$, plus one more if he carried one over.</p></div></details>
+    <details class="step"><summary>Step 2: Each row</summary><div>
+      <ul>
+        <li>$i = 0$: nothing to carry. He arrives where both umbrellas are: $p_{02} = 1$, whether or not it rains.</li>
+        <li>$i = 1$: the other side has 1. Rain: he carries one, so it has 2 ($p_{12} = p$). No rain: still 1 ($p_{11} = 1 - p$).</li>
+        <li>$i = 2$: the other side has 0. Rain: he brings one, so it has 1 ($p_{21} = p$). No rain: 0 ($p_{20} = 1 - p$).</li>
+      </ul>
+      $$ P = \begin{array}{c|ccc} & 0 & 1 & 2\\ \hline 0 & 0 & 0 & 1\\ 1 & 0 & 1 - p & p\\ 2 & 1 - p & p & 0\end{array} $$
+      <svg id="dgUmb" viewBox="0 0 640 230" role="img" aria-label="Umbrella chain: 0 to 2 with probability 1, 1 stays 1-p or goes to 2 with p, 2 goes to 0 with 1-p or to 1 with p"></svg></div></details>
+    <details class="step"><summary>Step 3: He starts at a place with 0 umbrellas, $p = 0.3$. P(he gets wet on commute 2)?</summary><div>
+      <p>He gets wet on commute $n$ when $X_n = 0$ and it rains. $X_1 = 2$ for sure. Then $X_2 = 0$ w.p. $1 - p = 0.7$. Rain on that commute is independent, so the answer is $0.7\times0.3 = 0.21$.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Choosing a state that makes the process Markov. "Umbrellas at home" isn't Markov on its own, because you'd also need to know where he is. "Umbrellas at his current location" captures everything, which is why the handout chose it.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO9 Q8</span>Gambler's ruin</div>
+    <div class="g-body"><p>A gambler wins \$1 w.p. $p$ and loses \$1 w.p. $1 - p$ each round, independently. He stops on reaching \$$m$ or \$0. Give the chain.</p></div>
+    <details class="step"><summary>Step 1–2: States and matrix</summary><div>
+      <p>$X_n$ = fortune after round $n$, so $S = \{0, 1, \dots, m\}$. 0 and $m$ are absorbing. For $0 &lt; i &lt; m$: $p_{i,i+1} = p$ and $p_{i,i-1} = 1 - p$. For $m = 4$:</p>
+      $$ P = \begin{array}{c|ccccc} & 0 & 1 & 2 & 3 & 4\\ \hline 0 & 1 & 0 & 0 & 0 & 0\\ 1 & 1-p & 0 & p & 0 & 0\\ 2 & 0 & 1-p & 0 & p & 0\\ 3 & 0 & 0 & 1-p & 0 & p\\ 4 & 0 & 0 & 0 & 0 & 1\end{array} $$
+      <svg id="dgGamb" viewBox="0 0 640 200" role="img" aria-label="Gambler's ruin with m equal to 4"></svg></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Recognising Q3 in disguise: the drunk man is gambler's ruin with $m = 4$. Same matrix, different story. Chapter 21 computes the probability of ruin. For a numerical preview, set the explorer in section 6 to "Gambler's ruin" and push $n$ up.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="path-probability">5. The probability of a path</h2>
+
+  <p>A "path" is one complete history $X_0 = i_0, X_1 = i_1, \dots, X_n = i_n$. Its probability is the backbone of everything else: $n$-step probabilities are sums of path probabilities.</p>
+
+  <div class="box proof"><span class="label">Derivation (lecture 32)</span>
+    <p><strong>Multiplication rule</strong> (chapter 1), peeling off the last variable each time:</p>
+    $$ \begin{aligned}
+    P(X_0 = i_0\cap\dots\cap X_n = i_n) &amp;= P(X_n = i_n\mid X_{n-1} = i_{n-1}, \dots, X_0 = i_0)\\
+    &amp;\quad\times P(X_{n-1} = i_{n-1}\mid X_{n-2} = i_{n-2}, \dots, X_0 = i_0)\times\cdots\\
+    &amp;\quad\times P(X_1 = i_1\mid X_0 = i_0)\times P(X_0 = i_0).
+    \end{aligned} $$
+    <p><strong>First order:</strong> each factor only needs the immediately previous state, so $P(X_n = i_n\mid X_{n-1} = i_{n-1})\cdots P(X_1 = i_1\mid X_0 = i_0)\,P(X_0 = i_0)$.</p>
+    <p><strong>Time-homogeneous:</strong> each one-step factor is an entry of $P$:</p>
+    $$ \boxed{P(X_0 = i_0, X_1 = i_1, \dots, X_n = i_n) = P(X_0 = i_0)\; p_{i_0 i_1}\,p_{i_1 i_2}\cdots p_{i_{n-1} i_n}} $$
+    <p>Conditioning on the start drops the first factor: $P(X_1 = i_1, \dots, X_n = i_n\mid X_0 = i_0) = p_{i_0 i_1}\cdots p_{i_{n-1} i_n}$.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 32</span>Fly &amp; spider: $P((2, 2, 2, 3, 4))$</div>
+    <div class="g-body"><p>In the spider chain ($m = 4$, matrix in section 4), find the probability of the path $X_0 = 2, X_1 = 2, X_2 = 2, X_3 = 3, X_4 = 4$. The slide leaves the answer blank.</p></div>
+    <details class="step"><summary>Step 1: What does the formula need?</summary><div><p>The four one-step factors, <em>and</em> $P(X_0 = 2)$. The problem never specified an initial distribution, so either keep it as a symbol or answer the conditional version.</p></div></details>
+    <details class="step"><summary>Step 2: Multiply</summary><div>
+      $$ P((2,2,2,3,4)) = P(X_0 = 2)\,p_{22}\,p_{22}\,p_{23}\,p_{34} = P(X_0 = 2)\times0.4\times0.4\times0.3\times0.3 = 0.0144\,P(X_0 = 2). $$
+      <p>If the fly is known to start at 2, then $P(X_0 = 2) = 1$ and the answer is $0.0144$. If it starts uniformly on $\{1, 2, 3, 4\}$, it's $0.0144/4 = 0.0036$.</p></div></details>
+    <details class="step"><summary>Step 3: Contrast with $P(X_4 = 4\mid X_0 = 2)$</summary><div><p>That's the probability of being at 4 at time 4 by <em>any</em> route, a sum over every path. It's $[P^4]_{24}\approx0.2133$ (numpy), much larger than the single path's $0.0144$. Section 6 explains how $P^4$ adds up all the paths for you.</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>Not forgetting the initial factor $P(X_0 = i_0)$, and not confusing "this exact path" with "ending at this state".</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: path-probability builder</div>
+    <svg id="pbSvg" viewBox="0 0 640 230" role="img" aria-label="Click states to build a path; the running product of transition probabilities is shown"></svg>
+    <div class="controls">
+      <label>Chain
+        <select id="pbChain">
+          <option value="spider" selected>Spiders &amp; fly (HO9 Q2)</option>
+          <option value="updo">Up-to-date (HO9 Q1)</option>
+          <option value="weather">Weather pairs (HO9 Q5)</option>
+          <option value="maze">Rat maze (HO9 Q4)</option>
+        </select></label>
+      <button class="btn" id="pbUndo">Undo</button>
+      <button class="btn" id="pbReset">Reset</button>
+    </div>
+    <div class="caption" id="pbOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Click states in order: the first click is $X_0$, and each later click adds one step. The readout multiplies the one-step probabilities, both conditional on $X_0$ and with a uniform starting distribution. What to notice: (1) in the spider chain, clicking 2, 2, 2, 3, 4 reproduces lecture 32's $0.0144$; (2) try an impossible move (2 → 4, or RR → RD in the weather chain). That factor is 0 and kills the whole path; (3) once you reach a spider, the only allowed continuation is to stay, with factor 1.</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">Up-to-date chain. Given $X_0 = U$, what is $P(X_1 = B, X_2 = B, X_3 = U)$?</div>
+    <button class="opt">$0.2\times0.4\times0.6\times P(X_0 = U)$ with $P(X_0 = U) = 0.75$</button>
+    <button class="opt">$0.2 + 0.4 + 0.6 = 1.2$</button>
+    <button class="opt">$0.2\times0.4\times0.6 = 0.048$</button>
+    <button class="opt">$[P^3]_{UU}$</button>
+    <div class="why"><strong>Why:</strong> conditioning on $X_0 = U$ removes the initial factor, leaving $p_{UB}p_{BB}p_{BU} = 0.048$. Option 1 multiplies in an initial probability even though we conditioned on the start. Option 2 adds instead of multiplying (and exceeds 1!). Option 4 is the probability of ending at U at time 3 by <em>any</em> route, a sum over four paths of which this is just one.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="n-step">6. $n$-step transition probabilities: $r_{ij}(n) = [P^n]_{ij}$</h2>
+
+  <p>Usually we don't care about one exact route. We care where the chain is after $n$ steps: "if Alice is up-to-date now, what's the chance she's behind in 3 weeks?" Define the <strong>$n$-step transition probability</strong></p>
+  $$ r_{ij}(n) = P(X_n = j\mid X_0 = i) = P(X_{k+n} = j\mid X_k = i)\quad\text{(any }k\text{, by time-homogeneity)}. $$
+  <p>For $n = 1$ it's just $p_{ij}$. For $n = 2$, split on the intermediate state.</p>
+
+  <div class="box proof"><span class="label">Two steps (lecture 32), by LoTP</span>
+    $$ \begin{aligned}
+    r_{ij}(2) = P(X_2 = j\mid X_0 = i) &amp;\overset{\text{LoTP}}{=} \sum_{r\in S} P(X_2 = j\cap X_1 = r\mid X_0 = i)\\
+    &amp;= \sum_{r\in S} P(X_2 = j\mid X_1 = r, X_0 = i)\;P(X_1 = r\mid X_0 = i)\\
+    &amp;\overset{\text{FOTH}}{=} \sum_{r\in S} p_{ir}\,p_{rj} = [P^2]_{ij}.
+    \end{aligned} $$
+    <p>The last sum is precisely "row $i$ of $P$ times column $j$ of $P$", the definition of matrix multiplication. So <strong>the two-step transition matrix is $P^2$.</strong></p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: where $[P^2]_{UU} = 0.76$ comes from</div>
+    <svg id="ckSvg" viewBox="0 0 640 230" role="img" aria-label="Two-step paths from U through U or B to U, with products 0.64 and 0.12 summing to 0.76"></svg>
+    <div class="caption">Up-to-date chain, both two-step routes from U back to U. Each route's probability is a product along the path (section 5), and $r_{UU}(2)$ is their sum: $0.8\cdot0.8 + 0.2\cdot0.6 = 0.64 + 0.12 = 0.76$, the first entry of HO9 Q9's table $r_{ij}(2)$. Matrix multiplication is this "sum over the middle state" done for all $(i, j)$ at once.</div>
+  </div>
+
+  <div class="box proof"><span class="label">Any $k$, by induction (the step the lecture left as "exercise!")</span>
+    <p><strong>Claim:</strong> $r_{ij}(k) = [P^k]_{ij}$ for all $k\ge1$. The base case $k = 1$ is the definition. Suppose it holds for $k$. Then split on $X_k$:</p>
+    $$ \begin{aligned}
+    r_{ij}(k+1) = P(X_{k+1} = j\mid X_0 = i) &amp;= \sum_{r\in S} P(X_{k+1} = j\cap X_k = r\mid X_0 = i)\\
+    &amp;= \sum_{r\in S} P(X_{k+1} = j\mid X_k = r, X_0 = i)\,P(X_k = r\mid X_0 = i)\\
+    &amp;= \sum_{r\in S} p_{rj}\; r_{ir}(k) \qquad\text{(Markov: given }X_k = r\text{, }X_0\text{ is irrelevant; T-H)}\\
+    &amp;= \sum_{r\in S} [P^k]_{ir}\,[P]_{rj} \qquad\text{(induction hypothesis)}\\
+    &amp;= [P^k P]_{ij} = [P^{k+1}]_{ij}.\quad\blacksquare
+    \end{aligned} $$
+    <p>Splitting the $n$ steps at any intermediate time $k$ gives the general <strong>Chapman–Kolmogorov equation</strong> $r_{ij}(n + k) = \sum_r r_{ir}(n)\,r_{rj}(k)$, i.e. $P^{n+k} = P^nP^k$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Where is the chain at time $n$?</span>
+    <p>If the start is random with row vector $\pi_0 = (P(X_0 = 1), \dots, P(X_0 = m))$, then by LoTP $P(X_n = j) = \sum_i P(X_0 = i)\,r_{ij}(n)$, i.e.</p>
+    $$ \pi_n = \pi_0 P^n \quad\text{(row vector times matrix).} $$
+    <p>Example: Alice is up-to-date or behind with probability ½ each at week 0, so $\pi_0 = (0.5, 0.5)$. Then $\pi_1 = (0.5\cdot0.8 + 0.5\cdot0.6,\ 0.5\cdot0.2 + 0.5\cdot0.4) = (0.7, 0.3)$ and $\pi_2 = \pi_1P = (0.74, 0.26)$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>$[P^n]_{ij}\ne(p_{ij})^n$.</strong> Squaring the entry $p_{UB} = 0.2$ gives $0.04$, which isn't the probability of anything useful here. (Even the single path U→B→B has probability $p_{UB}p_{BB} = 0.08$.) The two-step probability $r_{UB}(2) = 0.24$ sums over every middle state.</li>
+      <li><strong>Column vs row vector.</strong> With rows = "from", distributions are row vectors multiplied on the <em>left</em>: $\pi_0P$, not $P\pi_0$.</li>
+      <li><strong>Forgetting time-homogeneity.</strong> $P^n$ needs one fixed $P$. For the Pólya urn it's meaningless: there you multiply a different matrix at each step.</li>
+    </ul>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: chain explorer: $P^n$ and $\pi_0 P^n$</div>
+    <svg id="exDiag" viewBox="0 0 640 230" role="img" aria-label="Transition diagram of the selected chain"></svg>
+    <svg id="exMat" viewBox="0 0 640 280" role="img" aria-label="Heat map of P to the n and bar chart of the distribution at time n"></svg>
+    <div class="controls">
+      <label>Chain
+        <select id="exChain">
+          <option value="updo" selected>Up-to-date (Q1)</option>
+          <option value="spider">Spiders &amp; fly, m = 4 (Q2)</option>
+          <option value="drunk">Drunk man (Q3)</option>
+          <option value="maze">Rat maze (Q4)</option>
+          <option value="weather">Weather pairs (Q5)</option>
+          <option value="umb">Umbrellas (Q7)</option>
+          <option value="gamb">Gambler's ruin, m = 4 (Q8)</option>
+        </select></label>
+      <label>p <input type="range" id="exP" min="0" max="1" step="0.05" value="0.3" data-out="exPv" data-dp="2"><span class="val" id="exPv"></span></label>
+      <label>start $X_0$ <select id="exStart"></select></label>
+      <label>n <input type="range" id="exN" min="0" max="40" step="1" value="1" data-out="exNv" data-fmt="int"><span class="val" id="exNv"></span></label>
+    </div>
+    <div class="caption" id="exOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: the matrix $P^n$. Cell $(i, j)$ is $r_{ij}(n)$, shaded by size. Right: the distribution of $X_n$ when the chain starts at the chosen state, i.e. that state's row of $P^n$. The slider $p$ only affects the drunk man, the umbrellas and the gambler. What to notice: at $n = 2$ the up-to-date matrix reads 0.76 / 0.24 / 0.72 / 0.28 as in HO9 Q9. In the spider and maze chains, probability drains out of the middle states into the absorbing ones. Now <strong>break it</strong>: pick the umbrellas and set $p = 1$ or $p = 0$. The bars flip back and forth forever instead of settling. That's <em>periodicity</em>, the subject of chapter 21.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Practice</span>Three-step forecast for Alice</div>
+    <div class="g-body"><p>Up-to-date chain. Alice is behind this week. Find the probability she's up-to-date in 3 weeks, $r_{BU}(3)$, (a) by matrix powers and (b) by listing paths.</p></div>
+    <details class="step"><summary>Step 1: Matrix route</summary><div>
+      <p>$P^2 = \begin{pmatrix}0.76 &amp; 0.24\\0.72 &amp; 0.28\end{pmatrix}$. Row B of $P^3$ = (row B of $P^2$)·$P$, so $r_{BU}(3) = 0.72\cdot0.8 + 0.28\cdot0.6 = 0.576 + 0.168 = 0.744$.</p></div></details>
+    <details class="step"><summary>Step 2: Path route (4 paths B → ? → ? → U)</summary><div>
+      <p>B U U U: $0.6\cdot0.8\cdot0.8 = 0.384$. B U B U: $0.6\cdot0.2\cdot0.6 = 0.072$. B B U U: $0.4\cdot0.6\cdot0.8 = 0.192$. B B B U: $0.4\cdot0.4\cdot0.6 = 0.096$. Sum: $0.744$. ✓</p></div></details>
+    <details class="step"><summary>What it tested</summary><div><p>That $P^n$ <em>is</em> the sum over paths. Matrix powers are bookkeeping, and the path count ($m^{n-1}$ paths) grows fast, so on an exam with $n \ge 3$ use the matrix.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">Up-to-date chain: $r_{UB}(2) = $ ?</div>
+    <button class="opt">$0.04 = 0.2^2$</button>
+    <button class="opt">$0.24 = 0.8\cdot0.2 + 0.2\cdot0.4$</button>
+    <button class="opt">$0.28$</button>
+    <button class="opt">$0.4$</button>
+    <div class="why"><strong>Why:</strong> sum over the middle state: U→U→B ($0.8\cdot0.2 = 0.16$) plus U→B→B ($0.2\cdot0.4 = 0.08$), total 0.24. $0.04$ squares the entry. $0.28$ is $r_{BB}(2)$, the wrong row. $0.4$ is the one-step $p_{BB}$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="long-run-preview">7. HO9 Q9–Q10: watching $P^n$ settle down</h2>
+
+  <p>HO9 Q9 and Q10 print $r_{ij}(n)$ for $n = 1, \dots, 5$ and plot them against $n$. Recomputed with numpy:</p>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="kicker">HO9 Q9 · up-to-date</div>
+      <div class="scroll-x"><table class="tight center">
+        <tr><th>$n$</th><th>$r_{UU}$</th><th>$r_{UB}$</th><th>$r_{BU}$</th><th>$r_{BB}$</th></tr>
+        <tr><td>1</td><td>0.8</td><td>0.2</td><td>0.6</td><td>0.4</td></tr>
+        <tr><td>2</td><td>0.76</td><td>0.24</td><td>0.72</td><td>0.28</td></tr>
+        <tr><td>3</td><td>0.752</td><td>0.248</td><td>0.744</td><td>0.256</td></tr>
+        <tr><td>4</td><td>0.7504</td><td>0.2496</td><td>0.7488</td><td>0.2512</td></tr>
+        <tr><td>5</td><td>0.7501</td><td>0.2499</td><td>0.7498</td><td>0.2502</td></tr>
+      </table></div>
+      <p class="tiny">Both rows head to $(0.75, 0.25)$: in the long run the start doesn't matter.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">HO9 Q10 · spiders (rows 2, 3)</div>
+      <div class="scroll-x"><table class="tight center">
+        <tr><th>$n$</th><th>row 2: $r_{21}, r_{22}, r_{23}, r_{24}$</th><th>row 3: $r_{31}, \dots, r_{34}$</th></tr>
+        <tr><td>1</td><td>.30 .40 .30 0</td><td>0 .30 .40 .30</td></tr>
+        <tr><td>2</td><td>.42 .25 .24 .09</td><td>.09 .24 .25 .42</td></tr>
+        <tr><td>3</td><td>.495 .172 .171 .162</td><td>.162 .171 .172 .495</td></tr>
+        <tr><td>4</td><td>.547 .120 .120 .213</td><td>.213 .120 .120 .547</td></tr>
+        <tr><td>∞</td><td>2/3 0 0 1/3</td><td>1/3 0 0 2/3</td></tr>
+      </table></div>
+      <p class="tiny">Middle states empty out; the limit <em>depends on where you started</em>.</p>
+    </div>
+  </div>
+  <p class="tiny muted">Rows 1 and 4 of the spider matrices are $(1,0,0,0)$ and $(0,0,0,1)$ for every $n$. The handout's printed tables round to two decimals (e.g. $r_{21}(3) = .50$). The "∞" row was obtained by computing $P^{50}$.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: $r_{ij}(n)$ as a function of $n$ (HO9 Q9 and Q10 plots)</div>
+    <svg id="cvSvg" viewBox="0 0 640 280" role="img" aria-label="Lines showing n-step transition probabilities into a target state from each starting state"></svg>
+    <div class="controls">
+      <label>Chain
+        <select id="cvChain">
+          <option value="updo" selected>Up-to-date (Q9)</option>
+          <option value="spider">Spiders &amp; fly (Q10)</option>
+          <option value="maze">Rat maze (Q4)</option>
+          <option value="umb">Umbrellas, p = 0.3 (Q7)</option>
+          <option value="umb1">Umbrellas, p = 1 (breaks)</option>
+        </select></label>
+      <label>target state $j$ <select id="cvTarget"></select></label>
+      <label>marker n <input type="range" id="cvN" min="0" max="25" step="1" value="5" data-out="cvNv" data-fmt="int"><span class="val" id="cvNv"></span></label>
+    </div>
+    <div class="caption" id="cvOut" style="font-family:var(--mono)"></div>
+    <div class="caption">One line per starting state $i$, plotting $r_{ij}(n)$ for $n = 0, \dots, 25$. What to notice: for the up-to-date chain both lines into U meet at 0.75, as in HO9 Q9's left plot. For the spiders with target 1, the lines level off at different heights (1, 2/3, 1/3, 0), so the limit depends on $i$, as in HO9 Q10. For umbrellas with $p = 1$, choose target 1 or 2: the lines zig-zag between 0 and 1 and never converge. (Into state 0 they sit at 0 for every $n \ge 1$, because with $p = 1$ state 0 is never revisited.)</div>
+  </div>
+
+  <div class="box intuition"><span class="label">What chapter 21 explains</span>
+    <p>Three behaviours showed up: (1) convergence to a limit that forgets the start (up-to-date); (2) convergence to a limit that depends on the start, because of absorbing states (spiders, maze, gambler); (3) no convergence at all (umbrellas at $p = 0$ or $1$). <a href="markov-long-run.html">Chapter 21</a> sorts states into recurrent and transient classes and defines periodicity. It also shows how to get $0.75$ and $2/3$ <em>exactly</em> by solving linear equations (HO9 Q11–12) instead of raising $P$ to high powers.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">8. Recap and self-test</h2>
+
+  <div class="box key"><span class="label">One-screen summary</span>
+    <ul>
+      <li><strong>Markov property (order $k$):</strong> given the last $k$ states, the earlier past is irrelevant. That's conditional independence, not independence.</li>
+      <li><strong>FOTH</strong> chain ⇔ one matrix $P$, with $p_{ij} = P(X_{n+1} = j\mid X_n = i)$. Rows are p.m.f.s and sum to 1.</li>
+      <li><strong>Order 2 → order 1:</strong> state = (today, yesterday). Only moves $(a, b)\to(c, a)$ are possible.</li>
+      <li><strong>Absorbing state:</strong> $p_{ii} = 1$ ("the process stops").</li>
+      <li><strong>Path:</strong> $P(X_0 = i_0, \dots, X_n = i_n) = P(X_0 = i_0)\,p_{i_0i_1}\cdots p_{i_{n-1}i_n}$.</li>
+      <li><strong>$n$ steps:</strong> $r_{ij}(n) = [P^n]_{ij}$ (LoTP over the intermediate state + induction). Distribution: $\pi_n = \pi_0P^n$.</li>
+      <li><strong>Not T-H</strong> (Pólya urn): no single $P$, so no $P^n$.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">Gambler's ruin with $m = 4$, $p = 0.4$, starting at \$2. What is $P(X_2 = 4\mid X_0 = 2)$?</div>
+    <button class="opt">$0.4$</button>
+    <button class="opt">$0.4^4$</button>
+    <button class="opt">$0.4 + 0.4 = 0.8$</button>
+    <button class="opt">$0.4\times0.4 = 0.16$</button>
+    <div class="why"><strong>Why:</strong> the only two-step route from 2 to 4 is win, win: $p_{23}p_{34} = 0.16$. Option 1 is one step. Option 2 has the wrong number of steps. Option 3 adds the two factors of a path instead of multiplying them.</div>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">In the weather-pair chain, which entry must be 0?</div>
+    <button class="opt">$p_{RD,\,DD}$: from "rained today, dry yesterday" to "dry today, dry yesterday"</button>
+    <button class="opt">$p_{RR,\,DR}$</button>
+    <button class="opt">$p_{DD,\,RD}$</button>
+    <button class="opt">$p_{DR,\,DD}$</button>
+    <div class="why"><strong>Why:</strong> from $(a, b)$ you can only reach $(c, a)$. From RD (today R) the new "yesterday" must be R, so DD is impossible. Each of the others keeps the old first letter as the new second letter, so all three are allowed: RR→DR is 0.3, DD→RD is 0.2, DR→DD is 0.6.</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$\pi_0 = (0.5, 0.5)$ for the up-to-date chain. What is $P(X_2 = B)$?</div>
+    <button class="opt">$0.25$, the long-run value</button>
+    <button class="opt">$0.3$</button>
+    <button class="opt">$0.26$</button>
+    <button class="opt">$0.5$, since the start is symmetric</button>
+    <div class="why"><strong>Why:</strong> $\pi_1 = \pi_0P = (0.7, 0.3)$, then $\pi_2 = \pi_1P$ has B-entry $0.7\cdot0.2 + 0.3\cdot0.4 = 0.26$. $0.3$ is $\pi_1$, one step too few. $0.25$ is only the $n\to\infty$ limit. A symmetric start doesn't stay symmetric because the rows of $P$ differ.</div>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const COLORS = ["var(--accent)", "var(--accent-2)", "var(--accent-3)", "var(--gold)", "var(--rose)", "var(--ink-soft)"];
+
+  // ---------- chain definitions ----------
+  function line(n) { return Array.from({length:n}, (_, i) => [0.08 + 0.84 * i / (n - 1), 0.55]); }
+  const CH = {
+    updo: () => ({S:["U","B"], pos:[[0.33,0.55],[0.67,0.55]], P:[[0.8,0.2],[0.6,0.4]]}),
+    spider: () => ({S:["1","2","3","4"], pos:line(4), P:[[1,0,0,0],[0.3,0.4,0.3,0],[0,0.3,0.4,0.3],[0,0,0,1]]}),
+    drunk: (p, sym) => { const q = 1 - p, P = [[1,0,0,0,0],[q,0,p,0,0],[0,q,0,p,0],[0,0,q,0,p],[0,0,0,0,1]];
+      return {S:["0","1","2","3","4"], pos:line(5), P, lab: sym ? ((i, j) => i === j ? "1" : (j > i ? "p" : "q")) : null}; },
+    gamb: (p, sym) => { const q = 1 - p, P = [[1,0,0,0,0],[q,0,p,0,0],[0,q,0,p,0],[0,0,q,0,p],[0,0,0,0,1]];
+      return {S:["0","1","2","3","4"], pos:line(5), P, lab: sym ? ((i, j) => i === j ? "1" : (j > i ? "p" : "1−p")) : null}; },
+    maze: () => ({S:["F","2","3","4","5","S"], pos:[[0.2,0.18],[0.2,0.82],[0.5,0.18],[0.5,0.82],[0.8,0.18],[0.8,0.82]],
+      P:[[1,0,0,0,0,0],[1/2,0,0,1/2,0,0],[1/3,0,0,1/3,1/3,0],[0,1/3,1/3,0,0,1/3],[0,0,1/2,0,0,1/2],[0,0,0,0,0,1]]}),
+    weather: () => ({S:["RR","RD","DR","DD"], pos:[[0.3,0.18],[0.7,0.18],[0.3,0.82],[0.7,0.82]],
+      P:[[0.7,0,0.3,0],[0.5,0,0.5,0],[0,0.4,0,0.6],[0,0.2,0,0.8]]}),
+    umb: (p, sym) => ({S:["0","1","2"], pos:[[0.22,0.78],[0.78,0.78],[0.5,0.2]], P:[[0,0,1],[0,1 - p,p],[1 - p,p,0]],
+      lab: sym ? ((i, j) => ({"0,2":"1","1,1":"1−p","1,2":"p","2,0":"1−p","2,1":"p"})[i + "," + j]) : null}),
+  };
+  CH.umb1 = () => CH.umb(1);
+
+  function fmt(v) {
+    if (Math.abs(v) < 1e-12) return "0";
+    for (const d of [3, 6]) { const k = Math.round(v * d); if (k % (d === 3 ? 3 : 2) !== 0 && Math.abs(v * d - k) < 1e-9) return k + "/" + d; }
+    return (+v.toFixed(2)).toString();
+  }
+  function matmul(A, B) { return A.map(r => B[0].map((_, j) => r.reduce((s, a, k) => s + a * B[k][j], 0))); }
+  function mpow(P, n) { let R = P.map((r, i) => r.map((_, j) => i === j ? 1 : 0)); for (let k = 0; k < n; k++) R = matmul(R, P); return R; }
+
+  // ---------- generic diagram ----------
+  function drawChain(svg, ch, W, H, opt = {}) {
+    svg.innerHTML = "";
+    const r = 21, m = ch.S.length, X = p => [40 + p[0] * (W - 80), 20 + p[1] * (H - 40)];
+    const P = ch.pos.map(X), cx = P.reduce((s, p) => s + p[0], 0) / m, cy = P.reduce((s, p) => s + p[1], 0) / m;
+    const unit = (x, y) => { const L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
+    const arrow = (x, y, dx, dy, col) => { const [ux, uy] = unit(dx, dy); svg.appendChild(SG.el("polygon", {points:`${x},${y} ${x - 9 * ux - 4.5 * uy},${y - 9 * uy + 4.5 * ux} ${x - 9 * ux + 4.5 * uy},${y - 9 * uy - 4.5 * ux}`, fill:col})); };
+    const label = (x, y, s) => T(svg, x, y + 4, s, {"font-size":12, "font-family":"var(--mono)", fill:"var(--ink-soft)", stroke:"var(--panel)", "stroke-width":4, "paint-order":"stroke"});
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+      const v = ch.P[i][j]; if (v <= 1e-12) continue;
+      const s = ch.lab ? ch.lab(i, j) : fmt(v), col = opt.hl && opt.hl(i, j) ? "var(--accent)" : "var(--ink-mute)", sw = opt.hl && opt.hl(i, j) ? 2.6 : 1.5;
+      const [ax, ay] = P[i];
+      if (i === j) {
+        let [dx, dy] = unit(ax - cx, ay - cy); if (Math.hypot(ax - cx, ay - cy) < 5) { dx = 0; dy = -1; }
+        if (opt.loopUp) { dx = 0; dy = -1; }
+        const rot = (a) => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
+        const a1 = rot(0.6), a2 = rot(-0.6), c1 = rot(0.75), c2 = rot(-0.75);
+        const sx = ax + r * a1[0], sy = ay + r * a1[1], ex = ax + r * a2[0], ey = ay + r * a2[1];
+        const k1x = ax + 3.1 * r * c1[0], k1y = ay + 3.1 * r * c1[1], k2x = ax + 3.1 * r * c2[0], k2y = ay + 3.1 * r * c2[1];
+        svg.appendChild(SG.el("path", {d:`M${sx},${sy} C${k1x},${k1y} ${k2x},${k2y} ${ex},${ey}`, fill:"none", stroke:col, "stroke-width":sw}));
+        arrow(ex, ey, ex - k2x, ey - k2y, col);
+        label(ax + 2.75 * r * dx, ay + 2.75 * r * dy, s);
+        continue;
+      }
+      const [bx, by] = P[j], [ux, uy] = unit(bx - ax, by - ay), nx = -uy, ny = ux;
+      const bend = ch.P[j][i] > 1e-12 ? 20 : 0, mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const kx = mx + nx * bend * 2, ky = my + ny * bend * 2;
+      const [s1x, s1y] = unit(kx - ax, ky - ay), [e1x, e1y] = unit(kx - bx, ky - by);
+      const sx = ax + r * s1x, sy = ay + r * s1y, ex = bx + r * e1x, ey = by + r * e1y;
+      svg.appendChild(SG.el("path", {d:`M${sx},${sy} Q${kx},${ky} ${ex},${ey}`, fill:"none", stroke:col, "stroke-width":sw}));
+      arrow(ex, ey, ex - kx, ey - ky, col);
+      label(mx + nx * (bend + 11), my + ny * (bend + 11), s);
+    }
+    ch.S.forEach((name, i) => {
+      const g = SG.el("g", {style: opt.onClick ? "cursor:pointer" : ""});
+      const absorbing = ch.P[i][i] === 1;
+      g.appendChild(SG.el("circle", {cx:P[i][0], cy:P[i][1], r, fill: opt.fill ? opt.fill(i) : "var(--panel)", stroke: absorbing ? "var(--rose)" : "var(--accent)", "stroke-width": absorbing ? 2.6 : 2}));
+      const t = SG.el("text", {x:P[i][0], y:P[i][1] + 5, "text-anchor":"middle", fill:"var(--ink)", "font-size": name.length > 1 ? 13 : 15, "font-weight":700}); t.textContent = name; g.appendChild(t);
+      if (opt.onClick) g.addEventListener("click", () => opt.onClick(i));
+      svg.appendChild(g);
+    });
+  }
+
+  // ---------- static diagrams in the gallery ----------
+  drawChain(document.getElementById("dgUpdo"), CH.updo(), 640, 200);
+  drawChain(document.getElementById("dgWeather"), CH.weather(), 640, 260);
+  drawChain(document.getElementById("dgSpider"), CH.spider(), 640, 200, {loopUp:true});
+  drawChain(document.getElementById("dgDrunk"), CH.drunk(0.5, true), 640, 200, {loopUp:true});
+  drawChain(document.getElementById("dgMaze"), CH.maze(), 640, 260);
+  drawChain(document.getElementById("dgUmb"), CH.umb(0.3, true), 640, 230);
+  drawChain(document.getElementById("dgGamb"), CH.gamb(0.4, true), 640, 200, {loopUp:true});
+
+  // ---------- Figure 1: path builder ----------
+  (() => {
+    const svg = document.getElementById("pbSvg"), sel = document.getElementById("pbChain"), out = document.getElementById("pbOut");
+    let path = [];
+    function draw() {
+      const ch = CH[sel.value](), m = ch.S.length;
+      const used = new Set(); for (let k = 1; k < path.length; k++) used.add(path[k - 1] + "," + path[k]);
+      drawChain(svg, ch, 640, 230, {loopUp: sel.value === "spider", onClick: i => { path.push(i); draw(); },
+        hl: (i, j) => used.has(i + "," + j), fill: i => path.length && path[path.length - 1] === i ? "var(--bg-soft)" : "var(--panel)"});
+      if (!path.length) { out.textContent = "Click a state to choose X0."; return; }
+      let prod = 1; const terms = [];
+      for (let k = 1; k < path.length; k++) { const v = ch.P[path[k - 1]][path[k]]; prod *= v; terms.push(`p(${ch.S[path[k - 1]]}→${ch.S[path[k]]})=${fmt(v)}`); }
+      const names = path.map(i => ch.S[i]).join(", ");
+      const zero = prod === 0 ? "  ✗ impossible step: path probability 0" : "";
+      out.textContent = `path (${names})  ·  ${path.length - 1} step(s)\n` +
+        (terms.length ? terms.join(" × ") : "no steps yet") +
+        `\nP(path | X0=${ch.S[path[0]]}) = ${+prod.toFixed(6)}   ·   with uniform X0: ${+(prod / m).toFixed(6)}${zero}`;
+      out.style.whiteSpace = "pre-wrap";
+    }
+    sel.addEventListener("change", () => { path = []; draw(); });
+    document.getElementById("pbUndo").addEventListener("click", () => { path.pop(); draw(); });
+    document.getElementById("pbReset").addEventListener("click", () => { path = []; draw(); });
+    document.addEventListener("themechange", draw);
+    draw();
+  })();
+
+  // ---------- Figure 2: Chapman–Kolmogorov fan ----------
+  (() => {
+    const svg = document.getElementById("ckSvg");
+    const node = (x, y, s, col) => { svg.appendChild(SG.el("circle", {cx:x, cy:y, r:22, fill:"var(--panel)", stroke:col, "stroke-width":2})); T(svg, x, y + 5, s, {"font-size":15, "font-weight":700}); };
+    const edge = (x1, y1, x2, y2, s, col) => { svg.appendChild(SG.el("line", {x1:x1 + 22, y1, x2:x2 - 24, y2, stroke:col, "stroke-width":2}));
+      const dx = x2 - 24 - (x1 + 22), dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, ex = x2 - 24, ey = y2;
+      svg.appendChild(SG.el("polygon", {points:`${ex},${ey} ${ex - 9 * ux - 4.5 * uy},${ey - 9 * uy + 4.5 * ux} ${ex - 9 * ux + 4.5 * uy},${ey - 9 * uy - 4.5 * ux}`, fill:col}));
+      T(svg, (x1 + x2) / 2, (y1 + y2) / 2 - 8, s, {"font-size":12.5, "font-family":"var(--mono)", fill:"var(--ink-soft)"}); };
+    T(svg, 90, 22, "X₀", {fill:"var(--ink-mute)"}); T(svg, 300, 22, "X₁ = r", {fill:"var(--ink-mute)"}); T(svg, 510, 22, "X₂", {fill:"var(--ink-mute)"});
+    edge(90, 120, 300, 65, "p_UU = 0.8", "var(--accent)"); edge(300, 65, 510, 120, "p_UU = 0.8", "var(--accent)");
+    edge(90, 120, 300, 175, "p_UB = 0.2", "var(--accent-2)"); edge(300, 175, 510, 120, "p_BU = 0.6", "var(--accent-2)");
+    node(90, 120, "U", "var(--accent)"); node(300, 65, "U", "var(--accent)"); node(300, 175, "B", "var(--accent-2)"); node(510, 120, "U", "var(--accent)");
+    T(svg, 600, 95, "0.64", {"font-size":13, "font-family":"var(--mono)", fill:"var(--accent)"});
+    T(svg, 600, 152, "0.12", {"font-size":13, "font-family":"var(--mono)", fill:"var(--accent-2)"});
+    T(svg, 320, 218, "r_UU(2) = 0.8·0.8 + 0.2·0.6 = 0.64 + 0.12 = 0.76", {"font-size":13.5, "font-family":"var(--mono)", "font-weight":700});
+  })();
+
+  // ---------- Figure 3: explorer ----------
+  (() => {
+    const dsvg = document.getElementById("exDiag"), msvg = document.getElementById("exMat");
+    const cs = document.getElementById("exChain"), ps = document.getElementById("exP"), ss = document.getElementById("exStart"), ns = document.getElementById("exN"), out = document.getElementById("exOut");
+    const usesP = c => ["drunk", "umb", "gamb"].includes(c);
+    function fillStart() { const ch = CH[cs.value](+ps.value); ss.innerHTML = ""; ch.S.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s; ss.appendChild(o); }); ss.value = ch.S.length > 2 ? 1 : 0; }
+    function draw() {
+      const c = cs.value, p = +ps.value, ch = CH[c](p), n = +ns.value, m = ch.S.length, start = +ss.value;
+      ps.disabled = !usesP(c);
+      drawChain(dsvg, ch, 640, 230, {loopUp: ["spider", "drunk", "gamb"].includes(c)});
+      const R = mpow(ch.P, n);
+      msvg.innerHTML = "";
+      const size = Math.min(40, 230 / m), ox = 60, oy = 40;
+      T(msvg, ox + size * m / 2, 20, `P^${n}  (row i = from, column j = to)`, {"font-size":12.5, fill:"var(--ink-soft)"});
+      ch.S.forEach((s, j) => T(msvg, ox + j * size + size / 2, oy - 4, s, {"font-size":11, fill:"var(--ink-mute)"}));
+      for (let i = 0; i < m; i++) {
+        T(msvg, ox - 8, oy + i * size + size / 2 + 4, ch.S[i], {"font-size":11, fill: i === start ? "var(--accent)" : "var(--ink-mute)", "text-anchor":"end", "font-weight": i === start ? 700 : 400});
+        for (let j = 0; j < m; j++) {
+          const v = R[i][j];
+          msvg.appendChild(SG.el("rect", {x:ox + j * size, y:oy + i * size, width:size - 2, height:size - 2, rx:3, fill:"var(--accent)", "fill-opacity":0.06 + 0.8 * v, stroke: i === start ? "var(--accent)" : "var(--line)", "stroke-width": i === start ? 1.5 : 1}));
+          T(msvg, ox + j * size + size / 2 - 1, oy + i * size + size / 2 + 4, v < 0.005 ? "0" : v.toFixed(2).replace(/^0/, ""), {"font-size": m > 4 ? 10 : 11.5, "font-family":"var(--mono)"});
+        }
+      }
+      // bars
+      const bx0 = 360, bx1 = 620, by0 = 240, bh = 190, bw = (bx1 - bx0) / m;
+      T(msvg, (bx0 + bx1) / 2, 20, `distribution of X_${n} given X₀ = ${ch.S[start]}`, {"font-size":12.5, fill:"var(--ink-soft)"});
+      msvg.appendChild(SG.el("line", {x1:bx0, y1:by0, x2:bx1, y2:by0, stroke:"var(--line-2)"}));
+      [0, 0.5, 1].forEach(t => { msvg.appendChild(SG.el("line", {x1:bx0, y1:by0 - t * bh, x2:bx1, y2:by0 - t * bh, stroke:"var(--line)", "stroke-dasharray":"3 4"})); T(msvg, bx0 - 6, by0 - t * bh + 4, String(t), {"font-size":10, fill:"var(--ink-mute)", "text-anchor":"end"}); });
+      R[start].forEach((v, j) => {
+        msvg.appendChild(SG.el("rect", {x:bx0 + j * bw + 4, y:by0 - v * bh, width:bw - 8, height:v * bh, rx:3, fill: ch.P[j][j] === 1 ? "var(--rose)" : "var(--accent-2)", opacity:0.8}));
+        T(msvg, bx0 + j * bw + bw / 2, by0 + 15, ch.S[j], {"font-size":11.5, fill:"var(--ink-mute)"});
+        T(msvg, bx0 + j * bw + bw / 2, by0 - v * bh - 5, v.toFixed(3), {"font-size":10, "font-family":"var(--mono)", fill:"var(--ink-soft)"});
+      });
+      const rowSums = R.map(r => r.reduce((a, b) => a + b, 0));
+      out.textContent = `row ${ch.S[start]} of P^${n}: (${R[start].map(v => v.toFixed(4)).join(", ")})  ·  every row sums to ${rowSums.every(s => Math.abs(s - 1) < 1e-9) ? "1 ✓" : "?"}` + (usesP(c) ? `  ·  p = ${p.toFixed(2)}` : "");
+    }
+    cs.addEventListener("change", () => { fillStart(); draw(); });
+    ps.addEventListener("input", draw); ss.addEventListener("change", draw); ns.addEventListener("input", draw);
+    document.addEventListener("themechange", draw);
+    fillStart(); draw();
+  })();
+
+  // ---------- Figure 4: convergence lines ----------
+  (() => {
+    const svg = document.getElementById("cvSvg"), cs = document.getElementById("cvChain"), ts = document.getElementById("cvTarget"), ns = document.getElementById("cvN"), out = document.getElementById("cvOut");
+    const get = () => cs.value === "umb" ? CH.umb(0.3) : CH[cs.value]();
+    function fillTarget() { const ch = get(); ts.innerHTML = ""; ch.S.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s; ts.appendChild(o); }); ts.value = 0; }
+    function draw() {
+      const ch = get(), j = +ts.value, N = 25, mk = +ns.value, m = ch.S.length;
+      const vals = []; let R = ch.P.map((r, i) => r.map((_, k) => i === k ? 1 : 0));
+      for (let n = 0; n <= N; n++) { vals.push(R.map(r => r[j])); R = matmul(R, ch.P); }
+      svg.innerHTML = "";
+      const x0 = 50, x1 = 560, y0 = 240, y1 = 20, X = n => x0 + n / N * (x1 - x0), Y = v => y0 - v * (y0 - y1);
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x1, y2:y0, stroke:"var(--line-2)"}));
+      svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0, y2:y1, stroke:"var(--line-2)"}));
+      [0, 0.25, 0.5, 0.75, 1].forEach(t => { svg.appendChild(SG.el("line", {x1:x0, y1:Y(t), x2:x1, y2:Y(t), stroke:"var(--line)", "stroke-dasharray":"3 4"})); T(svg, x0 - 6, Y(t) + 4, String(t), {"font-size":10.5, fill:"var(--ink-mute)", "text-anchor":"end"}); });
+      [0, 5, 10, 15, 20, 25].forEach(n => T(svg, X(n), y0 + 16, String(n), {"font-size":10.5, fill:"var(--ink-mute)"}));
+      T(svg, (x0 + x1) / 2, y0 + 34, "n", {"font-size":12, fill:"var(--ink-mute)"});
+      svg.appendChild(SG.el("line", {x1:X(mk), y1:y1, x2:X(mk), y2:y0, stroke:"var(--gold)", "stroke-width":1.5, "stroke-dasharray":"5 4"}));
+      for (let i = 0; i < m; i++) {
+        const d = vals.map((v, n) => `${n ? "L" : "M"}${X(n)},${Y(v[i])}`).join(" ");
+        svg.appendChild(SG.el("path", {d, fill:"none", stroke:COLORS[i % COLORS.length], "stroke-width":2.2}));
+        vals.forEach((v, n) => svg.appendChild(SG.el("circle", {cx:X(n), cy:Y(v[i]), r:2.2, fill:COLORS[i % COLORS.length]})));
+        T(svg, 600, 40 + i * 20, `from ${ch.S[i]}`, {"font-size":12, fill:COLORS[i % COLORS.length], "font-weight":700});
+      }
+      out.textContent = `n = ${mk}:  ` + ch.S.map((s, i) => `r_${s}${ch.S[j]}(${mk}) = ${vals[mk][i].toFixed(4)}`).join("  ·  ");
+    }
+    cs.addEventListener("change", () => { fillTarget(); draw(); });
+    ts.addEventListener("change", draw); ns.addEventListener("input", draw);
+    document.addEventListener("themechange", draw);
+    fillTarget(); draw();
+  })();
+});
+</script>
+</body>
+</html>
