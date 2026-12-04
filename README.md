@@ -9,4 +9,6 @@ python3 -m http.server 4225
 
 Then open <http://localhost:4225>.
 
+Live site: <https://indiguana.github.io/36225-guide/>
+
 Shared version: <https://claude.ai/artifact/LAAwtWqiJ3J1THdLE9i6Jf>

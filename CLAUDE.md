@@ -1,7 +1,8 @@
 # 36-225 guide
 
 Static study site for CMU 36-225. Plain HTML, no build. Serve with
-`python3 -m http.server 4225`. This repo is private; keep it that way.
+`python3 -m http.server 4225`. The repo is public and every push to `main`
+publishes to <https://indiguana.github.io/36225-guide/> via GitHub Pages.
 
 The site was built with the `teaching-site` skill, which lives in the gamechanger
 repo at `.claude/skills/teaching-site/`. Use it for new chapters:
