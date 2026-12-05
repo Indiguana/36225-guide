@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Review Lecture · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="final-review">
+<main>
+
+  <div class="eyebrow">Exam prep · Lecture 35 (final exam review)</div>
+  <h1>The final review lecture: five problems, fully worked</h1>
+  <p class="subtitle">Lecture 35 picked five problems to cover everything since Exam 2. P1 is a joint p.m.f., P2 a joint density with the tower rule, P3 a Markov chain, P4 Chebyshev against the CLT and P5 the maximum of uniforms. The slides leave some solutions blank or stop at "= …". Every part is finished here, with each number checked in Python.</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">Sources</span>
+    <p>Problem statements and the handwritten solutions come from lecture 35 slides 5–17. The slides label P1, P2, P3 and P5 as "Practice Q4, Q6, Q13, Q2", from the final practice problems. That practice set isn't in the downloaded materials, so this page works the versions on the slides. The P2 and P3 solution slides end with "= …"; the P4(b) and P5 solution slides are blank. Section 7 lists the other practice problems the lecture recommends and where this guide covers each topic.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="reminders">1. The lecturer's three reminders</h2>
+
+  <p>Slide 5 lists three things that cost marks on the final. The lecturer underlined each one:</p>
+  <div class="grid3">
+    <div class="card"><div class="kicker">Reminder 1</div><h3>Integrals must be evaluated</h3><p>"$=\int_0^1 \frac{y}{x}\,dx$" is not an answer. Finish to a number or a closed form.</p></div>
+    <div class="card"><div class="kicker">Reminder 2</div><h3>A p.m.f./p.d.f. needs its range</h3><p>"$f_Y(y) = -\ln y$" is incomplete. Write "$f_Y(y) = -\ln y$ for $0 &lt; y &lt; 1$, and 0 otherwise".</p></div>
+    <div class="card"><div class="kicker">Reminder 3</div><h3>Name the tool, check its conditions</h3><p>"By the tower rule…", "By the CLT ($n \ge 30$, i.i.d.)…". The name tells the grader which step you're doing.</p></div>
+  </div>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th></th><th>Topic</th><th>Source</th><th>Chapter</th></tr>
+    <tr><td><a href="#p1">P1</a></td><td>Joint p.m.f., conditioning, covariance</td><td>Practice Q4</td><td><a href="joint-distributions.html">13</a>, <a href="conditional-expectation.html">14</a>, <a href="covariance.html">19</a></td></tr>
+    <tr><td><a href="#p2">P2</a></td><td>Joint p.d.f., tower rule, variance decomposition</td><td>Practice Q6</td><td><a href="joint-continuous.html">17</a>, <a href="continuous-conditioning.html">18</a></td></tr>
+    <tr><td><a href="#p3">P3</a></td><td>Markov chains: classes, limits, absorption</td><td>Practice Q13</td><td><a href="markov-long-run.html">21</a></td></tr>
+    <tr><td><a href="#p4">P4</a></td><td>Chebyshev vs CLT</td><td>HO10 Q13</td><td><a href="limit-theorems.html">22</a></td></tr>
+    <tr><td><a href="#p5">P5</a></td><td>Continuous r.v.s: CDF/p.d.f., max of i.i.d.</td><td>Practice Q2</td><td><a href="continuous-rvs.html">15</a>, <a href="continuous-conditioning.html#max-min">18</a></td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="p1">2. P1: joint p.m.f. and covariance</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 35 P1 · Practice Q4</span>A symmetric joint table</div>
+    <div class="g-body"><p>$X$ and $Y$ have joint p.m.f.</p>
+    <div class="scroll-x"><table class="tight center">
+      <tr><th></th><th>$Y=0$</th><th>$Y=1$</th><th>$Y=2$</th></tr>
+      <tr><th>$X=0$</th><td>1/6</td><td>1/6</td><td>0</td></tr>
+      <tr><th>$X=1$</th><td>1/6</td><td>0</td><td>1/6</td></tr>
+      <tr><th>$X=2$</th><td>0</td><td>1/6</td><td>1/6</td></tr>
+    </table></div>
+    <p>(a) Find the marginal p.m.f.s of $X$ and $Y$. Are $X$ and $Y$ independent?<br>(b) Find the conditional p.m.f. of $Y$ given $X = 1$, and $\E(Y\mid X=1)$.<br>(c) Find $\operatorname{cov}(X,Y)$ and $\operatorname{corr}(X,Y)$.</p></div>
+    <details class="step"><summary>(a) Marginals: add rows and columns</summary><div><p>Each row sums to $\frac13$ and so does each column (the lecturer wrote $\frac13$ under each column and noted "symmetric": the table equals its transpose). So
+    $$ X, Y\sim\text{Unif}(\{0,1,2\}),\qquad p_X(x) = p_Y(y) = \tfrac13 \text{ for } x, y\in\{0,1,2\}. $$</p></div></details>
+    <details class="step"><summary>(a) Independent? Find one cell that fails</summary><div><p>Independence needs $p_{X,Y}(x,y) = p_X(x)p_Y(y)$ in <em>every</em> cell. The cell $(1,1)$ has $p_{X,Y}(1,1) = 0$, but $p_X(1)p_Y(1) = \frac19$. One failure is enough: <strong>not independent</strong>. A zero inside a table whose marginals are all positive always kills independence.</p></div></details>
+    <details class="step"><summary>(b) Condition on $X = 1$: take the row, renormalize</summary><div><p>The row $X=1$ is $(\frac16, 0, \frac16)$, which sums to $p_X(1) = \frac13$. Divide by it:
+    $$ p_{Y\mid X}(y\mid 1) = \tfrac12 \text{ for } y\in\{0, 2\},\ \text{ and } 0 \text{ for } y = 1. $$
+    Then $\E(Y\mid X=1) = 0\cdot\frac12 + 2\cdot\frac12 = 1$.</p></div></details>
+    <details class="step"><summary>(c) Means and $\E(XY)$</summary><div><p>$\E X = \E Y = \frac13(0+1+2) = 1$. For $\E(XY)$, only cells with $x, y \ge 1$ and positive probability contribute: $(1,2)$, $(2,1)$, $(2,2)$, the cells the lecturer boxed in blue:
+    $$ \E(XY) = \tfrac16(1\cdot2 + 2\cdot1 + 2\cdot2) = \tfrac86 = \tfrac43. $$</p></div></details>
+    <details class="step"><summary>(c) Covariance and correlation</summary><div><p>$\operatorname{cov}(X,Y) = \E(XY) - \E X\,\E Y = \frac43 - 1 = \frac13$.<br>
+    $V(X) = \E(X^2) - (\E X)^2 = \frac13(0 + 1 + 4) - 1 = \frac23$, and $V(Y) = \frac23$ by symmetry. So
+    $$ \operatorname{corr}(X,Y) = \frac{\operatorname{cov}(X,Y)}{\sqrt{V(X)V(Y)}} = \frac{\operatorname{cov}(X,Y)}{V(X)} = \frac{1/3}{2/3} = \frac12. $$
+    Because $V(X) = V(Y)$, the square root of the product is just $V(X)$, which is the shortcut the lecturer used.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: conditioning on each row of P1</div>
+    <svg id="p1Svg" viewBox="0 0 640 250" role="img" aria-label="The joint table on the left with one row highlighted; on the right, a bar chart of the conditional p.m.f. of Y given that row, with the conditional mean marked."></svg>
+    <div class="controls">
+      <label>condition on X = <select id="p1X"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label>
+    </div>
+    <div class="caption" id="p1Out" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: the joint table with the chosen row highlighted. Right: that row divided by its total, which is the conditional p.m.f. of $Y$, with $\E(Y\mid X=x)$ marked. What to notice: $\E(Y\mid X = x)$ goes $\frac12, 1, \frac32$ as $x$ goes $0, 1, 2$. Larger $X$ means larger $Y$ on average, which is why the covariance is positive. The row for $X=1$ has a hole in the middle, so $X$ and $Y$ aren't independent.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="p2">3. P2: joint density, tower rule and variance decomposition</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 35 P2 · Practice Q6</span>Pick a point, then pick below it</div>
+    <div class="g-body"><p>$X$ is chosen uniformly from $(0,1)$. Given $X = x$, $Y$ is chosen uniformly from $(0, x)$.<br>
+    (a) Write down the joint p.d.f. of $(X, Y)$, including its range. (b) Find the marginal p.d.f. of $Y$. (c) Find $\E(Y)$ and $V(Y)$ using the tower rule and the variance decomposition. (d) Find $\operatorname{cov}(X,Y)$.</p>
+    <p>Tools from the slide: $f_{X,Y}(x,y) = f_X(x)f_{Y\mid X}(y\mid x)$; $\E Y = \E[\E(Y\mid X)]$; $V(Y) = \E[V(Y\mid X)] + V(\E(Y\mid X))$.</p></div>
+    <details class="step"><summary>(a) Multiply marginal by conditional</summary><div><p>$f_X(x) = 1$ on $(0,1)$ and $f_{Y\mid X}(y\mid x) = \frac1x$ on $(0, x)$. So
+    $$ f_{X,Y}(x,y) = f_{Y\mid X}(y\mid x)\,f_X(x) = \frac1x\cdot1 = \frac1x \quad\text{if } 0 &lt; y &lt; x &lt; 1, $$
+    and $f_{X,Y}(x,y) = 0$ otherwise. The range is the triangle under the diagonal in Figure 2. The density isn't constant on it: it's large near the $y$-axis, where the slice $(0,x)$ is short.</p></div></details>
+    <details class="step"><summary>(b) Integrate out $x$: which $x$ go with a given $y$?</summary><div><p>Fix $y\in(0,1)$. The triangle needs $y &lt; x &lt; 1$ (a horizontal slice from the diagonal to the right edge). So
+    $$ f_Y(y) = \int_y^1 \frac1x\,dx = \ln 1 - \ln y = -\ln y \quad\text{for } 0&lt;y&lt;1, $$
+    and 0 otherwise. Check: $-\ln y &gt; 0$ on $(0,1)$, and $\int_0^1 -\ln y\,dy = 1$.</p></div></details>
+    <details class="step"><summary>(c) $\E Y$ by the tower rule</summary><div><p>Given $X$, $Y$ is uniform on $(0, X)$, so $\E(Y\mid X) = \frac X2$. Then
+    $$ \E Y = \E[\E(Y\mid X)] = \E\big[\tfrac X2\big] = \tfrac12\cdot\tfrac12 = \tfrac14. $$</p></div></details>
+    <details class="step"><summary>(c) $V(Y)$ by the variance decomposition</summary><div><p>Given $X$, $Y\sim U(0, X)$ has variance $\frac{(X-0)^2}{12}$. So
+    $$ V(Y) = V\big(\tfrac X2\big) + \E\Big[\tfrac{X^2}{12}\Big] = \tfrac14V(X) + \tfrac1{12}\E(X^2). $$
+    For $X\sim U(0,1)$: $V(X) = \frac1{12}$ and $\E(X^2) = V(X) + (\E X)^2 = \frac1{12}+\frac14 = \frac13$. So
+    $$ V(Y) = \tfrac14\cdot\tfrac1{12} + \tfrac1{12}\cdot\tfrac13 = \tfrac1{48}+\tfrac1{36} = \tfrac{7}{144}\approx0.0486. $$
+    The slide stops at $\frac14\cdot\frac1{12}+\frac1{12}\big[\frac1{12}+(\frac12)^2\big]$; this is that expression evaluated.</p></div></details>
+    <details class="step"><summary>(c) Check directly with $f_Y$</summary><div><p>$\E(Y^2) = \int_0^1 y^2(-\ln y)\,dy = \frac19$ (integrate by parts, or use $\int_0^1 y^k(-\ln y)\,dy = \frac1{(k+1)^2}$). Then $V(Y) = \frac19 - \frac1{16} = \frac7{144}$. ✓ Both routes agree; the tower route avoids the log integral.</p></div></details>
+    <details class="step"><summary>(d) Covariance: condition on $X$ inside $\E(XY)$</summary><div><p>$\operatorname{cov}(X,Y) = \E(XY) - \E X\,\E Y = \E(XY) - \frac12\cdot\frac14$. For $\E(XY)$, use the tower rule and pull out what's known given $X$:
+    $$ \E(XY) = \E[\E(XY\mid X)] = \E[X\,\E(Y\mid X)] = \E\big[X\cdot\tfrac X2\big] = \tfrac12\E(X^2) = \tfrac12\cdot\tfrac13 = \tfrac16. $$
+    So $\operatorname{cov}(X,Y) = \frac16 - \frac18 = \frac1{24}$. The slide ends at "$\frac12\E(X^2) - \frac18 = \dots$"; this is the finished value.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: the triangle, its two kinds of slice, and $f_Y$</div>
+    <svg id="p2Svg" viewBox="0 0 640 290" role="img" aria-label="Left: the triangle 0 < y < x < 1 with a vertical slice at x and a horizontal slice at y. Right: the marginal density −ln y with the chosen y marked."></svg>
+    <div class="controls">
+      <label>x <input type="range" id="p2x" min="0.05" max="0.99" step="0.01" value="0.7"><span class="val" id="p2xv"></span></label>
+      <label>y <input type="range" id="p2y" min="0.02" max="0.98" step="0.01" value="0.3"><span class="val" id="p2yv"></span></label>
+    </div>
+    <div class="caption" id="p2Out" style="font-family:var(--mono)"></div>
+    <div class="caption">Left: the support $0&lt;y&lt;x&lt;1$, shaded darker where the density $\frac1x$ is larger. The vertical slice at $x$ is $(0,x)$, which is where $Y$ lives given $X = x$. Its midpoint is $\E(Y\mid X=x) = \frac x2$. The horizontal slice at $y$ is $(y, 1)$, the range of the $f_Y$ integral. Right: $f_Y(y) = -\ln y$. What to notice: $f_Y$ blows up as $y\to0$, because every $x$ can produce a small $y$. Drag $y$ toward 1 and the horizontal slice shrinks to nothing, so $f_Y\to0$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="p3">4. P3: a Markov chain with a periodic class</h2>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: the P3 chain, and the distribution of $X_n$</div>
+    <svg id="p3Svg" viewBox="0 0 640 400" role="img" aria-label="Transition diagram on five states with classes outlined, and below it a bar chart of P(X_n = j) for the chosen start and n."></svg>
+    <div class="controls">
+      <label>start X<sub>0</sub> = <select id="p3s"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+      <label>n <input type="range" id="p3n" min="0" max="40" step="1" value="1"><span class="val" id="p3nv"></span></label>
+    </div>
+    <div class="caption" id="p3Out" style="font-family:var(--mono)"></div>
+    <div class="caption">Top: the slide's diagram, with recurrent classes $\{1,2\}$ and $\{3,4\}$ outlined and transient state 5. Bottom: bars of $P(X_n = j\mid X_0)$, computed as a row of $P^n$. What to notice: start at 1 and the bars zig-zag in to $(0.6, 0.4)$, correct to two decimals by about $n = 15$. Start at 3 and they flip between $(1, 0)$ and $(0, 1)$ forever, so the limit doesn't exist. Start at 5 and they settle at $(0.3, 0.2, 0.25, 0.25, 0)$, even though $\{3,4\}$ is periodic.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 35 P3 · Practice Q13</span>Classes, limits and absorption</div>
+    <div class="g-body"><p>A first-order, time-homogeneous chain (the lecturer's "FO TH") on $\{1,2,3,4,5\}$ has
+    $$ P = \begin{pmatrix} \frac13 &amp; \frac23 &amp; 0 &amp; 0 &amp; 0\\ 1 &amp; 0 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ \frac15 &amp; \frac15 &amp; \frac15 &amp; \frac15 &amp; \frac15\end{pmatrix}. $$
+    (a) Find the recurrent classes and transient states. Which recurrent classes are periodic, and with what period?<br>
+    (b) Starting in state 1, find $\lim P(X_n = 1)$ and $\lim P(X_n = 2)$.<br>
+    (c) Starting in state 3, does $\lim P(X_n = 3)$ exist?<br>
+    (d) Starting in state 5, find the probability that the chain eventually enters $\{1,2\}$, and $\lim P(X_n = 1)$.</p></div>
+    <details class="step"><summary>(a) Read the blocks off the matrix</summary><div><p>The lecturer circled two blocks. Rows 1–2 only use columns 1–2, and rows 3–4 only use columns 3–4. So $\{1,2\}$ is closed and communicating (1 ↔ 2), and so is $\{3,4\}$: <strong>recurrent classes $\{1,2\}$ and $\{3,4\}$</strong>. State 5 reaches everything, but nothing reaches 5 except 5 itself: <strong>5 is transient</strong>.<br>
+    Periods: $\{1,2\}$ has the self-loop $p_{11} = \frac13$, so it's aperiodic. $\{3,4\}$ alternates $3\to4\to3$ with probability 1, so returns take $2, 4, 6,\dots$ steps: <strong>periodic with period 2</strong>.</p></div></details>
+    <details class="step"><summary>(b) Stationary distribution of $\{1,2\}$</summary><div><p>Starting at 1, the chain never leaves $\{1,2\}$, an aperiodic recurrent class, so it converges to that class's stationary distribution. Solve $\pi^\top\begin{pmatrix}\frac13&amp;\frac23\\1&amp;0\end{pmatrix} = \pi^\top$ with $\pi_1+\pi_2 = 1$:
+    $$ \tfrac13\pi_1 + \pi_2 = \pi_1\ \Rightarrow\ \pi_2 = \tfrac23\pi_1,\qquad \pi_1 + \tfrac23\pi_1 = 1\ \Rightarrow\ \pi_1 = \tfrac35,\ \pi_2 = \tfrac25. $$
+    So $\lim P(X_n=1) = \frac35$ and $\lim P(X_n = 2) = \frac25$.</p></div></details>
+    <details class="step"><summary>(c) The periodic class</summary><div><p><strong>No.</strong> From 3, $X_n = 3$ for even $n$ and $X_n = 4$ for odd $n$, so $P(X_n = 3)$ is $1, 0, 1, 0, \dots$ and has no limit. The lecturer's note: "no. period 2". The convergence theorem needs aperiodicity, and this class doesn't have it.</p></div></details>
+    <details class="step"><summary>(d) Absorption into $\{1,2\}$: two ways</summary><div><p><strong>By symmetry</strong> (the slide's first method): from 5, each step goes to $\{1,2\}$ with probability $\frac25$, to $\{3,4\}$ with probability $\frac25$, or stays with $\frac15$. The two classes are equally likely to be entered first, and 5 is eventually left with probability 1. So $a_5 = \frac12$.<br>
+    <strong>The standard way:</strong> treat each class as a single absorbing "mega state", as in lecture 34. $a_{\{1,2\}} = 1$, $a_{\{3,4\}} = 0$, and first-step analysis from 5 gives
+    $$ a_5 = \tfrac15a_5 + \tfrac25\cdot1 + \tfrac25\cdot0\ \Rightarrow\ \tfrac45a_5 = \tfrac25\ \Rightarrow\ a_5 = \tfrac12. $$</p></div></details>
+    <details class="step"><summary>(d) The limit: enter first, then settle</summary><div><p>To be at 1 in the long run, the chain must enter $\{1,2\}$ and then follow that class's stationary distribution. As the slide writes it:
+    $$ \lim_{n\to\infty}P(X_n = 1\mid X_0 = 5) = P(\text{enter }\{1,2\})\cdot\tfrac35 = \tfrac12\cdot\tfrac35 = \tfrac3{10}. $$
+    Likewise $\lim P(X_n = 2) = \frac12\cdot\frac25 = \frac15$. Check against $P^{200}$ computed in Python: row 5 is $(0.3, 0.2, 0.25, 0.25, 0)$.</p></div></details>
+    <details class="step"><summary>Beyond the question: why $P(X_n=3)$ from 5 <em>does</em> converge</summary><div><p>The chain enters $\{3,4\}$ at 3 or at 4 with equal probability ($\frac15$ each per step). After entering, it swaps every step. By that symmetry $P(X_n = 3) = P(X_n = 4)$ for every $n$, and the two together tend to $\frac12$, so each tends to $\frac14$. Periodicity stops convergence when you start <em>inside</em> the class at a known state. Here the random entry time and the 50/50 entry state wash out the rhythm. This isn't asked on the slide, but it's a good check that you understand (c).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="p4">5. P4: Chebyshev vs CLT (HO10 Q13)</h2>
+
+  <p>This is the polling problem, HO10 Q5, worked first with Chebyshev and then with the CLT. It's worked in full, with an interactive sample-size comparison, in <a href="limit-theorems.html#cheb-vs-clt">chapter 22, section 7</a>. Here's the exam-length version.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 35 P4 · HO10 Q5 and Q13</span>How many voters?</div>
+    <div class="g-body"><p>$p$ = fraction of voters supporting a candidate; $M_n$ = fraction supporting among $n$ randomly sampled voters.<br>
+    (a) $n = 100$. Show that the probability our estimate is off by more than 0.1 is at most 0.25.<br>
+    (b) How many voters do we need so that, with probability at least 0.95, $M_n$ is within 0.01 of $p$?<br>
+    Then redo both with the CLT. What do you notice?</p></div>
+    <details class="step"><summary>Setup (slide 12)</summary><div><p>$X_i = 1$ with probability $p$ and 0 with probability $1-p$, so $X_1,\dots,X_n\overset{iid}\sim\text{Bern}(p)$ and $M_n = \bar X_n$. Then $\sigma = \sqrt{p(1-p)}\le\frac12$.</p></div></details>
+    <details class="step"><summary>Chebyshev</summary><div><p>(a) $P(|M_{100}-p|\ge0.1)\le\frac{p(1-p)/100}{0.01} = p(1-p)\le\frac14$.<br>
+    (b) $P(|M_n - p|\ge0.01)\le\frac{p(1-p)}{n(0.01)^2}\le\frac{2500}{n}$, and $\frac{2500}{n}\le0.05$ when $n\ge50{,}000$.</p></div></details>
+    <details class="step"><summary>CLT, part (a)</summary><div><p>
+    $$ P(|\bar X_n - p|\ge0.1)\approx2\Phi\Big(-\frac{0.1}{\sigma/\sqrt{100}}\Big) = 2\Phi\big(-\tfrac1\sigma\big)\le2\Phi(-2)\approx0.0455. $$</p></div></details>
+    <details class="step"><summary>CLT, part (b) (slide 13)</summary><div><p>
+    $$ 2\Phi\Big(-\frac{0.01}{\sigma/\sqrt n}\Big)\le0.05\iff\Phi\Big(\frac{0.01}{\sigma/\sqrt n}\Big)\ge0.975\iff\frac{0.01\sqrt n}{\sigma}\ge1.96. $$
+    With $\sigma\le\frac12$ it's sufficient to have $\sqrt n\ge98$, so $n\ge9604$.</p></div></details>
+    <details class="step"><summary>What do you notice?</summary><div><p>The CLT gives $0.0455$ where Chebyshev gives $0.25$, and needs $9{,}604$ voters where Chebyshev needs $50{,}000$. Chebyshev is a guaranteed bound for any distribution with that variance, so it's conservative. The CLT is an approximation that uses the normal shape, so it's much sharper. On the exam, write "$\le$" for Chebyshev and "$\approx$" for the CLT.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="p5">6. P5: maximum of three uniforms</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Lecture 35 P5 · Practice Q2</span>The CDF method on a maximum</div>
+    <div class="g-body"><p>$X_1, X_2, X_3$ are independent $\text{Unif}(0, 2)$, and $Y = \max(X_1, X_2, X_3)$.<br>
+    (a) Find the CDF and p.d.f. of $Y$ (be complete). (b) Find $\E(Y)$ and $V(Y)$. (c) Find $P(Y &gt; 1.5\mid Y &gt; 1)$.</p>
+    <p>Recipe from the slide: 1. find the CDF first, $F_Y(y) = P(Y\le y)$ <em>for all</em> $y$; 2. differentiate to get the p.d.f.; 3. state the range.</p></div>
+    <details class="step"><summary>(a) Step 1: the max is small iff every one is small</summary><div><p>$\{Y\le y\} = \{X_1\le y\}\cap\{X_2\le y\}\cap\{X_3\le y\}$. By independence,
+    $$ F_Y(y) = P(X_1\le y)^3. $$
+    For one $\text{Unif}(0,2)$: $P(X_1\le y) = \frac y2$ for $0\le y\le2$.</p></div></details>
+    <details class="step"><summary>(a) Step 2: the CDF for <em>all</em> y</summary><div><p>
+    $$ F_Y(y) = \begin{cases}0 &amp; y &lt; 0\\[2pt] \big(\frac y2\big)^3 = \frac{y^3}{8} &amp; 0\le y\le 2\\[2pt] 1 &amp; y &gt; 2.\end{cases} $$
+    "Be complete" means all three pieces. A CDF is defined on the whole real line.</p></div></details>
+    <details class="step"><summary>(a) Step 3: differentiate, and state the range</summary><div><p>
+    $$ f_Y(y) = F_Y'(y) = \frac{3y^2}{8}\quad\text{for } 0&lt;y&lt;2,\qquad f_Y(y) = 0\ \text{otherwise}. $$
+    Check: $\int_0^2\frac{3y^2}8\,dy = \frac{8}{8} = 1$. ✓ The density rises toward 2: the largest of three is usually large.</p></div></details>
+    <details class="step"><summary>(b) Mean and variance</summary><div><p>
+    $$ \E Y = \int_0^2 y\cdot\frac{3y^2}{8}\,dy = \frac38\cdot\frac{2^4}{4} = \frac32,\qquad \E(Y^2) = \int_0^2 y^2\cdot\frac{3y^2}8\,dy = \frac38\cdot\frac{2^5}{5} = \frac{12}5. $$
+    $$ V(Y) = \frac{12}{5} - \Big(\frac32\Big)^2 = \frac{48 - 45}{20} = \frac3{20} = 0.15. $$
+    A simulation of a million triples gives mean 1.5007 and variance 0.1498.</p></div></details>
+    <details class="step"><summary>(c) Conditional probability from the CDF</summary><div><p>$\{Y&gt;1.5\}\subseteq\{Y&gt;1\}$, so the intersection is just $\{Y &gt; 1.5\}$:
+    $$ P(Y&gt;1.5\mid Y&gt;1) = \frac{P(Y&gt;1.5)}{P(Y&gt;1)} = \frac{1 - (0.75)^3}{1 - (0.5)^3} = \frac{1 - \frac{27}{64}}{\frac78} = \frac{37}{64}\cdot\frac87 = \frac{37}{56}\approx0.661. $$
+    There's no memorylessness shortcut here: that only works for the exponential.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: the max of $k$ uniforms on (0, 2)</div>
+    <svg id="p5Svg" viewBox="0 0 640 280" role="img" aria-label="CDF and density of the maximum of k independent Unif(0,2) variables, with the conditional probability region shaded."></svg>
+    <div class="controls">
+      <label>k <input type="range" id="p5k" min="1" max="8" step="1" value="3"><span class="val" id="p5kv"></span></label>
+    </div>
+    <div class="caption" id="p5Out" style="font-family:var(--mono)"></div>
+    <div class="caption">The solid curve is the density $f_Y(y) = \frac{k}{2}\big(\frac y2\big)^{k-1}$ and the dashed curve is the CDF $(\frac y2)^k$; $k = 3$ is P5. The shaded part is $Y &gt; 1.5$ inside $Y&gt;1$. The readout gives $\E Y = \frac{2k}{k+1}$ and $P(Y&gt;1.5\mid Y&gt;1)$. What to notice: $k = 1$ is just the flat uniform. As $k$ grows, the mass piles up near 2 and the conditional probability climbs toward 1.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="more-practice">7. More practice the lecture recommends</h2>
+
+  <p>Slide 17 lists problems "not covered today, worth doing". The practice-problem set isn't in the downloaded materials, so the table links each topic to where this guide covers it. Work the practice problems themselves from your copy.</p>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Problem</th><th>Topic</th><th>Where to learn it here</th></tr>
+    <tr><td>Practice Q1</td><td>Transformation $Y = -3\ln U$ (CDF method)</td><td><a href="continuous-rvs.html#cdf-method">ch. 15 §4, CDF method</a>. The answer is $\text{Exp}$ with mean 3: $P(Y\le y) = P(U\ge e^{-y/3}) = 1-e^{-y/3}$ for $y\ge 0$.</td></tr>
+    <tr><td>Practice Q5</td><td>Joint p.d.f. on a triangle, conditional p.d.f., tower rule</td><td><a href="joint-continuous.html">ch. 17</a>, <a href="continuous-conditioning.html#given-y">ch. 18 §2–3</a>, and P2 above</td></tr>
+    <tr><td>Practice Q8</td><td>Mixture / random profit (variance decomposition)</td><td><a href="continuous-conditioning.html#total-variance">ch. 18, total variance</a>; <a href="continuous-rvs.html#mixtures">ch. 15, mixtures</a></td></tr>
+    <tr><td>Practice Q12, Q15</td><td>Stationary distribution, expected time to absorption, gambler's ruin</td><td><a href="markov-long-run.html#steady-state">ch. 21 §5</a> and <a href="markov-long-run.html#absorption">§7</a></td></tr>
+    <tr><td>Practice Q18–Q20</td><td>CLT and Chebyshev with numbers</td><td><a href="limit-theorems.html#recipe">ch. 22 §6–7</a></td></tr>
+    <tr><td>HO6 Q11</td><td>Max of three test scores</td><td><a href="continuous-conditioning.html#max-min">ch. 18, max/min</a></td></tr>
+    <tr><td>HO8 Q7</td><td>Beta–Binomial</td><td><a href="continuous-conditioning.html">ch. 18</a></td></tr>
+    <tr><td>HO8 Q9</td><td>Two friends meeting</td><td><a href="continuous-conditioning.html">ch. 18</a>, <a href="joint-continuous.html">ch. 17</a></td></tr>
+    <tr><td>HO10 Q10–Q12</td><td>CLT</td><td><a href="limit-theorems.html#clt">ch. 22 §5–6</a></td></tr>
+  </table></div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">On the final, which answer to "find the p.d.f. of $Y$" gets full marks?</div>
+    <button class="opt">$f_Y(y) = \frac{3y^2}{8}$</button>
+    <button class="opt">$f_Y(y) = \frac{y^3}{8}$ for $0&lt;y&lt;2$</button>
+    <button class="opt">$f_Y(y) = \frac{3y^2}{8}$ for $0&lt;y&lt;2$, and 0 otherwise</button>
+    <button class="opt">$f_Y(y) = \int_0^y \frac{3t^2}{8}\,dt$</button>
+    <div class="why"><strong>Why:</strong> Reminder 2: a p.d.f. is complete only with its range. Option A has no range. Option B is the CDF, not the p.d.f. Option D is unevaluated (reminder 1), and it's also the CDF.</div>
+  </div>
+
+  <div class="box key"><span class="label">Next steps</span>
+    <p>Do the <a href="final-practice.html">final practice exam</a> under timed conditions, then check the <a href="cheatsheet.html">formula sheet</a>. For anything that felt shaky, the <a href="homework.html">homework map</a> points to the chapter that works it.</p>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* ===== Figure 1: P1 conditioning ===== */
+  const J = [[1, 1, 0], [1, 0, 1], [0, 1, 1]]; // in sixths
+  const p1Svg = document.getElementById("p1Svg"), p1X = document.getElementById("p1X");
+  function drawP1() {
+    const x = +p1X.value; p1Svg.innerHTML = "";
+    const L = 70, T = 50, C = 62;
+    el("text", { x: L + 1.5 * C, y: 28, "text-anchor": "middle", "font-size": 12.5, fill: "var(--ink-soft)" }, p1Svg, "joint p.m.f. (× 1/6)");
+    for (let j = 0; j < 3; j++) el("text", { x: L + j * C + C / 2, y: T - 6, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-mute)" }, p1Svg, "Y=" + j);
+    for (let i = 0; i < 3; i++) {
+      el("text", { x: L - 8, y: T + i * C + C / 2 + 4, "text-anchor": "end", "font-size": 12, fill: "var(--ink-mute)" }, p1Svg, "X=" + i);
+      for (let j = 0; j < 3; j++) {
+        el("rect", { x: L + j * C, y: T + i * C, width: C, height: C, fill: i === x ? "var(--accent)" : "var(--panel)", "fill-opacity": i === x ? 0.22 : 1, stroke: "var(--line-2)" }, p1Svg);
+        el("text", { x: L + j * C + C / 2, y: T + i * C + C / 2 + 5, "text-anchor": "middle", "font-size": 15, fill: "var(--ink)" }, p1Svg, String(J[i][j]));
+      }
+    }
+    const row = J[x], tot = row.reduce((a, b) => a + b, 0), cond = row.map(v => v / tot), m = cond.reduce((a, v, j) => a + v * j, 0);
+    const BL = 360, BB = 210, BW = 240, BH = 150;
+    el("line", { x1: BL, y1: BB, x2: BL + BW, y2: BB, stroke: "var(--line-2)" }, p1Svg);
+    el("text", { x: BL + BW / 2, y: 28, "text-anchor": "middle", "font-size": 12.5, fill: "var(--ink-soft)" }, p1Svg, "p(y | X = " + x + ")");
+    cond.forEach((v, j) => {
+      const cx = BL + 40 + j * 80;
+      el("rect", { x: cx - 22, y: BB - v * BH, width: 44, height: v * BH, fill: "var(--accent)", "fill-opacity": 0.7 }, p1Svg);
+      el("text", { x: cx, y: BB - v * BH - 6, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-soft)" }, p1Svg, v === 0 ? "0" : v === 0.5 ? "1/2" : "1");
+      el("text", { x: cx, y: BB + 16, "text-anchor": "middle", "font-size": 12, fill: "var(--ink-mute)" }, p1Svg, "y=" + j);
+    });
+    const mx = BL + 40 + m * 80;
+    el("line", { x1: mx, y1: BB + 22, x2: mx, y2: 50, stroke: "var(--rose)", "stroke-width": 2, "stroke-dasharray": "5 3" }, p1Svg);
+    el("text", { x: mx, y: 46, "text-anchor": "middle", "font-size": 12, fill: "var(--rose)" }, p1Svg, "E(Y|X=" + x + ") = " + ["1/2", "1", "3/2"][x]);
+    document.getElementById("p1Out").textContent = `row X=${x}: (${row.join(", ")})/6, total ${tot}/6 = 1/3  →  p(y|X=${x}) = (${cond.map(v => v === 0.5 ? "1/2" : String(v)).join(", ")})   E(Y|X=${x}) = ${["1/2", "1", "3/2"][x]}`;
+  }
+  p1X.addEventListener("change", drawP1); drawP1();
+
+  /* ===== Figure 2: P2 triangle ===== */
+  const p2Svg = document.getElementById("p2Svg"), p2x = document.getElementById("p2x"), p2y = document.getElementById("p2y");
+  function drawP2() {
+    const x = +p2x.value, y = +p2y.value; p2Svg.innerHTML = "";
+    document.getElementById("p2xv").textContent = x.toFixed(2); document.getElementById("p2yv").textContent = y.toFixed(2);
+    const L = 50, T = 30, S = 220, sx = v => L + v * S, sy = v => T + S - v * S;
+    for (let i = 0; i < 20; i++) { const a = i / 20, b = (i + 1) / 20; el("path", { d: `M${sx(a)},${sy(0)} L${sx(b)},${sy(0)} L${sx(b)},${sy(b)} L${sx(a)},${sy(a)} Z`, fill: "var(--accent)", "fill-opacity": Math.min(0.55, 0.05 + 0.03 / ((a + b) / 2)) }, p2Svg); }
+    el("path", { d: `M${sx(0)},${sy(0)} L${sx(1)},${sy(0)} L${sx(1)},${sy(1)} Z`, fill: "none", stroke: "var(--accent)" }, p2Svg);
+    el("line", { x1: sx(0), y1: sy(0), x2: sx(1.08), y2: sy(0), stroke: "var(--line-2)" }, p2Svg);
+    el("line", { x1: sx(0), y1: sy(0), x2: sx(0), y2: sy(1.08), stroke: "var(--line-2)" }, p2Svg);
+    el("text", { x: sx(1.08), y: sy(0) + 16, "font-size": 12, fill: "var(--ink-mute)" }, p2Svg, "x");
+    el("text", { x: sx(0) - 14, y: sy(1.06), "font-size": 12, fill: "var(--ink-mute)" }, p2Svg, "y");
+    el("text", { x: sx(1), y: sy(0) + 16, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, p2Svg, "1");
+    el("text", { x: sx(0) - 8, y: sy(1) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, p2Svg, "1");
+    el("line", { x1: sx(x), y1: sy(0), x2: sx(x), y2: sy(x), stroke: "var(--gold)", "stroke-width": 4 }, p2Svg);
+    el("circle", { cx: sx(x), cy: sy(x / 2), r: 5, fill: "var(--rose)" }, p2Svg);
+    el("line", { x1: sx(y), y1: sy(y), x2: sx(1), y2: sy(y), stroke: "var(--accent-2)", "stroke-width": 4 }, p2Svg);
+    el("text", { x: sx(x) + 8, y: sy(x / 2) + (Math.abs(x / 2 - y) < 0.06 ? -10 : 4), "font-size": 11.5, fill: "var(--rose)" }, p2Svg, "E(Y|X=x) = x/2");
+    // f_Y plot
+    const PL = 360, PT = 30, PW = 250, PH = 220, ymax = 4, px = v => PL + v * PW, py = v => PT + PH - Math.min(v, ymax) / ymax * PH;
+    el("line", { x1: PL, y1: PT + PH, x2: PL + PW, y2: PT + PH, stroke: "var(--line-2)" }, p2Svg);
+    el("line", { x1: PL, y1: PT, x2: PL, y2: PT + PH, stroke: "var(--line-2)" }, p2Svg);
+    [0, 1, 2, 3, 4].forEach(v => el("text", { x: PL - 6, y: py(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, p2Svg, String(v)));
+    [0, 0.5, 1].forEach(v => el("text", { x: px(v), y: PT + PH + 15, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, p2Svg, String(v)));
+    let d = ""; for (let i = 1; i <= 200; i++) { const v = i / 200; d += (i === 1 ? "M" : "L") + px(v).toFixed(1) + "," + py(-Math.log(v)).toFixed(1); }
+    el("path", { d, fill: "none", stroke: "var(--accent-2)", "stroke-width": 2.4 }, p2Svg);
+    el("circle", { cx: px(y), cy: py(-Math.log(y)), r: 5, fill: "var(--accent-2)" }, p2Svg);
+    el("text", { x: PL + PW, y: PT + 10, "text-anchor": "end", "font-size": 12, fill: "var(--ink-soft)" }, p2Svg, "f_Y(y) = −ln y");
+    document.getElementById("p2Out").textContent = `vertical slice at x=${x.toFixed(2)}: Y|X=x ~ U(0, ${x.toFixed(2)}), mean ${(x / 2).toFixed(3)}   horizontal slice at y=${y.toFixed(2)}: f_Y(y) = ∫_y^1 (1/x)dx = ${(-Math.log(y)).toFixed(3)}`;
+  }
+  p2x.addEventListener("input", drawP2); p2y.addEventListener("input", drawP2); drawP2();
+
+  /* ===== Figure 3: P3 chain ===== */
+  const P = [[1 / 3, 2 / 3, 0, 0, 0], [1, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 1, 0, 0], [0.2, 0.2, 0.2, 0.2, 0.2]];
+  const p3Svg = document.getElementById("p3Svg"), p3s = document.getElementById("p3s"), p3n = document.getElementById("p3n");
+  function drawP3() {
+    const s = +p3s.value - 1, n = +p3n.value; document.getElementById("p3nv").textContent = n;
+    p3Svg.innerHTML = "";
+    const defs = el("defs", {}, p3Svg);
+    const mk = el("marker", { id: "p3a", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--ink-mute)" }, mk);
+    const POS = [[150, 150], [270, 150], [380, 150], [500, 150], [325, 50]];
+    el("rect", { x: 100, y: 110, width: 220, height: 80, rx: 30, fill: "var(--accent-2)", "fill-opacity": 0.1, stroke: "var(--accent-2)" }, p3Svg);
+    el("rect", { x: 330, y: 110, width: 220, height: 80, rx: 30, fill: "var(--gold)", "fill-opacity": 0.12, stroke: "var(--gold)" }, p3Svg);
+    el("text", { x: 210, y: 205, "text-anchor": "middle", "font-size": 11.5, fill: "var(--accent-2)" }, p3Svg, "recurrent, aperiodic");
+    el("text", { x: 440, y: 205, "text-anchor": "middle", "font-size": 11.5, fill: "var(--gold)" }, p3Svg, "recurrent, period 2");
+    el("text", { x: 365, y: 30, "font-size": 11.5, fill: "var(--rose)" }, p3Svg, "transient (all arrows out of 5: 1/5)");
+    const g = el("g", { fill: "none", stroke: "var(--ink-mute)", "stroke-width": 1.3, "marker-end": "url(#p3a)" }, p3Svg);
+    [[4, 0], [4, 1], [4, 2], [4, 3]].forEach(([a, b]) => { const [x1, y1] = POS[a], [x2, y2] = POS[b]; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); el("path", { d: `M${x1 + dx / L * 20},${y1 + dy / L * 20} L${x2 - dx / L * 22},${y2 - dy / L * 22}` }, g); });
+    el("path", { d: "M168,140 Q210,118 252,140" }, g); el("path", { d: "M252,160 Q210,182 168,160" }, g);
+    el("path", { d: "M398,140 Q440,118 482,140" }, g); el("path", { d: "M482,160 Q440,182 398,160" }, g);
+    el("path", { d: "M132,160 C95,185 95,115 132,140" }, g);
+    el("path", { d: "M313,34 C300,0 350,0 337,34" }, g);
+    const lab = [[210, 124, "2/3"], [210, 186, "1"], [440, 124, "1"], [440, 186, "1"], [88, 152, "1/3"]];
+    lab.forEach(([x, y, t]) => el("text", { x, y, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-soft)" }, p3Svg, t));
+    POS.forEach(([x, y], i) => { el("circle", { cx: x, cy: y, r: 19, fill: i === s ? "var(--accent)" : "var(--panel)", "fill-opacity": i === s ? 0.3 : 1, stroke: "var(--ink)", "stroke-width": 1.5 }, p3Svg); el("text", { x, y: y + 5, "text-anchor": "middle", "font-size": 15, fill: "var(--ink)" }, p3Svg, String(i + 1)); });
+    // distribution
+    let v = [0, 0, 0, 0, 0]; v[s] = 1;
+    for (let t = 0; t < n; t++) { const w = [0, 0, 0, 0, 0]; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) w[j] += v[i] * P[i][j]; v = w; }
+    const BB = 375, BH = 120;
+    el("line", { x1: 100, y1: BB, x2: 560, y2: BB, stroke: "var(--line-2)" }, p3Svg);
+    v.forEach((p, j) => { const cx = 140 + j * 95; el("rect", { x: cx - 25, y: BB - p * BH, width: 50, height: p * BH, fill: "var(--accent)", "fill-opacity": 0.7 }, p3Svg); el("text", { x: cx, y: BB - p * BH - 5, "text-anchor": "middle", "font-size": 11.5, fill: "var(--ink-soft)" }, p3Svg, p.toFixed(3)); el("text", { x: cx, y: BB + 15, "text-anchor": "middle", "font-size": 11.5, fill: "var(--ink-mute)" }, p3Svg, "j=" + (j + 1)); });
+    document.getElementById("p3Out").textContent = `P(X_${n} = j | X_0 = ${s + 1}) = (${v.map(p => p.toFixed(4)).join(", ")})`;
+  }
+  p3s.addEventListener("change", drawP3); p3n.addEventListener("input", drawP3); drawP3();
+
+  /* ===== Figure 4: P5 max of k uniforms ===== */
+  const p5Svg = document.getElementById("p5Svg"), p5k = document.getElementById("p5k");
+  function drawP5() {
+    const k = +p5k.value; document.getElementById("p5kv").textContent = k;
+    p5Svg.innerHTML = "";
+    const L = 55, T = 25, W = 540, H = 210, ymax = Math.max(1.2, k / 2 * 1.05), sx = v => L + v / 2 * W, sy = v => T + H - v / ymax * H;
+    const f = y => k / 2 * Math.pow(y / 2, k - 1), F = y => Math.pow(y / 2, k);
+    let a = `M${sx(1.5)},${sy(0)}`; for (let i = 0; i <= 50; i++) { const y = 1.5 + i * 0.01; a += ` L${sx(y)},${sy(f(y))}`; } a += ` L${sx(2)},${sy(0)} Z`;
+    let b = `M${sx(1)},${sy(0)}`; for (let i = 0; i <= 100; i++) { const y = 1 + i * 0.01; b += ` L${sx(y)},${sy(f(y))}`; } b += ` L${sx(2)},${sy(0)} Z`;
+    el("path", { d: b, fill: "var(--accent-2)", "fill-opacity": 0.15 }, p5Svg);
+    el("path", { d: a, fill: "var(--accent-2)", "fill-opacity": 0.35 }, p5Svg);
+    el("line", { x1: L, y1: T + H, x2: L + W, y2: T + H, stroke: "var(--line-2)" }, p5Svg);
+    el("line", { x1: L, y1: T, x2: L, y2: T + H, stroke: "var(--line-2)" }, p5Svg);
+    [0, 0.5, 1, 1.5, 2].forEach(v => el("text", { x: sx(v), y: T + H + 16, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, p5Svg, String(v)));
+    const yt = [0, 0.5, 1]; if (ymax > 1.6) yt.push(1.5); if (ymax > 2.1) yt.push(2); if (ymax > 3.1) yt.push(3); if (ymax > 4.1) yt.push(4);
+    yt.forEach(v => el("text", { x: L - 6, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, p5Svg, String(v)));
+    let d1 = "", d2 = ""; for (let i = 0; i <= 200; i++) { const y = i * 0.01; d1 += (i ? "L" : "M") + sx(y).toFixed(1) + "," + sy(f(y)).toFixed(1); d2 += (i ? "L" : "M") + sx(y).toFixed(1) + "," + sy(F(y)).toFixed(1); }
+    el("path", { d: d1, fill: "none", stroke: "var(--accent)", "stroke-width": 2.4 }, p5Svg);
+    el("path", { d: d2, fill: "none", stroke: "var(--rose)", "stroke-width": 2, "stroke-dasharray": "6 4" }, p5Svg);
+    el("line", { x1: 80, y1: 40, x2: 102, y2: 40, stroke: "var(--accent)", "stroke-width": 2.2 }, p5Svg); el("text", { x: 108, y: 44, "font-size": 11.5, fill: "var(--ink-soft)" }, p5Svg, "density f_Y");
+    el("line", { x1: 80, y1: 58, x2: 102, y2: 58, stroke: "var(--rose)", "stroke-width": 2.2, "stroke-dasharray": "6 4" }, p5Svg); el("text", { x: 108, y: 62, "font-size": 11.5, fill: "var(--ink-soft)" }, p5Svg, "CDF F_Y");
+    const EY = 2 * k / (k + 1), cond = (1 - Math.pow(0.75, k)) / (1 - Math.pow(0.5, k));
+    document.getElementById("p5Out").textContent = `k = ${k}:  F_Y(y) = (y/2)^${k} on [0, 2]   E Y = ${EY.toFixed(4)}   P(Y > 1.5 | Y > 1) = ${cond.toFixed(4)}` + (k === 3 ? "  (= 37/56, P5)" : "");
+  }
+  p5k.addEventListener("input", drawP5); drawP5();
+});
+</script>
+</body>
+</html>

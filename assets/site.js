@@ -46,7 +46,11 @@ const CHAPTERS = [
   { slug: "markov-chains",            n: "20", title: "Markov chains & transition matrices" },
   { slug: "markov-long-run",          n: "21", title: "Classes, periodicity & long-run behaviour" },
 
+  { group: "Part VII: Limit theorems" },
+  { slug: "limit-theorems",           n: "22", title: "Markov, Chebyshev, WLLN & CLT" },
+
   { group: "Exam prep" },
+  { slug: "final-review",             n: "",   title: "Final review lecture (P1–P5)" },
   { slug: "final-practice",           n: "",   title: "Final practice exam" },
   { slug: "homework",                 n: "",   title: "Homework map (HW4–9)" },
   { slug: "practice",                 n: "",   title: "Exam 2 practice (review)" },

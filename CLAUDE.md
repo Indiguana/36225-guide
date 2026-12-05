@@ -22,9 +22,10 @@ python3 <path-to-gamechanger>/.claude/skills/teaching-site/scripts/check_pages.p
 ## Scope so far
 
 Exam 2 ran from lecture 12 through lecture 21 slide 8. The final (Thu Dec 10,
-5:30–7:30pm, cumulative) adds chapters 13–21: lectures 21–32, Handouts 6–9,
-Homeworks 4–9. Lecture 32 stops at periodicity; chapter 21 also covers the
-long-run and absorption material that Handout 9 Q11–12 asks about. `homework.html`
+5:30–7:30pm, cumulative) adds chapters 13–22: lectures 21–35, Handouts 6–10,
+Homeworks 4–9. Chapter 22 (limit theorems) follows lecture 34; Handout 10 itself
+was never downloaded, so only the HO10 problems the slides show are worked.
+`final-review.html` works lecture 35 (the review lecture) P1–P5. `homework.html`
 maps every homework problem to the chapter that works it, so update it when you add
 homeworks (HW10 onward is not in the guide yet).
 Lecture slides, handouts and homeworks are not stored here.

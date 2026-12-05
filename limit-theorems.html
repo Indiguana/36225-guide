@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit Theorems · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="limit-theorems">
+<main>
+
+  <div class="eyebrow">Part VII · Chapter 22 · Lecture 34 (and the recap in lecture 35), Handout 10</div>
+  <h1>Limit theorems: Markov, Chebyshev, the WLLN and the CLT</h1>
+  <p class="subtitle">If you toss a coin many times, the fraction of heads should settle near the true head probability. This chapter makes that precise in two ways. The <strong>weak law of large numbers</strong> says the sample mean converges to $\mu$, and Chebyshev's inequality bounds how far off it can be. The <strong>central limit theorem</strong> says the error is approximately normal, which gives much sharper answers. The last section works the lecture's head-to-head comparison, HO10 Q13.</p>
+
+  <div data-toc></div>
+
+  <div class="box warn"><span class="label">Scope and sources</span>
+    <p>This chapter follows lecture 34 slides 6–19 and their handwritten solutions, plus the recap in lecture 35 slides 2–4. The lecture works HO10 Q4, Q5, Q6, Q9 and Q13 on its slides; all five are worked in full here. Handout 10 itself isn't in the downloaded materials. The slides leave HO10 Q1 and Q2 as exercises ("exercise (Markov, Chebyshev ≤)") without stating them, and the review lecture recommends Q10–Q12 (CLT). Do those from your copy of the handout; sections 2–7 give you every tool they need. Lecture 34 slides 2–5 recap Markov-chain absorption, which <a href="markov-long-run.html#absorption">chapter 21</a> covers.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Notation used throughout</span>
+    <p>$X_1, X_2, \dots$ are <strong>i.i.d.</strong> (independent and identically distributed, the slide's handwritten gloss) with mean $\mu = \E X_1$ and variance $\sigma^2 = V(X_1)$, both finite. The <strong>sample mean</strong> of the first $n$ is
+    $$ \bar X_n = \frac1n(X_1 + \cdots + X_n). $$
+    The bar means "average", and the subscript $n$ says how many terms went into it. $\Phi$ is the standard normal CDF from <a href="exponential-normal.html">chapter 16</a>.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="why">1. Why: how good is an average?</h2>
+
+  <p>Lecture 34 opens with a biased coin. We want its head probability $p$, so we toss it $n$ times and use the fraction of heads,
+  $$ \hat p = \frac1n(X_1 + \cdots + X_n), \qquad X_i = \begin{cases}1 &amp; \text{toss } i \text{ is H}\\ 0 &amp; \text{otherwise.}\end{cases} $$
+  Intuition says that as $n$ grows, $\hat p \to p$. The lecturer's handwritten question next to that line is the whole chapter: <strong>"in what sense?"</strong></p>
+
+  <p>It can't mean "$\hat p$ equals $p$ for large $n$". With $p = 0.3$ and $n = 1000$, there's a small but positive chance that every toss lands heads and $\hat p = 1$. Randomness never goes away completely. What does go away is the <em>probability</em> of being far off. The chapter builds two answers:</p>
+
+  <div class="grid2">
+    <div class="card"><div class="kicker">Answer 1 · WLLN (section 4)</div><h3>The chance of a big error goes to 0</h3><p>For any tolerance $\epsilon$, $P(|\bar X_n - \mu| \ge \epsilon)\to 0$. Chebyshev's inequality gives a guaranteed upper bound for each $n$. It always holds, but it's loose.</p></div>
+    <div class="card"><div class="kicker">Answer 2 · CLT (section 5)</div><h3>The error is approximately normal</h3><p>$\bar X_n - \mu$ is roughly $N(0, \sigma^2/n)$. This gives an <em>approximate value</em> for the probability rather than a bound, and it's usually far smaller than Chebyshev's.</p></div>
+  </div>
+
+  <p>Both rest on one fact you already know from <a href="covariance.html">chapter 19</a>. By linearity and independence,
+  $$ \E\bar X_n = \mu, \qquad V(\bar X_n) = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n}. $$
+  The average is centred on the right answer, and its spread shrinks like $1/\sqrt n$ (standard deviation $\sigma/\sqrt n$). Everything else in this chapter is a way of turning "small variance" into "small probability of being far away".</p>
+
+  <!-- ============================================================ -->
+  <h2 id="markov">2. Markov's inequality</h2>
+
+  <p><strong>Motivation.</strong> Suppose all you know about a random variable is that it's never negative and its mean is 1. Can it exceed 10 with probability 0.5? No: then it would contribute at least $10 \times 0.5 = 5$ to the mean on its own. A non-negative variable can't put much probability far above its mean, because that mass would drag the mean up.</p>
+
+  <div class="box analogy"><span class="label">Analogy</span>
+    <p>A class of students has an average wealth of 1,000 dollars, and nobody has negative wealth. At most a tenth of the class can have 10,000 dollars or more, since that group alone would bring the average to 1,000. The analogy breaks if debts are allowed: then a few very rich people can be balanced by many people in debt. That's why Markov needs $Y\ge 0$.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Lemma: Markov's inequality (slide 8)</span>
+    <p>If $\operatorname{ran}(Y) \subseteq [0, \infty)$ (that is, $Y$ never takes a negative value), then for any $t &gt; 0$,
+    $$ P(Y \ge t) \le \frac{\E Y}{t}. $$
+    In words: the chance a non-negative variable reaches $t$ is at most its mean divided by $t$. The lecturer underlined the $Y$ in $\operatorname{ran}(Y)$: the condition is on $Y$, so check it every time.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (slide 8, handwritten; $Y$ continuous with density $f$)</span>
+    <p>On the region $y \ge t$ we have $\frac{y}{t} \ge 1$, so multiplying the integrand by $\frac yt$ can only make it bigger:
+    $$ P(Y\ge t) = \int_t^\infty f(y)\,dy \;\le\; \int_t^\infty \frac yt f(y)\,dy = \frac1t\int_t^\infty y f(y)\,dy. $$
+    Now extend the integral down to 0. Since $y f(y) \ge 0$ (this is where $Y \ge 0$ is used), adding the piece from 0 to $t$ can only increase it:
+    $$ \frac1t\int_t^\infty y f(y)\,dy \;\le\; \frac1t\int_0^\infty y f(y)\,dy = \frac{\E Y}{t}. $$
+    The discrete case is identical with sums in place of integrals.</p>
+  </div>
+
+  <div class="box example"><span class="label">Worked example</span>
+    <p>Let $Y \sim \text{Exp}(1)$, so $\E Y = 1$ and $Y \ge 0$. Markov gives $P(Y\ge 3) \le \frac13 \approx 0.333$. The exact value is $e^{-3} \approx 0.0498$. The bound is true but nearly seven times too big. Markov only uses the mean, so it has to cover the worst possible distribution with that mean.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: Markov's bound against the true tail</div>
+    <svg id="mkSvg" viewBox="0 0 640 300" role="img" aria-label="Plot of the exact tail probability P(Y ≥ t) as a curve and Markov's bound E Y / t as a second curve, with a marker at the chosen t."></svg>
+    <div class="controls">
+      <label>Y ~
+        <select id="mkD">
+          <option value="exp" selected>Exp(1), mean 1</option>
+          <option value="unif">Unif(0, 2), mean 1</option>
+          <option value="two">two-point: 0 or 4, mean 1</option>
+        </select></label>
+      <label>t <input type="range" id="mkT" min="0.2" max="5" step="0.05" value="3"><span class="val" id="mkTv"></span></label>
+    </div>
+    <div class="caption" id="mkOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The solid curve is the exact $P(Y\ge t)$, and the dashed curve is Markov's bound $\min(1, \E Y/t)$. All three choices have mean 1, so they share the same bound. What to notice: for Exp(1) and Unif(0, 2) the bound sits well above the truth. The two-point variable (0 with probability $\frac34$, 4 with probability $\frac14$) touches the bound exactly at $t = 4$: Markov can't be improved without more information. For $t \le 1$ the bound is $\ge 1$ and says nothing.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="chebyshev">3. Chebyshev's inequality</h2>
+
+  <p><strong>Motivation.</strong> Markov only works for non-negative variables, and it only bounds one tail. We want to say "$Y$ is unlikely to be far from its mean <em>in either direction</em>". The trick is to apply Markov to something that is non-negative automatically: the squared distance from the mean.</p>
+
+  <div class="box defn"><span class="label">Corollary: Chebyshev's inequality (slide 8)</span>
+    <p>For <strong>any</strong> random variable $Y$ with finite variance and any $t &gt; 0$,
+    $$ P\big(|Y - \E Y| \ge t\big) \le \frac{V(Y)}{t^2}. $$
+    $|Y - \E Y|$ is the distance from the mean, $t$ is the distance you're asking about, and the bound is variance over distance squared. Slide 8's intuition: if $V(Y)$ is small, $Y$ is unlikely to be far from $\E Y$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (slide 8)</span>
+    <p>Let $W = (Y - \E Y)^2$. Then $W \ge 0$, and $\E W = V(Y)$ by the definition of variance. The events $\{|Y - \E Y| \ge t\}$ and $\{W \ge t^2\}$ are the same event (square both sides; both are non-negative). Markov with threshold $t^2$ gives
+    $$ P(|Y-\E Y|\ge t) = P(W \ge t^2) \le \frac{\E W}{t^2} = \frac{V(Y)}{t^2}. $$</p>
+  </div>
+
+  <div class="box key"><span class="label">The "k standard deviations" form</span>
+    <p>Put $t = k\sigma$ where $\sigma = \sqrt{V(Y)}$: $\;P(|Y - \E Y|\ge k\sigma) \le \dfrac{1}{k^2}$. Any distribution at all has at most $\frac14$ of its probability 2 or more standard deviations from the mean, and at most $\frac19$ at 3 or more. For $k \le 1$ the bound is $\ge 1$ and useless.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO10 Q4 (slide 13)</span>Chebyshev against the exact normal answer</div>
+    <div class="g-body"><p>Let $X\sim N(\mu, \sigma^2)$. Bound $P(|X - \mu| \ge 2\sigma)$ with Chebyshev, then compute it exactly using $\Phi$.</p></div>
+    <details class="step"><summary>Step 1: Chebyshev</summary><div><p>$V(X) = \sigma^2$ and $t = 2\sigma$, so
+    $$ P(|X-\mu|\ge 2\sigma) \le \frac{V(X)}{(2\sigma)^2} = \frac{\sigma^2}{4\sigma^2} = \frac14. $$
+    The $\sigma$ cancels, so the answer doesn't depend on the parameters.</p></div></details>
+    <details class="step"><summary>Step 2: Standardize for the exact value</summary><div><p>Divide through by $\sigma$ and split the absolute value into two tails, as on the slide:
+    $$ P\Big(\frac{|X-\mu|}{\sigma}\ge 2\Big) = P\Big(\frac{X-\mu}{\sigma}\le -2\Big) + P\Big(\frac{X-\mu}{\sigma}\ge 2\Big). $$
+    $\frac{X-\mu}{\sigma}\sim N(0,1)$, and by symmetry both tails equal $\Phi(-2)$.</p></div></details>
+    <details class="step"><summary>Answer and takeaway</summary><div><p>Exact: $2\Phi(-2) \approx 0.0455$. Chebyshev: $\le 0.25$. The bound is correct but more than five times too big. Chebyshev only knows the variance, so it has to allow for the worst distribution with that variance. If you know the distribution, compute exactly. If you don't (as in the WLLN), Chebyshev is what you have.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: how loose is Chebyshev? Three distributions at $k$ standard deviations</div>
+    <svg id="chSvg" viewBox="0 0 640 290" role="img" aria-label="Curves of P(|Y − EY| ≥ kσ) against k for normal, uniform and exponential distributions, with the Chebyshev bound 1/k² above them."></svg>
+    <div class="controls">
+      <label>k <input type="range" id="chK" min="0.5" max="4" step="0.05" value="2"><span class="val" id="chKv"></span></label>
+    </div>
+    <div class="caption" id="chOut" style="font-family:var(--mono)"></div>
+    <div class="caption">For each distribution, the probability of landing at least $k$ standard deviations from the mean, against $k$. The dashed curve is Chebyshev's $1/k^2$ (capped at 1). What to notice: every curve stays under the bound, as it must. The uniform drops to exactly 0 once $k &gt; \sqrt3 \approx 1.73$, since a uniform can't go further than $\sqrt3\,\sigma$ from its mean. The exponential has the heaviest right tail of the three, but it's still far below $1/k^2$.</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">$Y$ has mean 10 and variance 4. What's the best you can say about $P(6 &lt; Y &lt; 14)$ from Chebyshev alone?</div>
+    <button class="opt">$\le 0.25$</button>
+    <button class="opt">$\ge 0.75$</button>
+    <button class="opt">$\approx 0.954$</button>
+    <button class="opt">$\ge 0.875$</button>
+    <div class="why"><strong>Why:</strong> $6 &lt; Y &lt; 14$ is the complement of $|Y - 10| \ge 4$. Chebyshev gives $P(|Y-10|\ge4)\le 4/16 = 0.25$, so $P(6&lt;Y&lt;14) \ge 0.75$. Option A bounds the wrong event. Option C is the normal answer, which assumes a distribution you weren't given. Option D puts $\sigma = 2$ in the numerator in place of $\sigma^2 = 4$ (giving $2/16$): the slide's first "watch out" is exactly this mix-up.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="wlln">4. Convergence in probability and the weak law</h2>
+
+  <p>We now answer "in what sense?" for $\hat p\to p$. The definition says how a sequence of <em>random</em> quantities can approach a fixed number.</p>
+
+  <div class="box defn"><span class="label">Convergence in probability (slide 7)</span>
+    <p>A sequence of random variables $Y_1, Y_2, \dots$ <strong>converges in probability</strong> to a number $c$, written $Y_n \xrightarrow{P} c$, if for <strong>any</strong> $\epsilon &gt; 0$,
+    $$ \lim_{n\to\infty} P\big(|Y_n - c|\ge\epsilon\big) = 0. $$
+    $\epsilon$ is a tolerance. For every tolerance, however tiny, the chance of missing $c$ by more than it eventually vanishes. The lecturer underlined "any": a sequence that works for $\epsilon = 0.1$ but not for $\epsilon = 0.001$ doesn't converge.</p>
+  </div>
+
+  <div class="box key"><span class="label">Weak law of large numbers (slide 7)</span>
+    <p>If $X_1, X_2, \dots$ are i.i.d. with $\E X_1 = \mu$ and $V(X_1) = \sigma^2 &lt; \infty$ (and so $|\mu| &lt; \infty$, as the handwritten note adds), then
+    $$ \bar X_n \xrightarrow{P} \mu. $$</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof (slide 9, handwritten)</span>
+    <p>Three lines, each with its reason, as the lecturer wrote them:</p>
+    <ol>
+      <li>$\E\bar X_n = \mu$, by linearity of $\E$.</li>
+      <li>$V(\bar X_n) = \dfrac{\sigma^2}{n}$, by the variance of a linear function plus independence.</li>
+      <li>Chebyshev applied to $Y = \bar X_n$ with $t = \epsilon$:
+      $$ P\big(|\bar X_n - \mu|\ge \epsilon\big)\le \frac{\sigma^2}{n\epsilon^2}. $$</li>
+    </ol>
+    <p>For fixed $\epsilon$ the right side goes to 0 as $n\to\infty$, and a probability can't be negative, so the left side goes to 0 too. That is the definition of $\bar X_n\xrightarrow{P}\mu$. ∎</p>
+  </div>
+
+  <p>The proof gives more than the theorem. The bound $\frac{\sigma^2}{n\epsilon^2}$ answers the slide's "how fast does $\bar X_n$ approach $\mu$?": the error probability is at most of order $1/n$. That bound is what HO10 Q5 uses below.</p>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: running averages of coin tosses, with an $\epsilon$-band</div>
+    <svg id="wlSvg" viewBox="0 0 640 300" role="img" aria-label="Twenty running-average paths of coin tosses converging toward p, with a shaded band of width epsilon around p."></svg>
+    <div class="controls">
+      <label>p <input type="range" id="wlP" min="0.05" max="0.95" step="0.05" value="0.3"><span class="val" id="wlPv"></span></label>
+      <label>ε <input type="range" id="wlE" min="0.01" max="0.15" step="0.01" value="0.05"><span class="val" id="wlEv"></span></label>
+      <button class="btn primary" id="wlGo">New tosses</button>
+    </div>
+    <div class="caption" id="wlOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Twenty independent sequences of tosses, each plotted as $\hat p$ after $n$ tosses ($n$ up to 1,000). The shaded band is $p\pm\epsilon$. The readout counts how many of the 20 paths are outside the band at $n = 100$ and at $n = 1000$, next to the Chebyshev bound $\frac{p(1-p)}{n\epsilon^2}$. What to notice: early on the paths swing wildly; later they're squeezed into the band. Shrink $\epsilon$ to 0.01 and the band is too narrow for 1,000 tosses: the law is about the limit, and a tighter tolerance needs a larger $n$. Push $p$ toward 0.05 and the paths settle faster, because $p(1-p)$ is smaller.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO10 Q6 (slide 10)</span>A minimum converging in probability</div>
+    <div class="g-body"><p>$X_1, X_2, \dots$ are i.i.d. $U(0,1)$. Let $Y_n = \min(X_1,\dots,X_n)$. Show $Y_n\xrightarrow{P} 0$.</p></div>
+    <details class="step"><summary>Step 1: What's being asked?</summary><div><p>By the definition, show that for every $\epsilon&gt;0$, $P(|Y_n - 0|\ge\epsilon)\to0$. Since $Y_n \ge 0$, $|Y_n - 0| = Y_n$. This isn't an average, so the WLLN doesn't apply; go back to the definition.</p></div></details>
+    <details class="step"><summary>Step 2: The tail of a minimum</summary><div><p>Fix $\epsilon\in(0,1)$. The minimum exceeds $\epsilon$ exactly when <em>every</em> $X_i$ does. By independence (the slide's annotation "by indep."),
+    $$ P(Y_n &gt; \epsilon) = P(X_1&gt;\epsilon)\cdots P(X_n&gt;\epsilon) = (1-\epsilon)^n. $$
+    ($Y_n$ is continuous, so $P(Y_n\ge\epsilon) = P(Y_n &gt;\epsilon)$.) For $\epsilon\ge1$ the probability is already 0.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$0 &lt; 1-\epsilon &lt; 1$, so $(1-\epsilon)^n\to 0$. Hence $Y_n\xrightarrow{P}0$. For a feel of the speed: with $\epsilon = 0.05$ and $n = 100$, $(0.95)^{100}\approx 0.0059$. This is the same "max/min via the CDF" move as <a href="continuous-conditioning.html">chapter 18</a>, applied to a limit.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO10 Q5 (slide 14)</span>Polling with Chebyshev</div>
+    <div class="g-body"><p>$p$ is the fraction of voters supporting a candidate. We interview $n$ randomly selected voters; $M_n$ is the fraction of them supporting the candidate.<br>
+    (a) $n = 100$. Show the probability that our estimate is off by more than 0.1 is at most 0.25.<br>
+    (b) How many voters should we sample so that, with probability at least 0.95, $M_n$ is within 0.01 of $p$?</p></div>
+    <details class="step"><summary>Step 1: Set up as a sample mean</summary><div><p>Let $X_i = 1$ if voter $i$ supports the candidate, else 0. Then $X_i \overset{iid}{\sim}\text{Bernoulli}(p)$ and $M_n = \bar X_n$. So $\E M_n = p$ and $V(M_n) = \frac{p(1-p)}{n}$.</p></div></details>
+    <details class="step"><summary>Step 2: Deal with the unknown p</summary><div><p>The variance involves $p$, which we don't know. But $p(1-p)\le\frac14$ for every $p\in[0,1]$: it's a downward parabola with maximum $\frac14$ at $p = \frac12$. The slide marks this with a squiggle under $p(1-p)$. Using $\frac14$ gives a bound that holds whatever $p$ is.</p></div></details>
+    <details class="step"><summary>Step 3: Part (a)</summary><div><p>Chebyshev with $n = 100$, $t = 0.1$:
+    $$ P(|M_n - p|\ge0.1)\le \frac{\frac1{100}p(1-p)}{(0.1)^2} = p(1-p) \le\frac14. $$</p></div></details>
+    <details class="step"><summary>Step 4: Part (b)</summary><div><p>We need $P(|M_n-p|\ge0.01)\le0.05$. Chebyshev gives
+    $$ P(|M_n-p|\ge0.01)\le\frac{\frac1n p(1-p)}{(0.01)^2}\le \frac{10000}{n}\cdot\frac14. $$
+    It's enough to make the right side $\le 0.05$: $\frac{2500}{n}\le0.05$, so $n\ge 50{,}000$.</p></div></details>
+    <details class="step"><summary>Answer and takeaway</summary><div><p>(a) $\le \frac14$. (b) $n\ge50{,}000$ voters guarantees it. "Guarantees" is the point: this works for every $p$ and every sample size, but 50,000 is a lot. The slide ends with "exercise: do this with CLT!", which is HO10 Q13 in section 7. The CLT answer is under a fifth of this.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="clt">5. The central limit theorem</h2>
+
+  <p><strong>Motivation.</strong> Chebyshev tells us $\bar X_n$ is <em>probably</em> within a few $\sigma/\sqrt n$ of $\mu$, but not <em>how</em> it's distributed around $\mu$. The CLT answers that, and the answer is remarkable: whatever the distribution of each $X_i$ (coin tosses, waiting times, die rolls), the average is approximately normal.</p>
+
+  <p>To see a shape we have to zoom in. $\bar X_n$ itself collapses onto $\mu$ (that's the WLLN), so we standardize it, subtracting its mean and dividing by its standard deviation:
+  $$ Z_n = \frac{\bar X_n - \mu}{\sigma/\sqrt n}, \qquad \E Z_n = 0,\quad V(Z_n) = 1. $$
+  (The 0 and 1 are the lecturer's handwritten blanks on slide 15.) $Z_n$ measures the error of the average in units of its own standard deviation.</p>
+
+  <div class="box key"><span class="label">Central limit theorem (slide 15)</span>
+    <p>If $X_1, X_2,\dots$ are i.i.d. with finite mean $\mu$ and finite variance $\sigma^2$, then for every $x\in\R$,
+    $$ P(Z_n\le x)\to\Phi(x)\qquad\text{as } n\to\infty. $$
+    This is <strong>convergence in distribution</strong>, written $Z_n\xrightarrow{d}N(0,1)$. If $F_n$ is the CDF of $Z_n$, it means $F_n(x)\to\Phi(x)$ at each $x$ (lecture 35's wording).</p>
+  </div>
+
+  <div class="box intuition"><span class="label">Intuition</span>
+    <p>Each $X_i$ nudges the sum a little, up or down, independently. When many small independent nudges add up, the details of any one nudge wash out; only the mean and variance survive. The bell curve is what's left. Galton's board on <a href="binomial.html">chapter 5</a> shows this for coin flips: each ball's position is a sum of left/right bounces.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Two kinds of convergence: don't mix them up</span>
+    <p>WLLN: $\bar X_n\xrightarrow{P}\mu$, a random quantity approaching a <strong>number</strong>. CLT: $Z_n\xrightarrow{d}N(0,1)$, a random quantity's <strong>distribution</strong> approaching a distribution. $Z_n$ never settles down to a number; it keeps fluctuating with variance 1. Only its CDF converges.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 4: the CLT in action. Histogram of $Z_n$ against $N(0,1)$</div>
+    <svg id="clSvg" viewBox="0 0 640 310" role="img" aria-label="Histogram of 6,000 simulated standardized sample means, with the standard normal density drawn over it."></svg>
+    <div class="controls">
+      <label>Each X<sub>i</sub> ~
+        <select id="clD">
+          <option value="unif">Unif(0, 1)</option>
+          <option value="die">fair die</option>
+          <option value="exp" selected>Exp(1) (skewed)</option>
+          <option value="b10">Bernoulli(0.1)</option>
+          <option value="b02">Bernoulli(0.02) (very skewed)</option>
+        </select></label>
+      <label>n <input type="range" id="clN" min="1" max="200" step="1" value="5"><span class="val" id="clNv"></span></label>
+      <button class="btn" id="clGo">Resample</button>
+    </div>
+    <div class="caption" id="clOut" style="font-family:var(--mono)"></div>
+    <div class="caption">6,000 simulated values of $Z_n = (\bar X_n-\mu)/(\sigma/\sqrt n)$, as a density histogram, with the $N(0,1)$ curve on top. The readout compares the simulated $P(Z_n\le1)$ with $\Phi(1)\approx0.8413$. What to notice: at $n = 1$ the histogram is just the shape of one $X_i$ (standardized). For Unif(0, 1) it already looks normal by $n\approx 5$. For Exp(1) it's still visibly skewed at $n = 5$ and close by $n = 30$. For Bernoulli(0.02) at $n = 30$ there are only a few possible values and most of the mass is at one spike. The rule of thumb $n\ge30$ is a rule of thumb, and very skewed variables need more.</div>
+  </div>
+
+  <div class="box defn"><span class="label">Rules of thumb (slide 17)</span>
+    <ul>
+      <li>Use the CLT when $n\ge30$.</li>
+      <li>If $\sigma^2$ is unknown, plug in the sample variance (handwritten on the slide)
+      $$ \hat\sigma^2 = \frac{1}{n-1}\sum_{i=1}^n(X_i - \bar X_n)^2. $$
+      The $n-1$ is the same unbiasedness correction as $S^2$ in <a href="covariance.html">chapter 19</a>.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">Which statement does the CLT actually make?</div>
+    <button class="opt">Each $X_i$ is approximately normal when $n$ is large</button>
+    <button class="opt">$\bar X_n$ converges to a $N(0,1)$ random variable</button>
+    <button class="opt">$P(\bar X_n = \mu)\to 1$</button>
+    <button class="opt">$P\big(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le x\big)\to\Phi(x)$ for every $x$</button>
+    <div class="why"><strong>Why:</strong> The CLT is about the CDF of the <em>standardized</em> average. Option A is wrong: the $X_i$ keep their own distribution; only the average becomes normal. Option B forgets the standardization: $\bar X_n$ itself collapses to $\mu$. Option C is false for any continuous $X_i$ ($P(\bar X_n=\mu) = 0$ for every $n$) and isn't what the WLLN says either.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recipe">6. Using the CLT: the recipe and HO10 Q9</h2>
+
+  <div class="box key"><span class="label">General recipe (slide 19, repeated on lecture 35 slide 4)</span>
+    <ol>
+      <li><strong>Check conditions:</strong> $n\ge30$? i.i.d.?</li>
+      <li>Write the probability of an inequality involving $\bar X_n$. (If the question is about a sum $S_n$, divide by $n$: $S_n\ge s \iff \bar X_n\ge s/n$.)</li>
+      <li>Transform $\bar X_n$ to $\dfrac{\bar X_n-\mu}{\sigma/\sqrt n}$, and apply the same transform to the other side of the inequality.</li>
+      <li>Use the CLT to write the corresponding normal CDF evaluation.</li>
+    </ol>
+    <p><strong>Watch out:</strong> ① $\sigma^2$ or $\sigma$ (divide by $\sigma$, not $\sigma^2$); ② the direction of the inequality and which side of $\Phi$ you need ($P(Z\ge z) = 1-\Phi(z)$); ③ two-sided ($|\bar X_n-\mu|\ge\epsilon$, giving $2\Phi(-\cdot)$) versus one-sided.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO10 Q9 (slide 16)</span>A sum of 100 uniforms</div>
+    <div class="g-body"><p>$X_1,\dots,X_{100}$ are i.i.d. $\text{Unif}(5, 50)$. Approximate $P(X_1+\cdots+X_{100}\ge 3000)$.</p></div>
+    <details class="step"><summary>Step 0: Conditions and parameters</summary><div><p>$n = 100\ge30$, i.i.d. ✓. For $\text{Unif}(a, b)$: $\mu = \frac{a+b}2 = 27.5$ and $\sigma^2 = \frac{(b-a)^2}{12} = \frac{45^2}{12} = 168.75$, so $\sigma\approx12.99$.</p></div></details>
+    <details class="step"><summary>Step 1: Rewrite with $\bar X_n$</summary><div><p>$X_1 + \cdots + X_{100} = n\bar X_n = 100\bar X_n$, so the event is $\bar X_n\ge 30$.</p></div></details>
+    <details class="step"><summary>Step 2: Standardize both sides</summary><div><p>
+    $$ P(\bar X_n\ge30) = P\Big(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\ge\frac{30-27.5}{12.99/\sqrt{100}}\Big) = P(Z_n \ge 1.925). $$</p></div></details>
+    <details class="step"><summary>Step 3: CLT and the answer</summary><div><p>It's a "$\ge$", so use the upper tail:
+    $$ P(Z_n\ge1.925)\approx 1-\Phi\Big(\frac{30-27.5}{\sqrt{45^2/12}\,/\sqrt{100}}\Big) = 1-\Phi(1.925)\approx 0.0271. $$
+    A simulation of 200,000 such sums gives 0.0273, so the approximation is very good here. Uniforms are symmetric, so the CLT kicks in fast.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">New problem</span>Average waiting time</div>
+    <div class="g-body"><p>Service times are i.i.d. exponential with mean 2 minutes. Over 50 customers, approximate the probability that the average service time exceeds 2.5 minutes. Then compare with what Chebyshev guarantees for $P(|\bar X_{50} - 2|\ge0.5)$.</p></div>
+    <details class="step"><summary>Step 0: Parameters</summary><div><p>An exponential with mean 2 has $\sigma = 2$ (for the exponential, the standard deviation equals the mean). $n = 50\ge30$, i.i.d. ✓.</p></div></details>
+    <details class="step"><summary>Step 1–3: Standardize, apply the CLT</summary><div><p>
+    $$ P(\bar X_{50}&gt;2.5) = P\Big(Z_{50}&gt;\frac{2.5-2}{2/\sqrt{50}}\Big) = P(Z_{50}&gt;1.768)\approx1-\Phi(1.768)\approx0.0385. $$</p></div></details>
+    <details class="step"><summary>Chebyshev comparison</summary><div><p>$P(|\bar X_{50}-2|\ge0.5)\le\dfrac{\sigma^2/n}{0.5^2} = \dfrac{4/50}{0.25} = 0.32$. That's a two-sided bound on a larger event, and it's still more than eight times the one-sided CLT estimate. Watch-out ③ matters: don't compare a one-sided CLT answer with a two-sided bound without saying so.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">New problem</span>Sum of 100 dice</div>
+    <div class="g-body"><p>Roll a fair die 100 times. Approximate $P(\text{total}\ge370)$.</p></div>
+    <details class="step"><summary>Step 0: Parameters</summary><div><p>One fair die: $\mu = 3.5$, $\sigma^2 = \frac{35}{12}$ (from the discrete uniform in <a href="known-expectations.html">chapter 11</a>). So the sum has mean $350$ and variance $100\cdot\frac{35}{12}\approx291.7$, standard deviation $\approx17.08$.</p></div></details>
+    <details class="step"><summary>Steps 1–3</summary><div><p>Total $\ge370\iff\bar X_{100}\ge3.7$.
+    $$ P\Big(Z\ge\frac{3.7-3.5}{\sqrt{35/12}/10}\Big) = P(Z\ge1.171)\approx1-\Phi(1.171)\approx0.121. $$
+    Standardizing the sum directly gives the same $z$: $(370-350)/17.08 = 1.171$. Use whichever you find cleaner, but stay consistent: the mean and SD must belong to the same quantity.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="cheb-vs-clt">7. Chebyshev vs CLT: HO10 Q13</h2>
+
+  <p>This is lecture 35's problem P4. HO10 Q13 says: "Use the CLT to approximately solve Q5. What do you notice?" Q5 is the polling problem from section 4.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO10 Q13 · lecture 35 P4</span>Redo the polling problem with the CLT</div>
+    <div class="g-body"><p>As in Q5: $X_i\overset{iid}{\sim}\text{Bern}(p)$, $M_n = \bar X_n$, and $\sigma = \sqrt{p(1-p)}\le\frac12$.<br>
+    (a) $n = 100$: approximate $P(|M_n-p|\ge0.1)$. (b) Find $n$ so that $P(|M_n-p|\ge0.01)\le0.05$.</p></div>
+    <details class="step"><summary>Step 1: Part (a), standardize</summary><div><p>Two-sided, so watch-out ③ applies. Divide both sides by $\sigma/\sqrt n$:
+    $$ P(|\bar X_n-p|\ge0.1) = P\Big(\frac{|\bar X_n-p|}{\sigma/\sqrt n}\ge\frac{0.1}{\sigma/\sqrt n}\Big)\approx2\Phi\Big(-\frac{0.1}{\sigma/10}\Big) = 2\Phi\Big(-\frac1\sigma\Big). $$</p></div></details>
+    <details class="step"><summary>Step 2: Part (a), remove the unknown $\sigma$</summary><div><p>$\sigma\le\frac12$ means $\frac1\sigma\ge2$, so $-\frac1\sigma\le-2$. $\Phi$ is increasing, so $2\Phi(-\frac1\sigma)\le2\Phi(-2)\approx0.0456$ (the slide's highlighted answer; more precisely 0.0455). Chebyshev only promised $\le0.25$.</p></div></details>
+    <details class="step"><summary>Step 3: Part (b), the chain of equivalences (lecture 35 slide 13)</summary><div><p>
+    $$ P(|\bar X_n-p|\ge0.01)\le0.05 \iff P\Big(\frac{|\bar X_n-p|}{\sigma/\sqrt n}\ge\frac{0.01}{\sigma/\sqrt n}\Big)\le0.05 $$
+    $$ \overset{\text{CLT}}{\iff}\ 2\Phi\Big(-\frac{0.01}{\sigma/\sqrt n}\Big)\le0.05\iff \Phi\Big(\frac{0.01}{\sigma/\sqrt n}\Big)\ge0.975\iff\frac{0.01}{\sigma/\sqrt n}\ge\Phi^{-1}(0.975)\approx1.96. $$
+    The middle step splits 0.05 equally between two tails (0.025 each) and uses $\Phi(-z) = 1-\Phi(z)$.</p></div></details>
+    <details class="step"><summary>Step 4: Part (b), solve for n</summary><div><p>Rearranging: $\sqrt n\ge\frac{1.96\,\sigma}{0.01}$. Use $\sigma\le\frac12$: it's sufficient to have $\sqrt n\ge 1.96\times50 = 98$, so
+    $$ n\ge 98^2 = 9604. $$</p></div></details>
+    <details class="step"><summary>What do you notice?</summary><div><p>
+    <table class="tight">
+      <tr><th></th><th>Chebyshev (Q5)</th><th>CLT (Q13)</th></tr>
+      <tr><td>(a) $P(|M_{100}-p|\ge0.1)$</td><td>$\le0.25$</td><td>$\lesssim0.0455$</td></tr>
+      <tr><td>(b) sample size</td><td>$n\ge50{,}000$</td><td>$n\ge9{,}604$</td></tr>
+    </table>
+    The CLT needs about a fifth of the sample. Chebyshev is a guarantee for every distribution with that variance, so it's conservative. The CLT uses the (approximate) normal shape, so it's sharper, but it's an approximation that relies on $n$ being large. 9,604 is the familiar "about 10,000 people for a ±1% poll".</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 5: sample size needed, Chebyshev vs CLT</div>
+    <svg id="ssSvg" viewBox="0 0 640 200" role="img" aria-label="Two horizontal bars comparing the sample size Chebyshev requires with the sample size the CLT requires."></svg>
+    <div class="controls">
+      <label>margin ε <input type="range" id="ssE" min="0.005" max="0.1" step="0.005" value="0.01"><span class="val" id="ssEv"></span></label>
+      <label>confidence 1−δ <input type="range" id="ssC" min="0.8" max="0.99" step="0.01" value="0.95"><span class="val" id="ssCv"></span></label>
+    </div>
+    <div class="caption" id="ssOut" style="font-family:var(--mono)"></div>
+    <div class="caption">For a poll with worst case $\sigma = \frac12$: Chebyshev needs $n\ge\frac{1}{4\delta\epsilon^2}$, and the CLT needs $n\ge\big(\frac{z}{2\epsilon}\big)^2$ with $z = \Phi^{-1}(1-\delta/2)$. Both are proportional to $1/\epsilon^2$: halving the margin quadruples the sample. What to notice: the ratio between them depends only on the confidence level, and it grows as you ask for more confidence. At 95% it's about 5.2; at 99% it's about 15.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="mistakes">8. Where people go wrong</h2>
+
+  <div class="box warn"><span class="label">Common mistakes</span>
+    <ul>
+      <li><strong>Using Markov on a variable that can be negative.</strong> Check $\operatorname{ran}(Y)\subseteq[0,\infty)$ first.</li>
+      <li><strong>$\sigma$ vs $\sigma^2$.</strong> Chebyshev's numerator is the variance; the CLT divides by the standard deviation $\sigma/\sqrt n$. Mixing these is watch-out ①.</li>
+      <li><strong>Forgetting the $\sqrt n$.</strong> The CLT standardizes $\bar X_n$ by $\sigma/\sqrt n$, not $\sigma$. If you're working with the sum, use mean $n\mu$ and SD $\sigma\sqrt n$.</li>
+      <li><strong>Wrong tail.</strong> $P(Z\ge z) = 1-\Phi(z)$; $P(|Z|\ge z) = 2\Phi(-z)$. Draw the bell and shade before you write $\Phi$.</li>
+      <li><strong>Calling the CLT answer exact or Chebyshev's an estimate.</strong> Chebyshev gives a guaranteed bound ($\le$). The CLT gives an approximation ($\approx$). On the final, use the right symbol and name the tool, as lecture 35 asks.</li>
+      <li><strong>Skipping the conditions.</strong> Say "i.i.d., $n\ge30$" before using the CLT, and "finite variance" before Chebyshev or the WLLN.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$X_1,\dots,X_{36}$ are i.i.d. with mean 5 and variance 9. Using the CLT, $P(\bar X_{36} &gt; 6)\approx$</div>
+    <button class="opt">$1-\Phi(1/9)$</button>
+    <button class="opt">$1-\Phi(1/3)$</button>
+    <button class="opt">$1-\Phi(2)$</button>
+    <button class="opt">$\Phi(2)$</button>
+    <div class="why"><strong>Why:</strong> $\sigma/\sqrt n = 3/6 = 0.5$, so $z = (6-5)/0.5 = 2$ and the upper tail is $1-\Phi(2)\approx0.0228$. Option A divides by $\sigma^2$ and forgets $\sqrt n$. Option B divides by $\sigma$ and forgets $\sqrt n$. Option D is the wrong tail.</div>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">For which of these is the CLT approximation <em>least</em> trustworthy?</div>
+    <button class="opt">$n = 30$ tosses of a coin with $P(H) = 0.01$</button>
+    <button class="opt">$n = 30$ draws from Unif(0, 1)</button>
+    <button class="opt">$n = 200$ rolls of a fair die</button>
+    <button class="opt">$n = 100$ draws from Exp(1)</button>
+    <div class="why"><strong>Why:</strong> With $p = 0.01$ and 30 tosses, the expected number of heads is 0.3; the count is 0 about 74% of the time. The distribution of $\bar X_n$ is a few lopsided spikes, nothing like a bell. Figure 4 with Bernoulli(0.02) shows this. The rule of thumb $n\ge30$ assumes the $X_i$ aren't wildly skewed.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">9. Recap and exam checklist</h2>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Tool</th><th>Statement</th><th>Needs</th><th>Gives</th></tr>
+    <tr><td>Markov</td><td>$P(Y\ge t)\le\E Y/t$</td><td>$Y\ge0$, $t&gt;0$</td><td>upper bound</td></tr>
+    <tr><td>Chebyshev</td><td>$P(|Y-\E Y|\ge t)\le V(Y)/t^2$</td><td>finite variance</td><td>upper bound</td></tr>
+    <tr><td>WLLN</td><td>$\bar X_n\xrightarrow{P}\mu$, with $P(|\bar X_n-\mu|\ge\epsilon)\le\frac{\sigma^2}{n\epsilon^2}$</td><td>i.i.d., $\sigma^2&lt;\infty$</td><td>convergence + bound</td></tr>
+    <tr><td>CLT</td><td>$P\big(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le x\big)\to\Phi(x)$</td><td>i.i.d., $\sigma^2&lt;\infty$; use for $n\ge30$</td><td>approximate value</td></tr>
+  </table></div>
+
+  <div class="box key"><span class="label">Checklist</span>
+    <ul>
+      <li>Write $\E\bar X_n = \mu$ and $V(\bar X_n) = \sigma^2/n$ with reasons (linearity; independence).</li>
+      <li>For a bound, use Chebyshev; for an approximate probability or sample size, use the CLT. If the question says "show … is no larger than", it wants Chebyshev.</li>
+      <li>Unknown Bernoulli $p$: use $p(1-p)\le\frac14$.</li>
+      <li>Follow the four-step recipe, and check the three watch-outs before writing the final $\Phi$.</li>
+      <li>Practice: HO10 Q1, Q2 and Q10–Q12 from your handout; the <a href="final-review.html">lecture 35 review</a>; and the formula sheet's <a href="cheatsheet.html#limit-theorems">limit-theorem rows</a>.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function erf(x) {
+    const s = Math.sign(x); x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+  function PhiInv(p) { let lo = -10, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  const phi = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  // generic axes
+  function axes(svg, x0, x1, y0, y1, box, xt, yt, xl, yl) {
+    const [L, T, W, H] = box;
+    const sx = v => L + (v - x0) / (x1 - x0) * W, sy = v => T + H - (v - y0) / (y1 - y0) * H;
+    el("line", { x1: L, y1: T + H, x2: L + W, y2: T + H, stroke: "var(--line-2)" }, svg);
+    el("line", { x1: L, y1: T, x2: L, y2: T + H, stroke: "var(--line-2)" }, svg);
+    xt.forEach(v => { el("line", { x1: sx(v), y1: T + H, x2: sx(v), y2: T + H + 4, stroke: "var(--line-2)" }, svg); el("text", { x: sx(v), y: T + H + 17, "text-anchor": "middle", "font-size": 11, fill: "var(--ink-mute)" }, svg, String(v)); });
+    yt.forEach(v => { el("line", { x1: L - 4, y1: sy(v), x2: L, y2: sy(v), stroke: "var(--line-2)" }, svg); el("text", { x: L - 7, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink-mute)" }, svg, String(v)); });
+    if (xl) el("text", { x: L + W, y: T + H + 32, "text-anchor": "end", "font-size": 12, fill: "var(--ink-soft)" }, svg, xl);
+    if (yl) el("text", { x: L, y: T - 8, "font-size": 12, fill: "var(--ink-soft)" }, svg, yl);
+    return { sx, sy };
+  }
+  function pathOf(pts, sx, sy) { return pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1)).join(" "); }
+  function legend(svg, x, y, items) {
+    items.forEach((it, i) => {
+      el("line", { x1: x, y1: y + i * 17, x2: x + 22, y2: y + i * 17, stroke: it.c, "stroke-width": 2.2, "stroke-dasharray": it.d || "" }, svg);
+      el("text", { x: x + 28, y: y + i * 17 + 4, "font-size": 11.5, fill: "var(--ink-soft)" }, svg, it.t);
+    });
+  }
+
+  /* ===== Figure 1: Markov ===== */
+  const mkSvg = document.getElementById("mkSvg"), mkD = document.getElementById("mkD"), mkT = document.getElementById("mkT");
+  const TAIL = {
+    exp: t => Math.exp(-t),
+    unif: t => Math.max(0, 1 - t / 2),
+    two: t => (t <= 0 ? 1 : t <= 4 ? 0.25 : 0),
+  };
+  function drawMk() {
+    mkSvg.innerHTML = "";
+    const t = +mkT.value, f = TAIL[mkD.value];
+    document.getElementById("mkTv").textContent = t.toFixed(2);
+    const A = axes(mkSvg, 0, 5, 0, 1, [55, 25, 560, 225], [0, 1, 2, 3, 4, 5], [0, 0.25, 0.5, 0.75, 1], "t", "probability");
+    const ex = [], bd = [];
+    for (let i = 0; i <= 500; i++) { const x = 0.001 + i * 0.01; ex.push([x, f(x)]); bd.push([Math.max(x, 0.2), Math.min(1, 1 / Math.max(x, 0.2))]); }
+    if (mkD.value === "two") { ex.length = 0; ex.push([0, 0.25], [4, 0.25], [4, 0], [5, 0]); }
+    el("path", { d: pathOf(bd, A.sx, A.sy), fill: "none", stroke: "var(--rose)", "stroke-width": 2, "stroke-dasharray": "6 4" }, mkSvg);
+    el("path", { d: pathOf(ex, A.sx, A.sy), fill: "none", stroke: "var(--accent)", "stroke-width": 2.4 }, mkSvg);
+    el("line", { x1: A.sx(t), y1: A.sy(0), x2: A.sx(t), y2: A.sy(1), stroke: "var(--ink-mute)", "stroke-dasharray": "2 3" }, mkSvg);
+    const tv = mkD.value === "two" ? (t <= 4 ? 0.25 : 0) : f(t), bv = Math.min(1, 1 / t);
+    el("circle", { cx: A.sx(t), cy: A.sy(tv), r: 5, fill: "var(--accent)" }, mkSvg);
+    el("circle", { cx: A.sx(t), cy: A.sy(bv), r: 5, fill: "var(--rose)" }, mkSvg);
+    legend(mkSvg, 420, 40, [{ c: "var(--accent)", t: "exact P(Y ≥ t)" }, { c: "var(--rose)", t: "Markov: E Y / t", d: "6 4" }]);
+    document.getElementById("mkOut").textContent =
+      `t = ${t.toFixed(2)}:  exact P(Y ≥ t) = ${tv.toFixed(4)}   Markov bound = ${bv >= 1 ? "≥ 1 (useless)" : bv.toFixed(4)}` +
+      (tv > 0 && bv < 1 ? `   ratio = ${(bv / tv).toFixed(1)}×` : "");
+  }
+  mkD.addEventListener("change", drawMk); mkT.addEventListener("input", drawMk); drawMk();
+
+  /* ===== Figure 2: Chebyshev ===== */
+  const chSvg = document.getElementById("chSvg"), chK = document.getElementById("chK");
+  const CH = {
+    norm: k => 2 * Phi(-k),
+    unif: k => Math.max(0, 1 - k / Math.sqrt(3)),
+    exp: k => Math.exp(-(1 + k)) + (k < 1 ? 1 - Math.exp(-(1 - k)) : 0),
+  };
+  function drawCh() {
+    chSvg.innerHTML = "";
+    const k = +chK.value; document.getElementById("chKv").textContent = k.toFixed(2);
+    const A = axes(chSvg, 0.5, 4, 0, 1, [55, 25, 560, 215], [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4], [0, 0.25, 0.5, 0.75, 1], "k (standard deviations)", "P(|Y − EY| ≥ kσ)");
+    const series = [["norm", "var(--accent)", "Normal"], ["unif", "var(--gold)", "Uniform"], ["exp", "var(--accent-2)", "Exponential"]];
+    const bd = []; for (let i = 0; i <= 350; i++) { const x = 0.5 + i * 0.01; bd.push([x, Math.min(1, 1 / (x * x))]); }
+    el("path", { d: pathOf(bd, A.sx, A.sy), fill: "none", stroke: "var(--rose)", "stroke-width": 2, "stroke-dasharray": "6 4" }, chSvg);
+    series.forEach(([key, c]) => { const pts = []; for (let i = 0; i <= 350; i++) { const x = 0.5 + i * 0.01; pts.push([x, CH[key](x)]); } el("path", { d: pathOf(pts, A.sx, A.sy), fill: "none", stroke: c, "stroke-width": 2.2 }, chSvg); el("circle", { cx: A.sx(k), cy: A.sy(CH[key](k)), r: 4.5, fill: c }, chSvg); });
+    el("line", { x1: A.sx(k), y1: A.sy(0), x2: A.sx(k), y2: A.sy(1), stroke: "var(--ink-mute)", "stroke-dasharray": "2 3" }, chSvg);
+    legend(chSvg, 440, 40, [{ c: "var(--rose)", t: "Chebyshev 1/k²", d: "6 4" }].concat(series.map(s => ({ c: s[1], t: s[2] }))));
+    const b = Math.min(1, 1 / (k * k));
+    document.getElementById("chOut").textContent = `k = ${k.toFixed(2)}:  bound ${b.toFixed(4)} | normal ${CH.norm(k).toFixed(4)} | uniform ${CH.unif(k).toFixed(4)} | exponential ${CH.exp(k).toFixed(4)}`;
+  }
+  chK.addEventListener("input", drawCh); drawCh();
+
+  /* ===== Figure 3: WLLN paths ===== */
+  const wlSvg = document.getElementById("wlSvg"), wlP = document.getElementById("wlP"), wlE = document.getElementById("wlE");
+  let wlSeed = 7, wlPaths = null, wlKey = "";
+  const NMAX = 1000, NP = 20;
+  function simPaths() {
+    const p = +wlP.value, r = rng(wlSeed);
+    wlPaths = [];
+    for (let j = 0; j < NP; j++) { let s = 0; const a = new Float64Array(NMAX); for (let n = 1; n <= NMAX; n++) { s += r() < p ? 1 : 0; a[n - 1] = s / n; } wlPaths.push(a); }
+    wlKey = p + ":" + wlSeed;
+  }
+  function drawWl() {
+    const p = +wlP.value, e = +wlE.value;
+    document.getElementById("wlPv").textContent = p.toFixed(2); document.getElementById("wlEv").textContent = e.toFixed(2);
+    if (wlKey !== p + ":" + wlSeed) simPaths();
+    wlSvg.innerHTML = "";
+    const A = axes(wlSvg, 0, NMAX, 0, 1, [55, 25, 560, 225], [0, 200, 400, 600, 800, 1000], [0, 0.25, 0.5, 0.75, 1], "number of tosses n", "running fraction of heads");
+    el("rect", { x: A.sx(0), y: A.sy(Math.min(1, p + e)), width: 560, height: A.sy(Math.max(0, p - e)) - A.sy(Math.min(1, p + e)), fill: "var(--accent-2)", "fill-opacity": 0.15 }, wlSvg);
+    el("line", { x1: A.sx(0), y1: A.sy(p), x2: A.sx(NMAX), y2: A.sy(p), stroke: "var(--accent-2)", "stroke-width": 1.5 }, wlSvg);
+    wlPaths.forEach(a => { let d = ""; for (let n = 1; n <= NMAX; n += (n < 50 ? 1 : 4)) d += (n === 1 ? "M" : "L") + A.sx(n).toFixed(1) + "," + A.sy(a[n - 1]).toFixed(1); el("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 1, "stroke-opacity": 0.55 }, wlSvg); });
+    const out = n => wlPaths.filter(a => Math.abs(a[n - 1] - p) >= e).length;
+    const cb = n => Math.min(1, p * (1 - p) / (n * e * e));
+    document.getElementById("wlOut").textContent =
+      `outside p ± ε:  n = 100: ${out(100)}/20 (Chebyshev ≤ ${cb(100).toFixed(3)})   n = 1000: ${out(1000)}/20 (Chebyshev ≤ ${cb(1000).toFixed(3)})`;
+  }
+  wlP.addEventListener("input", drawWl); wlE.addEventListener("input", drawWl);
+  document.getElementById("wlGo").addEventListener("click", () => { wlSeed++; drawWl(); });
+  drawWl();
+
+  /* ===== Figure 4: CLT histogram ===== */
+  const clSvg = document.getElementById("clSvg"), clD = document.getElementById("clD"), clN = document.getElementById("clN");
+  const DIST = {
+    unif: { mu: 0.5, sd: Math.sqrt(1 / 12), draw: r => r() },
+    die: { mu: 3.5, sd: Math.sqrt(35 / 12), draw: r => 1 + Math.floor(r() * 6) },
+    exp: { mu: 1, sd: 1, draw: r => -Math.log(1 - r()) },
+    b10: { mu: 0.1, sd: Math.sqrt(0.09), draw: r => (r() < 0.1 ? 1 : 0) },
+    b02: { mu: 0.02, sd: Math.sqrt(0.02 * 0.98), draw: r => (r() < 0.02 ? 1 : 0) },
+  };
+  let clSeed = 11;
+  function drawCl() {
+    const n = +clN.value, D = DIST[clD.value], r = rng(clSeed * 1000 + n);
+    document.getElementById("clNv").textContent = n;
+    const M = 6000, z = new Float64Array(M);
+    for (let m = 0; m < M; m++) { let s = 0; for (let i = 0; i < n; i++) s += D.draw(r); z[m] = (s / n - D.mu) / (D.sd / Math.sqrt(n)); }
+    clSvg.innerHTML = "";
+    const lo = -4, hi = 4, B = 48, w = (hi - lo) / B, cnt = new Array(B).fill(0);
+    let le1 = 0;
+    for (const v of z) { if (v <= 1 + 1e-9) le1++; const b = Math.floor((v - lo) / w); if (b >= 0 && b < B) cnt[b]++; }
+    const dens = cnt.map(c => c / (M * w)), ymax = Math.max(0.5, Math.min(2.5, Math.max(...dens) * 1.05));
+    const A = axes(clSvg, lo, hi, 0, ymax, [55, 25, 560, 235], [-4, -3, -2, -1, 0, 1, 2, 3, 4], [0, 0.2, 0.4].concat(ymax > 0.9 ? [0.8] : []).concat(ymax > 1.7 ? [1.6] : []), "z", "density");
+    dens.forEach((d, b) => { const x = lo + b * w; const h = Math.min(d, ymax); el("rect", { x: A.sx(x) + 0.5, y: A.sy(h), width: A.sx(x + w) - A.sx(x) - 1, height: A.sy(0) - A.sy(h), fill: "var(--accent)", "fill-opacity": 0.45 }, clSvg); });
+    const pts = []; for (let i = 0; i <= 200; i++) { const x = lo + i * (hi - lo) / 200; pts.push([x, phi(x)]); }
+    el("path", { d: pathOf(pts, A.sx, A.sy), fill: "none", stroke: "var(--rose)", "stroke-width": 2.4 }, clSvg);
+    legend(clSvg, 460, 40, [{ c: "var(--accent)", t: "simulated Zₙ" }, { c: "var(--rose)", t: "N(0, 1) density" }]);
+    document.getElementById("clOut").textContent = `n = ${n}:  simulated P(Zₙ ≤ 1) = ${(le1 / M).toFixed(4)}   Φ(1) = 0.8413` + (n < 30 ? "   (n < 30: rule of thumb not met)" : "");
+  }
+  clD.addEventListener("change", drawCl); clN.addEventListener("input", drawCl);
+  document.getElementById("clGo").addEventListener("click", () => { clSeed++; drawCl(); });
+  drawCl();
+
+  /* ===== Figure 5: sample sizes ===== */
+  const ssSvg = document.getElementById("ssSvg"), ssE = document.getElementById("ssE"), ssC = document.getElementById("ssC");
+  function drawSs() {
+    const e = +ssE.value, c = +ssC.value, d = 1 - c;
+    document.getElementById("ssEv").textContent = e.toFixed(3); document.getElementById("ssCv").textContent = c.toFixed(2);
+    const nCh = Math.ceil(1 / (4 * d * e * e) - 1e-9), zz = PhiInv(1 - d / 2), nCl = Math.ceil((zz / (2 * e)) ** 2 - 1e-9);
+    ssSvg.innerHTML = "";
+    const L = 120, W = 470, mx = nCh;
+    [[nCh, "Chebyshev", "var(--rose)", 45], [nCl, "CLT", "var(--accent)", 115]].forEach(([n, lab, col, y]) => {
+      el("text", { x: L - 10, y: y + 24, "text-anchor": "end", "font-size": 13, fill: "var(--ink)" }, ssSvg, lab);
+      el("rect", { x: L, y, width: Math.max(2, W * n / mx), height: 36, rx: 5, fill: col, "fill-opacity": 0.75 }, ssSvg);
+      el("text", { x: L + Math.max(2, W * n / mx) + 6, y: y + 24, "font-size": 12.5, fill: "var(--ink-soft)" }, ssSvg, n.toLocaleString());
+    });
+    document.getElementById("ssOut").textContent = `ε = ${e.toFixed(3)}, confidence ${c.toFixed(2)}:  z = ${zz.toFixed(3)}   Chebyshev n ≥ ${nCh.toLocaleString()}   CLT n ≥ ${nCl.toLocaleString()}   ratio ${(nCh / nCl).toFixed(1)}×`;
+  }
+  ssE.addEventListener("input", drawSs); ssC.addEventListener("input", drawSs); drawSs();
+});
+</script>
+</body>
+</html>

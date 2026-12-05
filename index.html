@@ -12,7 +12,7 @@
 
   <div class="eyebrow">36-225 Introduction to Probability · Final exam · Unofficial student guide</div>
   <h1>Final exam study guide</h1>
-  <p class="subtitle">Lectures 12–32, Handouts 3–9 and Homeworks 4–9, rebuilt as twenty-one chapters. Each one puts intuition first, gives full derivations, and has interactive figures and step-by-step guided problems. The new material (joint and continuous distributions, covariance, Markov chains) gets the most depth.</p>
+  <p class="subtitle">Lectures 12–35, Handouts 3–10 and Homeworks 4–9, rebuilt as twenty-two chapters plus a walkthrough of the final review lecture. Each one puts intuition first, gives full derivations, and has interactive figures and step-by-step guided problems. The new material (joint and continuous distributions, covariance, Markov chains) gets the most depth.</p>
 
   <div data-toc></div>
 
@@ -24,13 +24,15 @@
     <ul>
       <li><strong>Part IV, several random variables</strong> (lectures 21–25, Handout 6): joint p.m.f.s, conditional expectation, independence of random variables.</li>
       <li><strong>Part V, continuous random variables</strong> (lectures 25–31, Handouts 7–8): densities and CDFs, the exponential and normal, joint densities over regions, conditioning, covariance.</li>
-      <li><strong>Part VI, Markov chains</strong> (lectures 31–32, Handout 9). The lectures so far stop at periodicity, but Handout 9 already asks about long-run limits and absorption, so chapter 21 covers those as well.</li>
+      <li><strong>Part VI, Markov chains</strong> (lectures 31–34, Handout 9): building chains, classification, periodicity, long-run limits and absorption.</li>
+      <li><strong>Part VII, limit theorems</strong> (lecture 34, Handout 10): Markov and Chebyshev inequalities, the weak law of large numbers, the central limit theorem.</li>
+      <li><strong>Lecture 35</strong> was the final review: five problems covering everything since Exam 2, worked in full on the <a href="final-review.html">final review page</a>.</li>
     </ul>
     <p>Chapters 1–12 are the Exam 2 material, unchanged. Skim them, and redo their handout problems.</p>
   </div>
 
   <div class="box defn"><span class="label">Sources used</span>
-    <p>Lecture slides 12–32 (Jing Lei), including the handwritten annotations, which hold most of the worked solutions; Handouts 3–9; Homeworks 4–9. The handouts and homeworks have no posted solutions, so every answer here was worked out for this guide and checked numerically. Where a lecture solved something, the guide follows its method. The <a href="homework.html">homework map</a> lists every homework problem with the chapter that works it.</p>
+    <p>Lecture slides 12–35 (Jing Lei), including the handwritten annotations, which hold most of the worked solutions; Handouts 3–9; the Handout 10 problems shown on the lecture 34–35 slides; Homeworks 4–9. The handouts and homeworks have no posted solutions, so every answer here was worked out for this guide and checked numerically. Where a lecture solved something, the guide follows its method. The <a href="homework.html">homework map</a> lists every homework problem with the chapter that works it.</p>
   </div>
 
   <!-- ============================================================ -->
@@ -75,8 +77,13 @@
     <a class="card" href="markov-chains.html"><div class="kicker">Chapter 20 · lectures 31–32</div><h3>Markov chains</h3><p>Markov property, transition matrices and diagrams, paths, $P^n$. HO9 Q1–10.</p></a>
     <a class="card" href="markov-long-run.html"><div class="kicker">Chapter 21 · lecture 32 + HO9</div><h3>Classes &amp; long-run behaviour</h3><p>Recurrent/transient, periodicity, stationary distributions, absorption. HO9 Q11–12.</p></a>
   </div>
+  <h3>Part VII: Limit theorems</h3>
+  <div class="grid3">
+    <a class="card" href="limit-theorems.html"><div class="kicker">Chapter 22 · lecture 34 + HO10</div><h3>Markov, Chebyshev, WLLN &amp; CLT</h3><p>Bounds vs approximations, the CLT recipe, polling sample sizes. HO10 Q4–6, Q9, Q13.</p></a>
+  </div>
   <h3>Exam prep</h3>
   <div class="grid3">
+    <a class="card" href="final-review.html"><div class="kicker">Exam prep · lecture 35</div><h3>Final review lecture</h3><p>The lecture's five review problems (joint p.m.f., tower rule, Markov chain, Chebyshev vs CLT, max of uniforms), fully worked.</p></a>
     <a class="card" href="final-practice.html"><div class="kicker">Exam prep</div><h3>Final practice exam</h3><p>New exam-style problems weighted to the post-Exam-2 material, with a timer and self-scoring.</p></a>
     <a class="card" href="homework.html"><div class="kicker">Exam prep</div><h3>Homework map</h3><p>Every HW4–9 problem: the tool it tests and where it's worked.</p></a>
     <a class="card" href="practice.html"><div class="kicker">Review</div><h3>Exam 2 practice</h3><p>13 problems on chapters 1–12, plus the "name that distribution" drill.</p></a>
@@ -123,9 +130,9 @@ document.addEventListener("shellready", () => {
     ["Dec 3", "Ch 21: classification, steady state, absorption (HO9 Q11–12)"],
     ["Dec 4", "Redo HW7–9 cold using the homework map"],
     ["Dec 5", "Cumulative review: ch 1–12 key boxes + Exam 2 practice"],
-    ["Dec 6", "Redo HW4–6 and HO3–5 misses"],
+    ["Dec 6", "Ch 22: Chebyshev, WLLN, CLT (HO10) + lecture 35 review P1–P5"],
     ["Dec 7", "Final practice exam, timed (2 hours)"],
-    ["Dec 8", "Revisit the chapters behind any practice misses"],
+    ["Dec 8", "Revisit practice misses; redo HW4–6 and HO3–5 misses"],
     ["Dec 9", "Formula sheet: write your own from memory, then compare"],
     ["Dec 10", "Light review; exam 5:30–7:30 p.m."],
   ];

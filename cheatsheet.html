@@ -140,7 +140,19 @@
   </table></div>
 
   <!-- ============================================================ -->
-  <h2 id="calculator">9. Check-your-answer calculator</h2>
+  <h2 id="limit-theorems">9. Limit theorems (chapter 22)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><td><a href="limit-theorems.html#markov">Markov</a></td><td>$Y\ge0$, $t&gt;0$: $P(Y\ge t)\le \E Y/t$</td></tr>
+    <tr><td><a href="limit-theorems.html#chebyshev">Chebyshev</a></td><td>$P(|Y-\E Y|\ge t)\le V(Y)/t^2$; equivalently $P(|Y-\E Y|\ge k\sigma)\le1/k^2$</td></tr>
+    <tr><td>Sample mean</td><td>$\bar X_n = \frac1n\sum X_i$: $\E\bar X_n = \mu$, $V(\bar X_n) = \sigma^2/n$ (i.i.d.)</td></tr>
+    <tr><td><a href="limit-theorems.html#wlln">WLLN</a></td><td>$\bar X_n\xrightarrow{P}\mu$: $P(|\bar X_n-\mu|\ge\epsilon)\le\frac{\sigma^2}{n\epsilon^2}\to0$ for every $\epsilon&gt;0$</td></tr>
+    <tr><td><a href="limit-theorems.html#clt">CLT</a></td><td>$P\big(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\le x\big)\to\Phi(x)$; use for $n\ge30$; unknown $\sigma^2$: $\hat\sigma^2 = \frac1{n-1}\sum(X_i-\bar X_n)^2$</td></tr>
+    <tr><td>Two-sided</td><td>$P(|\bar X_n-\mu|\ge\epsilon)\approx2\Phi\big(-\frac{\epsilon\sqrt n}{\sigma}\big)$; $\Phi^{-1}(0.975)\approx1.96$</td></tr>
+    <tr><td>Bernoulli</td><td>$\sigma^2 = p(1-p)\le\frac14$; polls: Chebyshev $n\ge\frac{1}{4\delta\epsilon^2}$, CLT $n\ge\big(\frac{z}{2\epsilon}\big)^2$</td></tr>
+  </table></div>
+
+  <!-- ============================================================ -->
+  <h2 id="calculator">10. Check-your-answer calculator</h2>
 
   <div class="viz">
     <div class="viz-title">Figure 1: distribution calculator</div>

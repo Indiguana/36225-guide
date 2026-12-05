@@ -17,7 +17,7 @@
   <div data-toc></div>
 
   <div class="box warn"><span class="label">Scope</span>
-    <p>Lecture 32 stops after periodicity (slides 8–14). HO9 Q11(c)–(d) and Q12 ask about limits $\lim_n r_{ij}(n)$, stationary distributions and absorption probabilities, so sections 5–7 cover those too. Material that goes past the slides is marked <span class="pill">past the slides</span>. No homework has been posted on Markov chains yet, so the practice here is HO9 plus new problems.</p>
+    <p>Lecture 32 stops after periodicity (slides 8–14). HO9 Q11(c)–(d) and Q12 ask about limits $\lim_n r_{ij}(n)$, stationary distributions and absorption probabilities, so sections 5–7 cover those too. Lecture 34 slides 2–5 later recapped the limit theorem and absorption equations; section 7 includes its "mega state" shortcut. Material that goes past the slides is marked <span class="pill">past the slides</span>. No homework has been posted on Markov chains yet, so the practice here is HO9 plus new problems.</p>
   </div>
 
   <div class="box defn"><span class="label">Notation</span>
@@ -425,6 +425,10 @@
     $$ t_i = 1 + \sum_j p_{ij}t_j. $$
     Here $t_2 = 1 + 0.4t_2 + 0.3t_3$ and $t_3 = 1 + 0.3t_2 + 0.4t_3$. By symmetry $t_2 = t_3 = t$, so $t = 1 + 0.7t$ and $t = 10/3\approx3.33$ steps.</p></div></details>
     <details class="step"><summary>Takeaway</summary><div><p>Absorption probabilities and expected absorption times use the same first-step method. Probabilities have boundary values 1 and 0 and no "+1". Times have boundary value 0 and a "+1" for the step just taken. (This is the law of iterated expectations from chapter 14, conditioning on $X_1$.)</p></div></details>
+  </div>
+
+  <div class="box intuition"><span class="label">Lecture 34's shortcut: lump states into "mega states" (slides 4–5)</span>
+    <p>Lecture 34 recaps this chain and finds $\mu_2 = \mu_3 = \frac{10}{3}$ with the same equations, where $\mu_i = \E(T\mid X_0 = i)$ and $T = \min\{n\ge0 : X_n \text{ absorbed}\}$. It then gives a faster route. Merge $\{2,3\}$ into one state and $\{1,4\}$ into another. From either of 2 or 3, the fly is eaten next step with probability $0.3$ and otherwise stays in $\{2,3\}$ with probability $0.7$. So $T$ counts trials until the first "success" with probability $0.3$: $T\sim\text{Geom}(0.3)$ (handwritten as NB$(1, 0.3)$), and $\E T = \frac1{0.3} = \frac{10}3$. The lumping works because every state in the group has the <em>same</em> probability of leaving it. The slide's exercise, $a_2 = P(\text{end up in }1\mid X_0 = 2)$, is the $\frac23$ from part (a). The same lumping drives P3(d) in the <a href="final-review.html#p3">final review</a>.</p>
   </div>
 
   <h3>Gambler's ruin (HO9 Q8)</h3>
