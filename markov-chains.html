@@ -201,7 +201,7 @@
 
   <div class="guided">
     <div class="g-head"><span class="tag">HO9 Q8</span>Gambler's ruin</div>
-    <div class="g-body"><p>A gambler wins \$1 w.p. $p$ and loses \$1 w.p. $1 - p$ each round, independently. He stops on reaching \$$m$ or \$0. Give the chain.</p></div>
+    <div class="g-body"><p>A gambler wins <span>$</span>1 w.p. $p$ and loses <span>$</span>1 w.p. $1 - p$ each round, independently. He stops on reaching <span>$</span>$m$ or <span>$</span>0. Give the chain.</p></div>
     <details class="step"><summary>Step 1–2: States and matrix</summary><div>
       <p>$X_n$ = fortune after round $n$, so $S = \{0, 1, \dots, m\}$. 0 and $m$ are absorbing. For $0 &lt; i &lt; m$: $p_{i,i+1} = p$ and $p_{i,i-1} = 1 - p$. For $m = 4$:</p>
       $$ P = \begin{array}{c|ccccc} & 0 & 1 & 2 & 3 & 4\\ \hline 0 & 1 & 0 & 0 & 0 & 0\\ 1 & 1-p & 0 & p & 0 & 0\\ 2 & 0 & 1-p & 0 & p & 0\\ 3 & 0 & 0 & 1-p & 0 & p\\ 4 & 0 & 0 & 0 & 0 & 1\end{array} $$
@@ -427,7 +427,7 @@
   </div>
 
   <div class="quiz" data-answer="3">
-    <div class="q">Gambler's ruin with $m = 4$, $p = 0.4$, starting at \$2. What is $P(X_2 = 4\mid X_0 = 2)$?</div>
+    <div class="q">Gambler's ruin with $m = 4$, $p = 0.4$, starting at <span>$</span>2. What is $P(X_2 = 4\mid X_0 = 2)$?</div>
     <button class="opt">$0.4$</button>
     <button class="opt">$0.4^4$</button>
     <button class="opt">$0.4 + 0.4 = 0.8$</button>

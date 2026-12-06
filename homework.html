@@ -10,9 +10,9 @@
 <body data-page="homework">
 <main>
 
-  <div class="eyebrow">Exam prep · Homeworks 4–9</div>
+  <div class="eyebrow">Exam prep · Homeworks 2–9</div>
   <h1>Homework map</h1>
-  <p class="subtitle">Every problem from Homeworks 4–9, with the tool it tests and where this guide works it. Homeworks are the closest thing we have to the instructor's idea of an exam question, so redo them cold before the final.</p>
+  <p class="subtitle">Every problem from Homeworks 2–9, with the tool it tests and where this guide works it. Homeworks are the closest thing we have to the instructor's idea of an exam question, so redo them cold before the final.</p>
 
   <div data-toc></div>
 
@@ -21,9 +21,10 @@
 
   <p>The final is cumulative, but the homeworks show what the instructor thinks is worth practising. For each problem, the table below lists the <strong>tool</strong> it tests: the one idea you need to spot before any algebra starts. Spotting the tool is the skill a timed exam actually tests.</p>
   <ul>
-    <li><strong>HW4–6</strong> cover Exam 2 material. Their walkthroughs are on this page (sections 3–5), with answers checked in Python.</li>
+    <li><strong>HW2–3</strong> cover Midterm 1 material (counting, conditioning, Bayes). HW2 is worked in full in <a href="counting-probability.html#hw2">chapter D</a>; HW3 is worked on this page (section 3).</li>
+    <li><strong>HW4–6</strong> cover Exam 2 material. Their walkthroughs are on this page (sections 4–6), with answers checked in Python.</li>
     <li><strong>HW7–9</strong> cover the newer material. Each has a full guided walkthrough inside the chapter that teaches its tool. The table links straight there.</li>
-    <li>HW10 isn't in the downloaded materials yet, and no homework covers Markov chains. Handout 9 is the practice set for those (chapters <a href="markov-chains.html">20</a> and <a href="markov-long-run.html">21</a>).</li>
+    <li>Homework 1 isn't in the downloaded materials. HW10 isn't in the downloaded materials yet, and no homework covers Markov chains. Handout 9 is the practice set for those (chapters <a href="markov-chains.html">20</a> and <a href="markov-long-run.html">21</a>).</li>
   </ul>
 
   <div class="box key"><span class="label">A good routine</span>
@@ -38,11 +39,78 @@
     <div class="controls" id="hwFilters"></div>
     <div class="scroll-x"><table class="tight" id="hwTable"></table></div>
     <div class="caption" id="hwCount" style="font-family:var(--mono)"></div>
-    <div class="caption">Click a topic to filter, or tick problems you can now redo without help. Ticks are saved only in this browser. What to notice: conditioning (towering rule, LoTP, Bayes) appears in every single homework, so it's the tool most worth drilling.</div>
+    <div class="caption">Click a topic to filter, or tick problems you can now redo without help. Ticks are saved only in this browser. What to notice: conditioning (towering rule, LoTP, Bayes) appears in every homework from HW3 on, so it's the tool most worth drilling.</div>
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="hw4">3. Homework 4 walkthroughs (events)</h2>
+  <h2 id="hw3">3. Homework 3 walkthroughs (conditioning and counting)</h2>
+
+  <p>Midterm 1 material: the tools are in chapters <a href="conditional-bayes.html">1</a> (conditioning, LoTP, Bayes) and <a href="counting.html">C</a>–<a href="counting-probability.html">D</a> (counting).</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q1</span>Fair or two-headed?</div>
+    <div class="g-body"><p>Your prior that your friend's coin is fair (rather than two-headed) is 1/2. They toss it and get heads. What's your posterior that it's fair? Would you bet it's fair?</p></div>
+    <details class="step"><summary>Step 1: Likelihoods</summary><div><p>$P(H\mid\text{fair}) = \tfrac12$, $P(H\mid\text{two-headed}) = 1$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(\text{fair}\mid H) = \dfrac{\frac12\cdot\frac12}{\frac12\cdot\frac12 + \frac12\cdot1} = \dfrac13$. Bet on two-headed. Heads is twice as likely under "two-headed", so it shifts even odds to 2 : 1 against "fair".</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q2</span>Smokers among ectopic pregnancies</div>
+    <div class="g-body"><p>An ectopic pregnancy is twice as likely for smokers as for non-smokers, and 32% of women of childbearing age smoke. What percentage of women with ectopic pregnancies are smokers?</p></div>
+    <details class="step"><summary>Step 1: Name the unknown</summary><div><p>Let $c = P(E\mid S^c)$, so $P(E\mid S) = 2c$. We never learn $c$, and we won't need it.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(S\mid E) = \dfrac{2c\cdot0.32}{2c\cdot0.32 + c\cdot0.68} = \dfrac{0.64}{1.32} = \dfrac{16}{33}\approx48.5\%$. Bayes only needs likelihoods up to a common factor: the ratio 2 : 1 is enough.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q3</span>Three cards without replacement</div>
+    <div class="g-body"><p>Three cards are drawn one after another without replacement. Find (a) $P$(all hearts), (b) $P$(first is the king of hearts and second is a queen), (c) $P$(at least one ace).</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Chain rule: $\frac{13}{52}\cdot\frac{12}{51}\cdot\frac{11}{50} = \frac{11}{850}\approx0.0129$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>$\frac1{52}\cdot\frac4{51} = \frac1{663}$. All 4 queens are still in the deck after the king of hearts, so the second factor is $4/51$. The third card is unrestricted.</p></div></details>
+    <details class="step"><summary>(c) &amp; the takeaway</summary><div><p>Complement: no aces in $\binom{48}3$ of the $\binom{52}3$ hands, so $1 - \frac{17296}{22100} = \frac{1201}{5525}\approx0.217$. "At least one" → complement (ch <a href="probability-laws.html#laws">B</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q4</span>Interviewing shift workers</div>
+    <div class="g-body"><p>14 day-shift, 15 swing-shift and 16 graveyard-shift workers; 6 of the 45 are chosen at random. Find (a) $P$(all 6 from the day shift), (b) $P$(all 6 from the same shift), (c) $P$(at least two shifts represented).</p></div>
+    <details class="step"><summary>(a)</summary><div><p>$\binom{14}6/\binom{45}6 = 3003/8{,}145{,}060 = 13/35{,}260\approx0.000369$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>The three "all from shift X" events are disjoint, so add: $\big(\binom{14}6 + \binom{15}6 + \binom{16}6\big)/\binom{45}6 = (3003 + 5005 + 8008)/8{,}145{,}060 = 52/26{,}445\approx0.00197$.</p></div></details>
+    <details class="step"><summary>(c) &amp; the takeaway</summary><div><p>"At least two shifts" is the complement of "all the same shift": $1 - 0.00197\approx0.998$. Spot complements of events you've just computed.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q5</span>The special ball, by conditioning</div>
+    <div class="g-body"><p>Redo HW2 Q3(b) with conditional probabilities: drawing $k$ of $n$ balls one at a time, show $P(\text{special drawn}) = k/n$.</p></div>
+    <details class="step"><summary>Step 1: Complement and chain rule</summary><div><p>Let $N_i$ = "draw $i$ isn't special". Given the first $i - 1$ draws weren't special, $n - i + 1$ balls remain, one special:</p>
+    $$ P(N_1\cap\cdots\cap N_k) = \frac{n-1}{n}\cdot\frac{n-2}{n-1}\cdots\frac{n-k}{n-k+1} = \frac{n-k}n. $$</div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>The product telescopes, so $P(\text{special drawn}) = 1 - \frac{n-k}n = \frac kn$. Three methods (unordered counting, ordered counting, chain rule), one answer.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q6</span>Three urns, exactly two white</div>
+    <div class="g-body"><p>Urn A: 2 white, 3 red. Urn B: 8 white, 4 red. Urn C: 1 white, 3 red. One ball is drawn from each. Given exactly 2 whites were drawn, what's the probability A's ball was white?</p></div>
+    <details class="step"><summary>Step 1: Single-urn probabilities</summary><div><p>$P(W_A) = \frac25$, $P(W_B) = \frac23$, $P(W_C) = \frac14$, independent across urns.</p></div></details>
+    <details class="step"><summary>Step 2: The three ways to get exactly two whites</summary><div><p>A, B white, C red: $\frac25\cdot\frac23\cdot\frac34 = \frac15$. A, C white: $\frac25\cdot\frac13\cdot\frac14 = \frac1{30}$. B, C white: $\frac35\cdot\frac23\cdot\frac14 = \frac1{10}$. Total $\frac13$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>A white is in the first two cases: $\dfrac{1/5 + 1/30}{1/3} = \dfrac{7/30}{1/3} = \dfrac7{10}$. Bayes with a partition you build yourself: list the cases making up the conditioning event, then take the share where the target holds.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q7</span>Hinckley's CAT scan</div>
+    <div class="g-body"><p>Brain atrophy ($A$) shows up in 30% of schizophrenics ($S$) and 2% of others; $P(S) = 0.015$. Find (a) $P(A)$, (b) $P(S\mid A)$, (c) whether this supports the insanity defence.</p></div>
+    <details class="step"><summary>(a) LoTP</summary><div><p>$P(A) = 0.30\cdot0.015 + 0.02\cdot0.985 = 0.0045 + 0.0197 = 0.0242$.</p></div></details>
+    <details class="step"><summary>(b) Bayes</summary><div><p>$P(S\mid A) = 0.0045/0.0242\approx0.186$.</p></div></details>
+    <details class="step"><summary>(c) &amp; the takeaway</summary><div><p>Atrophy raises the probability from 1.5% to about 18.6%, roughly twelve-fold, so it's real evidence. But over 80% of people with atrophy are <em>not</em> schizophrenic, so on its own it's far from convincing. (A fuller answer notes the base rate for someone in Hinckley's situation may differ from the general population's.) This is the base-rate effect of HO3 Q9–10 (ch <a href="conditional-bayes.html#bayes">1</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW3 Q8</span>Knew it or guessed?</div>
+    <div class="g-body"><p>A student knows the answer with probability $p$, otherwise guesses among $m$ choices. Given a correct answer, what's the probability they knew it?</p></div>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(\text{correct}\mid\text{knew}) = 1$, $P(\text{correct}\mid\text{guessed}) = \frac1m$:</p>
+    $$ P(\text{knew}\mid\text{correct}) = \frac{p}{p + (1-p)/m} = \frac{mp}{1 + (m-1)p}. $$
+    <p>Check the extremes: $m = 1$ gives $p$ (a correct answer tells you nothing), and $m\to\infty$ gives 1 (lucky guesses become impossible).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw4">4. Homework 4 walkthroughs (events)</h2>
 
   <div class="guided">
     <div class="g-head"><span class="tag">HW4 Q1</span>Two hunting dogs</div>
@@ -113,7 +181,7 @@
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="hw5">4. Homework 5 walkthroughs (Bayes updating, discrete distributions)</h2>
+  <h2 id="hw5">5. Homework 5 walkthroughs (Bayes updating, discrete distributions)</h2>
 
   <div class="guided">
     <div class="g-head"><span class="tag">HW5 Q1</span>Updating a posterior one toss at a time</div>
@@ -153,12 +221,12 @@
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="hw6">5. Homework 6 walkthroughs (expectation)</h2>
+  <h2 id="hw6">6. Homework 6 walkthroughs (expectation)</h2>
 
   <div class="guided">
     <div class="g-head"><span class="tag">HW6 Q1</span>Commodity: maximize money or ounces?</div>
-    <div class="g-body"><p>You have \$1000; the commodity costs \$2/oz now and will be \$1 or \$4 next week, equally likely. Which strategy maximizes (a) expected money, (b) expected ounces, at the end of the week?</p></div>
-    <details class="step"><summary>Steps</summary><div><p>(a) Buy 500 oz now, worth \$500 or \$2000: expected value \$1250, more than \$1000 in cash. Expected money is linear in how much you buy, so <strong>buy all of it now</strong>. (b) Keep the cash and buy next week: $1000/1$ or $1000/4$ oz, which is 625 oz on average, more than the 500 oz from buying now. So <strong>wait</strong>.</p></div></details>
+    <div class="g-body"><p>You have <span>$</span>1000; the commodity costs <span>$</span>2/oz now and will be <span>$</span>1 or <span>$</span>4 next week, equally likely. Which strategy maximizes (a) expected money, (b) expected ounces, at the end of the week?</p></div>
+    <details class="step"><summary>Steps</summary><div><p>(a) Buy 500 oz now, worth <span>$</span>500 or <span>$</span>2000: expected value <span>$</span>1250, more than <span>$</span>1000 in cash. Expected money is linear in how much you buy, so <strong>buy all of it now</strong>. (b) Keep the cash and buy next week: $1000/1$ or $1000/4$ oz, which is 625 oz on average, more than the 500 oz from buying now. So <strong>wait</strong>.</p></div></details>
     <details class="step"><summary>The takeaway</summary><div><p>$\E[1/P]\ne1/\E[P]$: here $\E[1/P] = \tfrac58$ but $1/\E P = \tfrac25$. The two objectives give opposite strategies (Jensen, <a href="variance.html">ch 12</a>).</p></div></details>
   </div>
 
@@ -182,7 +250,7 @@
 
   <div class="guided">
     <div class="g-head"><span class="tag">HW6 Q5</span>The "winning" roulette system</div>
-    <div class="g-body"><p>Bet \$1 on red (win probability $\tfrac{18}{38}$). On a win, quit. On a loss, bet \$1 on each of the next two spins, then quit. $X$ = winnings.</p></div>
+    <div class="g-body"><p>Bet <span>$</span>1 on red (win probability $\tfrac{18}{38}$). On a win, quit. On a loss, bet <span>$</span>1 on each of the next two spins, then quit. $X$ = winnings.</p></div>
     <details class="step"><summary>Steps</summary><div><p>Outcomes: win the first spin, $+1$ (probability $a = \tfrac{18}{38}$). Lose it ($b = \tfrac{20}{38}$), then win both, $+1$ ($a^2$); win one, $-1$ ($2ab$); lose both, $-3$ ($b^2$).</p>
     <p>$P(X&gt;0) = a + ba^2\approx0.592$. But $\E X = a + b(a^2 - 2ab - 3b^2) = -\tfrac{39}{361}\approx-0.108$.</p></div></details>
     <details class="step"><summary>The takeaway</summary><div><p>Winning more often than not isn't the same as positive expectation: rare $-3$ losses outweigh frequent $+1$ wins.</p></div></details>
@@ -205,7 +273,7 @@
   </div>
 
   <!-- ============================================================ -->
-  <h2 id="hw7-9">6. Homeworks 7–9: where each is worked</h2>
+  <h2 id="hw7-9">7. Homeworks 7–9: where each is worked</h2>
 
   <p>These are worked in full, step by step, in the chapters that teach their tools. Use the filter in Figure 1 or the links below.</p>
   <ul>
@@ -222,30 +290,46 @@
 document.addEventListener("shellready", () => {
   // [hw, q, what, tool, topic, chapter slug, chapter label]
   const R = [
-    [4,"1","Two hunting dogs","LoTP over joint outcomes","Events","homework.html#hw4","§3"],
-    [4,"2","Pardoned student","Bayes; likelihood depends on the rule","Events","homework.html#hw4","§3"],
-    [4,"3","Points in a semicircle","Disjoint decomposition + independence","Events","homework.html#hw4","§3"],
-    [4,"4","Fair coin from biased coin","A before B","Events","homework.html#hw4","§3"],
-    [4,"5","Stock up/down","Binomial paths, conditioning","Events","homework.html#hw4","§3"],
-    [4,"6","Which outcome is last","Symmetry, A before B","Events","homework.html#hw4","§3"],
-    [4,"7","Doctor's coin","Bayes","Events","homework.html#hw4","§3"],
-    [4,"8","C-section survival","LoTP solved for an unknown","Events","homework.html#hw4","§3"],
-    [5,"1","Sequential Bayes updating","Conditional Bayes, cond. independence","Events","homework.html#hw5","§4"],
-    [5,"2","1s or 6s in 8 rolls","Binomial","Discrete dists","homework.html#hw5","§4"],
-    [5,"3","Dominant genes","Binomial","Discrete dists","homework.html#hw5","§4"],
-    [5,"4","Gearboxes","Hypergeometric (range!)","Discrete dists","homework.html#hw5","§4"],
-    [5,"5","Geometric tail, memoryless","Geometric","Discrete dists","homework.html#hw5","§4"],
-    [5,"6","3 vs 5 engines","Binomial, factor the difference","Discrete dists","homework.html#hw5","§4"],
-    [5,"7","Burnt pizzas","Poisson → geometric / NB","Discrete dists","homework.html#hw5","§4"],
-    [5,"8","Typos per page","Poisson → binomial / geometric","Discrete dists","homework.html#hw5","§4"],
-    [6,"1","Commodity strategy","Linearity; E[1/P] ≠ 1/E[P]","Expectation","homework.html#hw6","§5"],
+    [2,"1","Dice summing to n + 2","Excess over 1 / stars and bars","Counting","counting-probability.html#hw2","ch D"],
+    [2,"2","Alice's keys","Ω = orderings; symmetry","Counting","counting-probability.html#hw2","ch D"],
+    [2,"3","Special ball, two ways","Ordered vs unordered Ω","Counting","counting-probability.html#hw2","ch D"],
+    [2,"4","A 5 before a 7","Disjoint union, geometric series","Events","counting-probability.html#hw2","ch D"],
+    [2,"5","30 pages in 4 days","Stars and bars","Counting","counting-probability.html#hw2","ch D"],
+    [2,"6","Alice and Bob adjacent","Glue a block; fix one seat","Counting","counting-probability.html#hw2","ch D"],
+    [2,"7","Two defectives in six","Two-stage combination","Counting","counting-probability.html#hw2","ch D"],
+    [2,"8","Elevator, distinct floors","k-permutation over Mⁿ","Counting","counting-probability.html#hw2","ch D"],
+    [3,"1","Fair or two-headed coin","Bayes: prior → posterior","Events","homework.html#hw3","§3"],
+    [3,"2","Smokers among ectopic cases","Bayes with a likelihood ratio","Events","homework.html#hw3","§3"],
+    [3,"3","Three cards","Chain rule; complement","Counting","homework.html#hw3","§3"],
+    [3,"4","Interviewing shift workers","Combinations; complement","Counting","homework.html#hw3","§3"],
+    [3,"5","Special ball, sequentially","Chain rule (telescoping)","Events","homework.html#hw3","§3"],
+    [3,"6","Three urns, two whites","Bayes over constructed cases","Events","homework.html#hw3","§3"],
+    [3,"7","Hinckley's CAT scan","LoTP + Bayes, base rates","Events","homework.html#hw3","§3"],
+    [3,"8","Knew it or guessed","Bayes with parameters","Events","homework.html#hw3","§3"],
+    [4,"1","Two hunting dogs","LoTP over joint outcomes","Events","homework.html#hw4","§4"],
+    [4,"2","Pardoned student","Bayes; likelihood depends on the rule","Events","homework.html#hw4","§4"],
+    [4,"3","Points in a semicircle","Disjoint decomposition + independence","Events","homework.html#hw4","§4"],
+    [4,"4","Fair coin from biased coin","A before B","Events","homework.html#hw4","§4"],
+    [4,"5","Stock up/down","Binomial paths, conditioning","Events","homework.html#hw4","§4"],
+    [4,"6","Which outcome is last","Symmetry, A before B","Events","homework.html#hw4","§4"],
+    [4,"7","Doctor's coin","Bayes","Events","homework.html#hw4","§4"],
+    [4,"8","C-section survival","LoTP solved for an unknown","Events","homework.html#hw4","§4"],
+    [5,"1","Sequential Bayes updating","Conditional Bayes, cond. independence","Events","homework.html#hw5","§5"],
+    [5,"2","1s or 6s in 8 rolls","Binomial","Discrete dists","homework.html#hw5","§5"],
+    [5,"3","Dominant genes","Binomial","Discrete dists","homework.html#hw5","§5"],
+    [5,"4","Gearboxes","Hypergeometric (range!)","Discrete dists","homework.html#hw5","§5"],
+    [5,"5","Geometric tail, memoryless","Geometric","Discrete dists","homework.html#hw5","§5"],
+    [5,"6","3 vs 5 engines","Binomial, factor the difference","Discrete dists","homework.html#hw5","§5"],
+    [5,"7","Burnt pizzas","Poisson → geometric / NB","Discrete dists","homework.html#hw5","§5"],
+    [5,"8","Typos per page","Poisson → binomial / geometric","Discrete dists","homework.html#hw5","§5"],
+    [6,"1","Commodity strategy","Linearity; E[1/P] ≠ 1/E[P]","Expectation","homework.html#hw6","§6"],
     [6,"2","Orderings given k successes","Conditional p.m.f.","Joint & conditioning","conditional-expectation.html","ch 14"],
-    [6,"3","Tankers serviced","LOTUS with min(X,4)","Expectation","homework.html#hw6","§5"],
+    [6,"3","Tankers serviced","LOTUS with min(X,4)","Expectation","homework.html#hw6","§6"],
     [6,"4","Tail-sum formula","Swap order of summation","Expectation","continuous-rvs.html","ch 15"],
-    [6,"5","Roulette system","Expectation vs P(win)","Expectation","homework.html#hw6","§5"],
-    [6,"6","First head on even toss","Geometric series","Discrete dists","homework.html#hw6","§5"],
+    [6,"5","Roulette system","Expectation vs P(win)","Expectation","homework.html#hw6","§6"],
+    [6,"6","First head on even toss","Geometric series","Discrete dists","homework.html#hw6","§6"],
     [6,"7","A and B choose objects","Indicators + linearity","Expectation","conditional-expectation.html","ch 14"],
-    [6,"8","Rare outcome eventually","Complement, geometric","Events","homework.html#hw6","§5"],
+    [6,"8","Rare outcome eventually","Complement, geometric","Events","homework.html#hw6","§6"],
     [7,"1","Cold drug","Bayes with Poisson likelihoods","Joint & conditioning","conditional-expectation.html","ch 14"],
     [7,"2","E[X(X−1)] for Poisson","Factorial moments","Expectation","variance.html","ch 12"],
     [7,"3","X given X+Y for Poissons","Conditional p.m.f. → binomial","Joint & conditioning","conditional-expectation.html","ch 14"],

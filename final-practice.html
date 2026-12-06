@@ -50,7 +50,7 @@
   <p>Most points on a timed exam are lost before any arithmetic, by choosing the wrong method. Each question below describes a situation. Pick the tool you would reach for first.</p>
 
   <div class="quiz" data-answer="1">
-    <div class="q">D1. $N$ is the number of customers in a day, and each spends an amount with mean \$8, independently of $N$. You want the expected total spending.</div>
+    <div class="q">D1. $N$ is the number of customers in a day, and each spends an amount with mean <span>$</span>8, independently of $N$. You want the expected total spending.</div>
     <button class="opt">LoTP on events: split into "$N$ even" and "$N$ odd"</button>
     <button class="opt">Towering: $\E S = \E[\E(S\mid N)] = \E[8N]$</button>
     <button class="opt">$\E S = 8\cdot\E N$ only if $N$ is Poisson</button>
@@ -162,7 +162,7 @@
 
   <div class="guided">
     <div class="g-head"><span class="tag">P3</span>A linear function of a geometric</div>
-    <div class="g-body"><p>Roll a fair die until the first six. $X$ is the number of rolls. You pay \$2 to play and win \$3 per roll, so your profit is $Y = 3X - 2$. Find $\E Y$ and $\text{SD}(Y)$.</p></div>
+    <div class="g-body"><p>Roll a fair die until the first six. $X$ is the number of rolls. You pay <span>$</span>2 to play and win <span>$</span>3 per roll, so your profit is $Y = 3X - 2$. Find $\E Y$ and $\text{SD}(Y)$.</p></div>
     <details class="step"><summary>Step 1: What's being asked?</summary><div><p>$X\sim\text{Geom}(1/6)$. We need the mean and variance of a linear function of it, so use $\E(aX+b)$ and $V(aX+b)$.</p></div></details>
     <details class="step"><summary>Step 2: Geometric moments</summary><div><p>$\E X = 1/p = 6$, and $V(X) = (1-p)/p^2 = (5/6)/(1/36) = 30$.</p></div></details>
     <details class="step"><summary>Step 3: Linear rules</summary><div><p>$\E Y = 3(6) - 2 = 16$. $V(Y) = 3^2(30) = 270$, so $\text{SD}(Y) = \sqrt{270}\approx16.43$.</p></div></details>
@@ -370,7 +370,7 @@
 
   <div class="guided">
     <div class="g-head"><span class="tag">P18</span>Gambler's ruin with an unfair coin</div>
-    <div class="g-body"><p>You have \$1 and play rounds that win \$1 with probability 0.4 and lose \$1 with probability 0.6. You stop when you reach \$3 or \$0. (a) Write the transition matrix on $\{0,1,2,3\}$. (b) Find the probability of reaching \$3 starting from \$1 and from \$2. (c) <span class="pill">going deeper</span> Find the expected number of rounds from \$1.</p></div>
+    <div class="g-body"><p>You have <span>$</span>1 and play rounds that win <span>$</span>1 with probability 0.4 and lose <span>$</span>1 with probability 0.6. You stop when you reach <span>$</span>3 or <span>$</span>0. (a) Write the transition matrix on $\{0,1,2,3\}$. (b) Find the probability of reaching <span>$</span>3 starting from <span>$</span>1 and from <span>$</span>2. (c) <span class="pill">going deeper</span> Find the expected number of rounds from <span>$</span>1.</p></div>
     <details class="step"><summary>Step 1: What's being asked?</summary><div><p>Absorption probabilities, using first-step analysis (HO9 Q12): $a_3 = 1$, $a_0 = 0$, and $a_i = \sum_jp_{ij}a_j$ for $i = 1, 2$.</p></div></details>
     <details class="step"><summary>Step 2: (a) Matrix</summary><div><p>Rows 0 and 3 are absorbing: $p_{00} = p_{33} = 1$. Row 1 is $(0.6, 0, 0.4, 0)$ and row 2 is $(0, 0.6, 0, 0.4)$.</p></div></details>
     <details class="step"><summary>Step 3: (b) Solve</summary><div><p>$a_1 = 0.4a_2$ and $a_2 = 0.6a_1 + 0.4$. Substituting: $a_1 = 0.24a_1 + 0.16\Rightarrow a_1 = \tfrac{0.16}{0.76} = \tfrac4{19}\approx0.211$. Then $a_2 = 0.4 + 0.6\cdot\tfrac4{19} = \tfrac{10}{19}\approx0.526$.</p></div></details>

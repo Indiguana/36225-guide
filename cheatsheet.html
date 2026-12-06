@@ -12,9 +12,26 @@
 
   <div class="eyebrow">Reference</div>
   <h1>Formula sheet</h1>
-  <p class="subtitle">Everything for the cumulative final on one page: the Exam 2 material (sections 1–4) and everything after it (sections 5–9), plus a calculator for checking hand-worked answers. Each line links back to the chapter that explains it.</p>
+  <p class="subtitle">Everything for the cumulative final on one page: the Midterm 1 foundations (section 0), the Exam 2 material (sections 1–4) and everything after it (sections 5–9), plus a calculator for checking hand-worked answers. Each line links back to the chapter that explains it.</p>
 
   <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="foundations">0. Axioms, laws and counting (chapters A–D)</h2>
+  <div class="scroll-x"><table class="tight">
+    <tr><th>Rule</th><th>Formula</th></tr>
+    <tr><td><a href="axioms.html#axioms">Axioms</a></td><td>$P(A)\ge0$; $P(\Omega) = 1$; $P(\bigcup A_i) = \sum P(A_i)$ for disjoint $A_i$</td></tr>
+    <tr><td>De Morgan</td><td>$(A\cup B)^c = A^c\cap B^c$; $(A\cap B)^c = A^c\cup B^c$</td></tr>
+    <tr><td><a href="axioms.html#uniform">Uniform (finite)</a></td><td>$P(A) = |A|/|\Omega|$; continuous: length/area ratio</td></tr>
+    <tr><td><a href="probability-laws.html#laws">Laws</a></td><td>$A\subseteq B\Rightarrow P(A)\le P(B)$; $P(A^c) = 1 - P(A)$; $P(A\cup B) = P(A) + P(B) - P(A\cap B)$</td></tr>
+    <tr><td><a href="probability-laws.html#union">Inclusion–exclusion</a></td><td>$P(A\cup B\cup C) = \sum P(A) - \sum P(A\cap B) + P(A\cap B\cap C)$</td></tr>
+    <tr><td><a href="counting.html#principle">Multiplication principle</a></td><td>$n_1n_2\cdots n_K$ (distinct stage results ⇒ distinct outcomes)</td></tr>
+    <tr><td><a href="counting.html#choosing">Choose k of n</a></td><td>ordered, no repeats $\frac{n!}{(n-k)!}$; unordered $\binom nk$; ordered with repeats $n^k$; unordered with repeats $\binom{n+k-1}k$</td></tr>
+    <tr><td><a href="counting-probability.html#partitions">Multinomial</a></td><td>$\frac{n!}{n_1!\cdots n_r!}$ labelled groups; divide by $r!$ for unlabelled equal-size groups</td></tr>
+    <tr><td><a href="counting-probability.html#stars-bars">Stars and bars</a></td><td>$x_1 + \dots + x_r = n$: $\binom{n-1}{r-1}$ positive, $\binom{n+r-1}{r-1}$ non-negative</td></tr>
+    <tr><td><a href="counting.html#birthday">Birthday / all distinct</a></td><td>$1 - \frac{M(M-1)\cdots(M-n+1)}{M^n}$; $n = 23$, $M = 365$ gives 0.507</td></tr>
+    <tr><td>Geometric series</td><td>$\sum_{k\ge0}ar^k = \frac a{1-r}$, $|r| &lt; 1$</td></tr>
+  </table></div>
 
   <!-- ============================================================ -->
   <h2 id="events">1. Events (chapters 1–3)</h2>

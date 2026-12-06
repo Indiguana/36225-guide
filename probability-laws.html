@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laws of probability · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="probability-laws">
+<main>
+
+  <div class="eyebrow">Part 0 · Chapter B · Lectures 4–5 · Handout 1 Q10–12</div>
+  <h1>Laws of probability and continuous uniform probability</h1>
+  <p class="subtitle">Three rules you'll use on every exam problem (monotonicity, complements, and the union rule), all proved from the axioms in one line each. Then inclusion–exclusion for three or more events, shown region by region,
+  and the continuous version of "equally likely", where probability is length or area (Romeo and Juliet, HO1 Q10).</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="laws">1. The laws, each from one disjoint split</h2>
+
+  <p>Every law below has the same proof trick: <strong>write the event as a union of disjoint pieces</strong>, then use additivity. Learn the trick and you never need to memorise the laws.</p>
+
+  <div class="box key"><span class="label">Laws of probability (lecture 5)</span>
+    <ol>
+      <li><strong>Monotonicity:</strong> $A\subseteq B\ \Rightarrow\ P(A)\le P(B)$.</li>
+      <li><strong>Complement:</strong> $P(A^c) = 1 - P(A)$.</li>
+      <li><strong>Union:</strong> $P(A\cup B) = P(A) + P(B) - P(A\cap B)\ \le\ P(A) + P(B)$, with equality iff $P(A\cap B) = 0$.</li>
+      <li><strong>Difference:</strong> $P(A\cap B^c) = P(A) - P(A\cap B)$.</li>
+    </ol>
+  </div>
+
+  <div class="box proof"><span class="label">Proofs</span>
+    <ol>
+      <li>If $A\subseteq B$, then $B = A\cup(A^c\cap B)$, a disjoint union. So $P(B) = P(A) + P(A^c\cap B)\ge P(A)$, since the second term is $\ge0$.</li>
+      <li>$\Omega = A\cup A^c$, disjoint, so $1 = P(A) + P(A^c)$.</li>
+      <li>$A\cup B = A\cup(A^c\cap B)$, disjoint, so $P(A\cup B) = P(A) + P(A^c\cap B)$. Also $B = (A\cap B)\cup(A^c\cap B)$, disjoint, so $P(A^c\cap B) = P(B) - P(A\cap B)$. Substitute.</li>
+      <li>$A = (A\cap B)\cup(A\cap B^c)$, disjoint.</li>
+    </ol>
+  </div>
+
+  <div class="box intuition"><span class="label">Why subtract the overlap?</span>
+    <p>$P(A) + P(B)$ counts the overlap $A\cap B$ twice, once inside $A$ and once inside $B$. Subtracting it once leaves everything counted exactly once. When $A$ and $B$ are disjoint there's no overlap, and the union rule is just additivity.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q11</span>Engineering majors and males, with numbers</div>
+    <div class="g-body"><p>70% of the class are engineering majors ($E$), 80% are male ($M$), 60% are male engineering majors. A student is picked at random. Find $P$(male or engineering), $P$(neither), and $P$(non-male engineering major).</p></div>
+    <details class="step"><summary>Step 1: Union</summary><div><p>$P(E\cup M) = 0.7 + 0.8 - 0.6 = 0.9$. Notice $0.7 + 0.8 = 1.5 &gt; 1$; adding without subtracting the overlap can't be right.</p></div></details>
+    <details class="step"><summary>Step 2: Neither</summary><div><p>De Morgan + complement: $P(E^c\cap M^c) = 1 - P(E\cup M) = 0.1$.</p></div></details>
+    <details class="step"><summary>Step 3: Engineering, not male</summary><div><p>Difference rule: $P(E\cap M^c) = P(E) - P(E\cap M) = 0.7 - 0.6 = 0.1$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>A 2×2 table organises it: fill in $E\cap M = 0.6$, then the row and column totals force every other cell ($E\cap M^c = 0.1$, $E^c\cap M = 0.2$, $E^c\cap M^c = 0.1$). The table is the fastest exam method for two events.</p></div></details>
+  </div>
+
+  <div class="box key"><span class="label">"At least one" → complement</span>
+    <p>"At least one $A_i$ happens" is $\bigcup A_i$, whose complement is "none happens", $\bigcap A_i^c$ (De Morgan). "None" is usually a single easy product or count, so</p>
+    $$ P(\text{at least one}) = 1 - P(\text{none}). $$
+    <p>You'll use this for the birthday problem (ch <a href="counting.html#birthday">C</a>), HW3 Q3(c) and Q4(c), and parallel systems (ch <a href="independence.html#reliability">2</a>).</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>At least one six</div>
+    <div class="g-body"><p>A fair die is rolled 4 times. What's the probability of at least one six?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>$\Omega$ has $6^4 = 1296$ equally likely outcomes, and "no six" has $5^4 = 625$. So $1 - 625/1296 = 671/1296\approx0.518$.
+    The tempting wrong answer is $4\cdot\frac16 = \frac23$: it adds probabilities of overlapping events, which the union rule says overcounts.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="union">2. Inclusion–exclusion for three or more events</h2>
+
+  <div class="box defn"><span class="label">Inclusion–exclusion (lecture 5)</span>
+    $$ P\Big(\bigcup_{i=1}^n A_i\Big) = \sum_i P(A_i) - \sum_{i_1&lt;i_2}P(A_{i_1}\cap A_{i_2}) + \sum_{i_1&lt;i_2&lt;i_3}P(A_{i_1}\cap A_{i_2}\cap A_{i_3}) - \cdots $$
+    <p>The $k$-th sum runs over all $k$-fold intersections and carries sign $(-1)^{k-1}$. For three events:</p>
+    $$ P(A\cup B\cup C) = P(A) + P(B) + P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\cap B\cap C). $$
+  </div>
+
+  <div class="box proof"><span class="label">Why it works (two views)</span>
+    <p><strong>Lecture's proof, by induction.</strong> Apply the two-event rule to $\big(\bigcup_{i&lt;n}A_i\big)\cup A_n$:
+    $P\big(\bigcup_{i\le n}A_i\big) = P\big(\bigcup_{i&lt;n}A_i\big) + P(A_n) - P\big(\bigcup_{i&lt;n}(A_i\cap A_n)\big)$. Both unions on the right have $n - 1$ sets, so the induction hypothesis expands them.</p>
+    <p><strong>Counting view.</strong> Take an outcome lying in exactly $m\ge1$ of the sets. The singles count it $m$ times, the pairs $\binom m2$ times, the triples $\binom m3$ times, and so on. The alternating total is $\binom m1 - \binom m2 + \binom m3 - \cdots = 1 - (1-1)^m = 1$. So every outcome in the union is counted exactly once. Figure 1 shows this happening region by region.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: inclusion–exclusion, one term at a time (HO1 Q12's numbers)</div>
+    <svg id="ieSvg" viewBox="0 0 640 330" role="img" aria-label="Three-circle Venn diagram with the number of times each region has been counted so far"></svg>
+    <div class="controls">
+      <button class="btn" id="ie0">Start</button>
+      <button class="btn" id="ie1">+ singles</button>
+      <button class="btn" id="ie2">− pairs</button>
+      <button class="btn" id="ie3">+ triple</button>
+    </div>
+    <div class="caption" id="ieOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each region shows its number of students (bold) and, after you add terms, how many times it has been counted so far (×k). Regions counted exactly once turn teal; regions counted the wrong number of times (too often, or not at all) turn red. What to notice: after the singles, the centre is counted 3 times; subtracting the three pairs knocks it all the way down to 0; the triple term puts it back to 1. Every region ends at exactly 1.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q12</span>Math, history, music</div>
+    <div class="g-body"><p>Of 200 students, 137 take math ($M$), 50 history ($H$), 124 music ($U$); 33 take $M$ and $H$, 29 take $U$ and $H$, 92 take $M$ and $U$; 18 take all three. What's the probability that a random student takes at least one of the three?</p></div>
+    <details class="step"><summary>Step 1: Apply the formula to counts</summary><div><p>With equally likely students, probabilities are counts over 200, so apply inclusion–exclusion to counts:</p>
+    $$ |M\cup H\cup U| = 137 + 50 + 124 - 33 - 29 - 92 + 18 = 175. $$</div></details>
+    <details class="step"><summary>Answer &amp; a check</summary><div><p>$175/200 = 0.875$. Check with Figure 1's regions: only-$M$ 30, only-$H$ 6, only-$U$ 21, $M\cap U$ only 74, $M\cap H$ only 15, $H\cap U$ only 11, all three 18. These add to 175, and $200 - 175 = 25$ students take none.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>When the data gives you the pair counts "including those in all three" (as here), fill in the Venn diagram from the centre outwards: triple first, then each pair minus the triple, then each single minus everything inside it. A negative region means you've misread the data.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Divisible by 2, 3 or 5</div>
+    <div class="g-body"><p>A number is chosen uniformly from $1, \dots, 100$. What's the probability it's divisible by 2, 3 or 5?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Singles: $\lfloor100/2\rfloor + \lfloor100/3\rfloor + \lfloor100/5\rfloor = 50 + 33 + 20$. Pairs (divisible by 6, 10, 15): $16 + 10 + 6$. Triple (by 30): $3$.
+    Total $103 - 32 + 3 = 74$, so $P = 0.74$. "Divisible by 2 and 3" is "divisible by 6", which is what makes the intersections easy to count.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="continuous-uniform">3. Continuous uniform probability: length and area</h2>
+
+  <p>On an uncountable $\Omega$ like an interval or a square, individual points can't carry positive probability. "Equally likely" instead means <strong>probability proportional to size</strong>.</p>
+
+  <div class="box defn"><span class="label">Uniformity (lectures 4–5)</span>
+    <p>"Uniform" means $P(A)$ is proportional to the size of $A$:</p>
+    $$ P(A) = \frac{\text{size}(A)}{\text{size}(\Omega)}, $$
+    <p>where size is cardinality (discrete), length (1-D), area (2-D) or volume (3-D). Every single point then has probability 0, so $P(X\le a) = P(X &lt; a)$.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: Romeo and Juliet's meeting region</div>
+    <svg id="rjSvg" viewBox="0 0 640 330" role="img" aria-label="Unit square of arrival delays with the band where the delays differ by at most the waiting time shaded"></svg>
+    <div class="controls">
+      <label>wait w (hours) <input type="range" id="rjW" min="0" max="1" step="0.01" value="0.25" data-out="rjWv"><span class="val" id="rjWv"></span></label>
+      <button class="btn" id="rjSim">Simulate 1,000 dates</button>
+    </div>
+    <div class="caption" id="rjOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Each point $(x, y)$ is a pair of delays: Romeo's on the horizontal axis, Juliet's on the vertical. They meet when $|x - y|\le w$, the shaded diagonal band. What to notice: the two unshaded corners are right triangles with legs $1 - w$, so together they make a $(1-w)\times(1-w)$ square, and $P(\text{meet}) = 1 - (1 - w)^2$. Simulated dates land in the band at that rate.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q10</span>Romeo and Juliet</div>
+    <div class="g-body"><p>Each arrives with a delay between 0 and 1 hour, all pairs of delays equally likely. The first to arrive waits 15 minutes, then leaves. What's the probability they meet?</p></div>
+    <details class="step"><summary>Step 1: The sample space</summary><div><p>$\Omega = [0, 1]^2$, the unit square, with area 1. "All pairs equally likely" means uniform, so $P(A) = \text{area}(A)$.</p></div></details>
+    <details class="step"><summary>Step 2: The event</summary><div><p>They meet iff the delays differ by at most a quarter hour: $A = \{(x, y): |x - y|\le\frac14\}$, a band around the diagonal.</p></div></details>
+    <details class="step"><summary>Step 3: The area</summary><div><p>Easier by complement. The two corner triangles outside the band each have legs $\frac34$, so area $\frac12\cdot\frac34\cdot\frac34$ each, $\frac9{16}$ together.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$P(\text{meet}) = 1 - \frac9{16} = \frac7{16} = 0.4375$. The method: draw $\Omega$, shade the event, compute areas with triangles and rectangles. The same method returns for joint densities in chapter <a href="joint-continuous.html">17</a>, with a density in place of "area".</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">A point is chosen uniformly in the unit square. What is $P(x + y\le 1/2)$?</div>
+    <button class="opt">$1/2$</button>
+    <button class="opt">$1/4$</button>
+    <button class="opt">$1/16$</button>
+    <button class="opt">$1/8$</button>
+    <div class="why"><strong>Why:</strong> the region is the triangle with corners $(0,0)$, $(\tfrac12, 0)$, $(0, \tfrac12)$, with area $\frac12\cdot\frac12\cdot\frac12 = \frac18$. $\frac14$ forgets the $\frac12$ in the triangle-area formula; $\frac12$ confuses it with $x + y\le1$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">4. Recap</h2>
+  <ol>
+    <li>Prove any law by splitting into disjoint pieces and adding.</li>
+    <li>$P(A\cup B) = P(A) + P(B) - P(A\cap B)$; for two events, a 2×2 table is fastest.</li>
+    <li>"At least one" = $1 - P(\text{none})$.</li>
+    <li>Inclusion–exclusion alternates signs over all $k$-fold intersections; every outcome ends up counted once. For three sets, fill the Venn diagram from the centre out.</li>
+    <li>Continuous uniform: probability = length/area/volume ratio. Draw the region; points have probability 0.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: inclusion–exclusion ----------
+  (() => {
+    const svg = document.getElementById("ieSvg"), out = document.getElementById("ieOut");
+    const C = {M:[250, 120], H:[390, 120], U:[320, 220]}, r = 100;
+    // regions: membership [M,H,U], count, label position
+    const R = [
+      [[1,0,0], 30, [205, 95]], [[0,1,0], 6, [435, 95]], [[0,0,1], 21, [320, 285]],
+      [[1,1,0], 15, [320, 80]], [[1,0,1], 74, [255, 195]], [[0,1,1], 11, [385, 195]],
+      [[1,1,1], 18, [320, 150]],
+    ];
+    const outside = 25;
+    const marks = [];
+    Object.entries(C).forEach(([k, [x, y]]) => {
+      svg.appendChild(SG.el("circle", {cx:x, cy:y, r, fill:"var(--accent)", "fill-opacity":0.06, stroke:"var(--ink)", "stroke-width":1.6}));
+    });
+    T(svg, 140, 30, "M (137)", {"font-weight":600});
+    T(svg, 500, 30, "H (50)", {"font-weight":600});
+    T(svg, 455, 305, "U (124)", {"font-weight":600});
+    T(svg, 70, 300, `none: ${outside}`, {"font-size":12, fill:"var(--ink-mute)"});
+    R.forEach(([m, n, [x, y]]) => {
+      const bg = SG.el("rect", {x:x - 22, y:y - 16, width:44, height:34, rx:6, fill:"var(--panel)", stroke:"var(--line-2)"});
+      svg.appendChild(bg);
+      T(svg, x, y, n, {"font-weight":700, "font-size":13});
+      const t = T(svg, x, y + 13, "", {"font-size":11});
+      marks.push([m, n, bg, t]);
+    });
+    const steps = [
+      ["start", 0, () => 0],
+      ["+ singles: 137 + 50 + 124 = 311", 1, m => m[0] + m[1] + m[2]],
+      ["− pairs: 311 − (33 + 29 + 92) = 157", 2, m => m[0] + m[1] + m[2] - (m[0] * m[1] + m[0] * m[2] + m[1] * m[2])],
+      ["+ triple: 157 + 18 = 175 = |M ∪ H ∪ U|", 3, m => m[0] + m[1] + m[2] - (m[0] * m[1] + m[0] * m[2] + m[1] * m[2]) + m[0] * m[1] * m[2]],
+    ];
+    function show(k) {
+      const [txt, , f] = steps[k];
+      let tot = 0;
+      marks.forEach(([m, n, bg, t]) => {
+        const c = f(m); tot += c * n;
+        t.textContent = k ? `×${c}` : "";
+        bg.setAttribute("fill", !k ? "var(--panel)" : c === 1 ? "var(--accent-2)" : "var(--rose)");
+        bg.setAttribute("fill-opacity", k ? 0.35 : 1);
+      });
+      out.textContent = `${txt}   (check: Σ count × times = ${tot})`;
+      [0, 1, 2, 3].forEach(i => document.getElementById("ie" + i).style.outline = i === k ? "2px solid var(--accent)" : "none");
+    }
+    [0, 1, 2, 3].forEach(i => document.getElementById("ie" + i).addEventListener("click", () => show(i)));
+    show(0);
+  })();
+
+  // ---------- Figure 2: Romeo & Juliet ----------
+  (() => {
+    const svg = document.getElementById("rjSvg"), out = document.getElementById("rjOut"), wIn = document.getElementById("rjW");
+    const x0 = 60, y0 = 300, S = 270;
+    const X = x => x0 + x * S, Y = y => y0 - y * S;
+    const band = SG.el("polygon", {fill:"var(--accent)", "fill-opacity":0.3});
+    svg.appendChild(band);
+    svg.appendChild(SG.el("rect", {x:X(0), y:Y(1), width:S, height:S, fill:"none", stroke:"var(--ink)", "stroke-width":1.5}));
+    svg.appendChild(SG.el("line", {x1:X(0), y1:Y(0), x2:X(1), y2:Y(1), stroke:"var(--ink-mute)", "stroke-dasharray":"4 4"}));
+    T(svg, X(0.5), y0 + 22, "Romeo's delay x (hours)", {"font-size":12, fill:"var(--ink-mute)"});
+    T(svg, x0 - 30, Y(0.5), "Juliet's delay y", {"font-size":12, fill:"var(--ink-mute)", transform:`rotate(-90 ${x0 - 30} ${Y(0.5)})`});
+    T(svg, X(0), y0 + 14, "0", {"font-size":11}); T(svg, X(1), y0 + 14, "1", {"font-size":11}); T(svg, x0 - 10, Y(1) + 4, "1", {"font-size":11});
+    const dots = SG.el("g"); svg.appendChild(dots);
+    const info = T(svg, 360, 60, "", {"text-anchor":"start", "font-size":14});
+    const info2 = T(svg, 360, 90, "", {"text-anchor":"start", "font-size":13, fill:"var(--ink-soft)"});
+    const info3 = T(svg, 360, 120, "", {"text-anchor":"start", "font-size":13, fill:"var(--ink-soft)"});
+    let sim = null;
+    function draw() {
+      const w = +wIn.value;
+      band.setAttribute("points", [[0, 0], [w, 0], [1, 1 - w], [1, 1], [1 - w, 1], [0, w]].map(([a, b]) => `${X(a)},${Y(b)}`).join(" "));
+      const p = 1 - (1 - w) ** 2;
+      info.textContent = `P(meet) = 1 − (1 − w)² = ${p.toFixed(4)}`;
+      info2.textContent = `corners: two triangles, legs 1 − w = ${(1 - w).toFixed(2)}`;
+      dots.innerHTML = "";
+      if (sim) {
+        let hit = 0;
+        sim.forEach(([a, b]) => { const h = Math.abs(a - b) <= w; if (h) hit++; dots.appendChild(SG.el("circle", {cx:X(a), cy:Y(b), r:2, fill:h ? "var(--accent)" : "var(--ink-mute)", "fill-opacity":0.8})); });
+        info3.textContent = `simulated: ${hit} / ${sim.length} met = ${(hit / sim.length).toFixed(3)}`;
+      } else info3.textContent = "";
+      out.textContent = `w = ${w.toFixed(2)} h (${Math.round(w * 60)} min): P(meet) = ${p.toFixed(4)}${Math.abs(w - 0.25) < 1e-9 ? " = 7/16" : ""}`;
+    }
+    wIn.addEventListener("input", draw);
+    document.getElementById("rjSim").addEventListener("click", () => { sim = Array.from({length:1000}, () => [Math.random(), Math.random()]); draw(); });
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

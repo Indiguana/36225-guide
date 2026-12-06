@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample spaces & axioms · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="axioms">
+<main>
+
+  <div class="eyebrow">Part 0 · Chapter A · Lectures 1–4 · Handout 1 Q1–9</div>
+  <h1>Sample spaces, events and the axioms</h1>
+  <p class="subtitle">Everything else in the course is built on this. An experiment has a set of possible outcomes; an event is a set of outcomes; a probability is a function on events that obeys three rules.
+  This chapter makes each of those precise, translates English into set operations, and works Handout 1's first nine problems, including the "immortal players" game that needs an infinite sample space.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="sample-space">1. Sample spaces: list what could happen</h2>
+
+  <p>Before any probability, you need a precise list of what can happen. That list is the <strong>sample space</strong>.</p>
+
+  <div class="box defn"><span class="label">Sample space, outcome, event</span>
+    <ul>
+      <li>The <strong>sample space</strong> $\Omega$ is the set of all possible outcomes of the experiment.</li>
+      <li>An <strong>outcome</strong> $\omega\in\Omega$ is one complete result: everything you'd record.</li>
+      <li>An <strong>event</strong> is a subset $A\subseteq\Omega$. "$A$ happens" means the outcome landed in $A$. A <strong>simple event</strong> is a one-outcome set $\{\omega\}$.</li>
+    </ul>
+  </div>
+
+  <div class="box intuition"><span class="label">An outcome must be a complete record</span>
+    <p>Pick $\Omega$ so that each outcome answers every question the problem might ask. If you'll later need to know <em>which</em> die showed a 4, outcomes must be ordered pairs, not just sums. Too coarse a sample space can't describe the events you need; a finer one never hurts. And if you can make all outcomes equally likely (section 4), counting does the rest of the work.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q1–4</span>Four sample spaces</div>
+    <div class="g-body"><p>Give $\Omega$ for: (1) tossing three coins simultaneously, and one coin three times; (2) tossing two dice; (3) the lifetime of a transistor in hours; (4) recording the birthdays of 81 students.</p></div>
+    <details class="step"><summary>(1) Three coins</summary><div><p>One coin three times: $\Omega = \{HHH, HHT, HTH, HTT, THH, THT, TTH, TTT\}$, all $2^3 = 8$ ordered strings.
+    Three coins at once: the same 8 outcomes if you treat the coins as distinguishable (say, a penny, a nickel and a dime), which is the useful choice because those 8 are equally likely. If you only record the number of heads you get $\{0, 1, 2, 3\}$, a valid sample space whose outcomes are <em>not</em> equally likely (1 head has probability $3/8$).</p></div></details>
+    <details class="step"><summary>(2) Two dice</summary><div><p>$\Omega = \{(i, j): i, j\in\{1, \dots, 6\}\}$, 36 ordered pairs. Treat the dice as first and second even if you rolled them together; that's what makes the 36 outcomes equally likely.</p></div></details>
+    <details class="step"><summary>(3) Transistor lifetime</summary><div><p>$\Omega = [0, \infty)$. Uncountable, so this is a <em>continuous</em> experiment; you can't list outcomes, and counting won't work.</p></div></details>
+    <details class="step"><summary>(4) 81 birthdays</summary><div><p>$\Omega = \{1, \dots, 365\}^{81}$: ordered lists $(b_1, \dots, b_{81})$ with $b_i$ the $i$-th student's birthday. $|\Omega| = 365^{81}$. The event "two students share a birthday" is the set of lists with a repeated entry (chapter <a href="counting.html#birthday">C</a> computes its probability).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="events">2. Events as sets: translating English</h2>
+
+  <p>Since events are sets, combining events is set algebra. Every English connective has a set operation:</p>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th>English</th><th>Set</th><th>Meaning</th></tr>
+    <tr><td>$A$ or $B$ (or both)</td><td>$A\cup B$</td><td>union</td></tr>
+    <tr><td>$A$ and $B$</td><td>$A\cap B$</td><td>intersection</td></tr>
+    <tr><td>not $A$</td><td>$A^c = \Omega\setminus A$</td><td>complement</td></tr>
+    <tr><td>$A$ but not $B$</td><td>$A\cap B^c = A\setminus B$</td><td>difference</td></tr>
+    <tr><td>neither $A$ nor $B$</td><td>$A^c\cap B^c = (A\cup B)^c$</td><td>De Morgan</td></tr>
+    <tr><td>not both</td><td>$A^c\cup B^c = (A\cap B)^c$</td><td>De Morgan</td></tr>
+    <tr><td>$A$ and $B$ can't both happen</td><td>$A\cap B = \emptyset$</td><td>disjoint (mutually exclusive)</td></tr>
+    <tr><td>$A$ implies $B$</td><td>$A\subseteq B$</td><td>subset</td></tr>
+  </table></div>
+
+  <div class="box key"><span class="label">De Morgan's laws</span>
+    $$ \Big(\bigcup_i A_i\Big)^c = \bigcap_i A_i^c, \qquad \Big(\bigcap_i A_i\Big)^c = \bigcup_i A_i^c. $$
+    <p>"Not (at least one)" = "none"; "not (all)" = "at least one fails". These are why "at least one" problems are usually done by complement.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: set expressions as shaded regions</div>
+    <svg id="vennSvg" viewBox="0 0 640 260" role="img" aria-label="Two overlapping circles A and B inside a rectangle Omega, with the region for the chosen expression shaded"></svg>
+    <div class="controls" id="vennBtns"></div>
+    <div class="caption" id="vennOut" style="font-family:var(--mono)"></div>
+    <div class="caption">The rectangle is $\Omega$; the four pieces are $A\cap B^c$, $A\cap B$, $A^c\cap B$ and $A^c\cap B^c$. Every event built from $A$ and $B$ is a union of some of those four pieces. What to notice: $(A\cup B)^c$ and $A^c\cap B^c$ shade exactly the same piece, and so do $(A\cap B)^c$ and $A^c\cup B^c$. That's De Morgan.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q5</span>Engineering majors and males</div>
+    <div class="g-body"><p>$A$ = engineering majors, $B$ = males. Write: (a) males or engineering majors; (b) neither males nor engineering majors; (c) engineering majors who are not male.</p></div>
+    <details class="step"><summary>Answer</summary><div><p>(a) $A\cup B$. (b) $A^c\cap B^c$, equivalently $(A\cup B)^c$. (c) $A\cap B^c$. Try each one in Figure 1.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q6</span>Twenty cards</div>
+    <div class="g-body"><p>A deck has red cards 1–10 and blue cards 1–10; one card is drawn. $A$ = even number, $B$ = blue, $C$ = number less than 5. Describe $\Omega$ and the events (a) $A\cap B\cap C$, (b) $B\cap C^c$, (c) $A\cup B\cup C$, (d) $A\cap(B\cup C)$, (e) $A^c\cap B^c\cap C^c$.</p></div>
+    <details class="step"><summary>Step 1: The sample space</summary><div><p>$\Omega = \{R1, \dots, R10, B1, \dots, B10\}$, 20 outcomes. $A$ has the 10 even cards, $B$ the 10 blue ones, $C$ the 8 cards numbered 1–4.</p></div></details>
+    <details class="step"><summary>Step 2: (a), (b)</summary><div><p>(a) Blue, even, below 5: $\{B2, B4\}$. (b) Blue and number at least 5: $\{B5, \dots, B10\}$.</p></div></details>
+    <details class="step"><summary>Step 3: (c), (e)</summary><div><p>Do (e) first: not even, not blue, not below 5 means red and odd and at least 5: $\{R5, R7, R9\}$. Then (c) is its complement by De Morgan: $A\cup B\cup C = \Omega\setminus\{R5, R7, R9\}$, 17 cards.</p></div></details>
+    <details class="step"><summary>Step 4: (d) &amp; the takeaway</summary><div><p>Even, and (blue or below 5): all blue evens $\{B2, B4, B6, B8, B10\}$ plus red evens below 5 $\{R2, R4\}$, 7 cards.
+    The takeaway: a big union is often easiest as the complement of a small intersection.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q7</span>The immortal players</div>
+    <div class="g-body"><p>Mary, Fred and George take turns flipping a fair coin, in that order, forever if necessary. The first to get a head wins. (a) Is $\Omega$ finite? (b) Describe $A$ = Mary wins, $B$ = Fred wins, and $(A\cup B)^c$.</p></div>
+    <details class="step"><summary>(a) The sample space</summary><div><p>Record the flips until the first head: $\Omega = \{H, TH, TTH, TTTH, \dots\}\cup\{TTT\cdots\}$. It's <strong>countably infinite</strong>: one string for each length $\ell = 1, 2, 3, \dots$, plus the never-ending string of tails if you include it.</p></div></details>
+    <details class="step"><summary>(b) The events</summary><div><p>Mary flips on turns 1, 4, 7, …, so $A = \{H, TTTH, TTTTTTH, \dots\}$, the strings of length $\ell\equiv1 \pmod 3$. Fred: $B$ = lengths $2, 5, 8, \dots$. Then $(A\cup B)^c$ = George wins (lengths $3, 6, 9, \dots$) <em>or</em> nobody ever wins (the all-tails sequence).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="axioms">3. The three axioms</h2>
+
+  <p>What should "probability" mean? Whatever it is, it shouldn't be negative, something must happen, and probabilities of non-overlapping events should add. Lecture 4 makes exactly those three requirements the definition.</p>
+
+  <div class="box defn"><span class="label">A probability (lecture 4)</span>
+    <p>Given $\Omega$, a probability $P$ maps each event $A\subseteq\Omega$ to a real number $P(A)$ such that</p>
+    $$ \text{(i) } P(A)\ge0 \text{ for all } A; \qquad \text{(ii) } P(\Omega) = 1; \qquad \text{(iii) } P\Big(\bigcup_{i=1}^\infty A_i\Big) = \sum_{i=1}^\infty P(A_i) \text{ if the } A_i \text{ are pairwise disjoint.} $$
+    <p>(iii) is <strong>countable additivity</strong>.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Typo on the lecture 4 slide</span>
+    <p>Lecture 4 prints axiom (i) as $P(A)\le0$. It's a typo: the axiom is <strong>non-negativity</strong>, $P(A)\ge0$, as lecture 5's recap slide prints it.</p>
+  </div>
+
+  <p>Everything else is a consequence. The first few:</p>
+  <div class="box proof"><span class="label">Immediate consequences, with proofs</span>
+    <ul>
+      <li>$P(\emptyset) = 0$. Take $A_1 = \Omega$ and $A_2 = A_3 = \dots = \emptyset$ (disjoint). (iii) gives $P(\Omega) = P(\Omega) + \sum_{i\ge2}P(\emptyset)$, so the sum is 0, and each term is $\ge0$.</li>
+      <li><strong>Finite additivity:</strong> for disjoint $A_1, \dots, A_n$, $P(A_1\cup\dots\cup A_n) = \sum_{i=1}^n P(A_i)$. Pad the sequence with $\emptyset$'s and use (iii) and $P(\emptyset) = 0$.</li>
+      <li>$P(A^c) = 1 - P(A)$: $A$ and $A^c$ are disjoint with union $\Omega$, so $P(A) + P(A^c) = 1$ by (ii).</li>
+      <li>$0\le P(A)\le1$: from (i) and the previous line.</li>
+    </ul>
+  </div>
+
+  <div class="box key"><span class="label">Lecture 4's remarks</span>
+    <ul>
+      <li>The axioms don't pick a single $P$. On any $\Omega$ with more than one outcome there are infinitely many valid probabilities (a fair coin and a 0.6-heads coin both satisfy them). The axioms say what's <em>allowed</em>; the problem's story picks which one.</li>
+      <li>$P(A) = 0$ doesn't mean $A = \emptyset$. In the immortal-players game, "nobody ever wins" is a non-empty event with probability 0 (section 5), provided heads has positive probability.</li>
+      <li>Two scenarios: <strong>discrete</strong> ($\Omega$ finite or countable; add up outcome probabilities) and <strong>continuous</strong> ($\Omega\subseteq\R^d$; use lengths, areas, and later densities).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">$\Omega = \{a, b, c\}$. Which assignment is a valid probability?</div>
+    <button class="opt">$P(\{a\}) = 0.5$, $P(\{b\}) = 0.5$, $P(\{c\}) = 0.5$</button>
+    <button class="opt">$P(\{a\}) = 0.7$, $P(\{b\}) = 0.4$, $P(\{c\}) = -0.1$</button>
+    <button class="opt">$P(\{a\}) = 1$, $P(\{b\}) = 0$, $P(\{c\}) = 0$</button>
+    <button class="opt">$P(\{a\}) = 0.2$, $P(\{b\}) = 0.3$, $P(\{a, b\}) = 0.6$</button>
+    <div class="why"><strong>Why:</strong> the first sums to 1.5, violating (ii). The second sums to 1 but has a negative value, violating (i). The fourth breaks additivity: $\{a\}$ and $\{b\}$ are disjoint, so $P(\{a, b\})$ must be $0.5$. The third is fine: it's a point mass at $a$. $\{b\}$ is non-empty yet has probability 0, which the axioms allow.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="uniform">4. Equally likely outcomes: probability = counting</h2>
+
+  <div class="box defn"><span class="label">Uniform discrete probability</span>
+    <p>"Uniform" means every simple event has the same probability: $P(\{\omega\}) = c$ for all $\omega$. Additivity over all $|\Omega|$ outcomes forces $c = 1/|\Omega|$, so $|\Omega|$ must be finite, and then for every event</p>
+    $$ P(A) = \frac{|A|}{|\Omega|} = \frac{\text{number of outcomes in } A}{\text{number of outcomes in total}}. $$
+  </div>
+
+  <div class="box warn"><span class="label">No uniform probability on the positive integers</span>
+    <p>"Pick a positive integer uniformly at random" is impossible. If each integer had probability $c$, then $\sum_{n\ge1} c$ is $0$ (if $c = 0$) or $\infty$ (if $c &gt; 0$), never 1. Countable additivity rules it out.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: two four-sided dice, sixteen equally likely outcomes</div>
+    <svg id="diceSvg" viewBox="0 0 640 300" role="img" aria-label="A four by four grid of ordered dice outcomes with the cells of the selected event highlighted"></svg>
+    <div class="controls" id="diceBtns"></div>
+    <div class="caption" id="diceOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Rows are the first die, columns the second. Each cell has probability $1/16$, so every answer is (highlighted cells)/16. What to notice: "first larger than second" is everything below the diagonal; by symmetry it's half of the 12 off-diagonal cells, which is a faster count than listing.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q8</span>Two fair four-sided dice</div>
+    <div class="g-body"><p>Find the probability that (a) the sum is even; (b) the two outcomes are the same; (c) the first is larger than the second; (d) the first is a 4 or the second is a 4 or both.</p></div>
+    <details class="step"><summary>Step 1: The sample space</summary><div><p>$\Omega = \{1,2,3,4\}^2$, 16 equally likely ordered pairs. Every answer is a count over 16.</p></div></details>
+    <details class="step"><summary>(a), (b)</summary><div><p>(a) The sum is even when both are odd or both are even: $2\cdot2 + 2\cdot2 = 8$, so $1/2$. (b) The diagonal: $4/16 = 1/4$.</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>Off the diagonal there are 12 cells, split evenly between "first larger" and "second larger" by symmetry: $6/16 = 3/8$.</p></div></details>
+    <details class="step"><summary>(d) &amp; the takeaway</summary><div><p>By complement: neither is a 4 in $3\cdot3 = 9$ cells, so $1 - 9/16 = 7/16$. Adding "first is 4" (4 cells) and "second is 4" (4 cells) gives 8, which double-counts $(4, 4)$. That's the inclusion–exclusion correction of chapter <a href="probability-laws.html#union">B</a>: $4 + 4 - 1 = 7$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="countable">5. A countable sample space: the immortal players (HO1 Q9)</h2>
+
+  <p>When $\Omega$ is countably infinite you can't make outcomes equally likely, but you can still give each outcome a probability, as long as they're non-negative and sum to 1. Then $P(A) = \sum_{\omega\in A}P(\{\omega\})$.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO1 Q9</span>Who wins the coin game?</div>
+    <div class="g-body"><p>In the immortal-players game, let $\ell(x)$ be the length of the string $x$ (so $\ell(TTTTH) = 5$) and set $P(\{x\}) = 1/2^{\ell(x)}$. (a) Show this is a probability. (b) Find $P(\text{Mary wins})$.</p></div>
+    <details class="step"><summary>Step 1: Why $1/2^\ell$?</summary><div><p>The string of length $\ell$ is $\ell - 1$ tails then a head. With a fair coin and independent flips that has probability $(\tfrac12)^{\ell}$. The formula is just the coin's story.</p></div></details>
+    <details class="step"><summary>(a) It's a probability</summary><div><p>Each value is positive. There's exactly one string of each length, so the total is $\sum_{\ell\ge1}2^{-\ell} = \frac{1/2}{1 - 1/2} = 1$. Define $P(A) = \sum_{x\in A}P(\{x\})$; sums of non-negative terms over disjoint sets add, so countable additivity holds.
+    Note the never-ending string gets probability $1 - 1 = 0$: "nobody ever wins" is possible but has probability 0.</p></div></details>
+    <details class="step"><summary>(b) Mary wins</summary><div><p>Mary wins at lengths $1, 4, 7, \dots$:</p>
+    $$ P(A) = \frac12 + \frac1{2^4} + \frac1{2^7} + \cdots = \frac{1/2}{1 - 1/8} = \frac47. $$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Similarly Fred gets $\frac{1/4}{7/8} = \frac27$ and George $\frac17$. Going first is worth a lot: each player's chance is half the previous one's. The tool is a <strong>geometric series</strong> $\sum_{k\ge0}ar^k = \frac a{1-r}$ for $|r| &lt; 1$; it comes back in HW2 Q4, the geometric distribution (ch <a href="geometric-negbin.html">6</a>) and "A before B" (ch <a href="independence.html#repeated-trials">2</a>).</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: the immortal players, outcome by outcome</div>
+    <svg id="immSvg" viewBox="0 0 640 260" role="img" aria-label="Bars of probability one over two to the l for string lengths 1 to 10, coloured by which player wins"></svg>
+    <div class="caption">Bar $\ell$ is the probability that the first head comes on flip $\ell$, coloured by who flips it. The running totals on the right add the bars of each colour. What to notice: the first round ($\ell = 1, 2, 3$) already gives $\tfrac12, \tfrac14, \tfrac18$, in ratio 4 : 2 : 1, and every later round repeats that ratio at $1/8$ the scale. That's why the final answers are exactly $\tfrac47, \tfrac27, \tfrac17$.</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <div class="q">A fair coin is flipped until the first head. What is $P(\text{the number of flips is even})$?</div>
+    <button class="opt">$1/2$, by symmetry</button>
+    <button class="opt">$1/3$</button>
+    <button class="opt">$2/3$</button>
+    <button class="opt">$1/4$</button>
+    <div class="why"><strong>Why:</strong> $\frac14 + \frac1{16} + \cdots = \frac{1/4}{1 - 1/4} = \frac13$. There's no symmetry between odd and even: length 1 alone already has probability $\frac12$, so odd lengths get $\frac23$.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>$\Omega$ = all outcomes; choose it fine enough to describe every event, ideally with equally likely outcomes.</li>
+    <li>Events are subsets. "Or" is $\cup$, "and" is $\cap$, "not" is complement; De Morgan turns "none" and "not all" into intersections and unions of complements.</li>
+    <li>Axioms: $P(A)\ge0$, $P(\Omega) = 1$, countable additivity for disjoint events. They imply $P(\emptyset) = 0$, $P(A^c) = 1 - P(A)$, $0\le P\le1$.</li>
+    <li>Uniform on a finite $\Omega$: $P(A) = |A|/|\Omega|$. There's no uniform probability on an infinite countable set.</li>
+    <li>Countable $\Omega$: assign each outcome a probability, sum over the event; expect geometric series.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: Venn ----------
+  (() => {
+    const svg = document.getElementById("vennSvg"), out = document.getElementById("vennOut"), box = document.getElementById("vennBtns");
+    // pieces: 0 = A only, 1 = A∩B, 2 = B only, 3 = neither
+    const ex = [
+      ["A ∪ B", [0,1,2]], ["A ∩ B", [1]], ["Aᶜ", [2,3]], ["A ∩ Bᶜ", [0]],
+      ["(A ∪ B)ᶜ", [3]], ["Aᶜ ∩ Bᶜ", [3]], ["(A ∩ B)ᶜ", [0,2,3]], ["Aᶜ ∪ Bᶜ", [0,2,3]],
+      ["exactly one", [0,2]],
+    ];
+    const names = ["A ∩ Bᶜ", "A ∩ B", "Aᶜ ∩ B", "Aᶜ ∩ Bᶜ"];
+    const W = 640, H = 260, cx1 = 260, cx2 = 380, cy = 135, r = 95;
+    const defs = SG.el("defs");
+    defs.innerHTML = `<clipPath id="cA"><circle cx="${cx1}" cy="${cy}" r="${r}"/></clipPath><clipPath id="cB"><circle cx="${cx2}" cy="${cy}" r="${r}"/></clipPath>
+      <mask id="mNotA"><rect width="${W}" height="${H}" fill="white"/><circle cx="${cx1}" cy="${cy}" r="${r}" fill="black"/></mask>
+      <mask id="mNotB"><rect width="${W}" height="${H}" fill="white"/><circle cx="${cx2}" cy="${cy}" r="${r}" fill="black"/></mask>`;
+    svg.appendChild(defs);
+    const fillAttrs = {fill:"var(--accent)", opacity:0.35};
+    const P = [];
+    // piece 0: A minus B
+    let g = SG.el("g", {mask:"url(#mNotB)"}); g.appendChild(SG.el("circle", Object.assign({cx:cx1, cy, r}, fillAttrs))); P.push(g);
+    g = SG.el("g", {"clip-path":"url(#cA)"}); g.appendChild(SG.el("circle", Object.assign({cx:cx2, cy, r}, fillAttrs))); P.push(g);
+    g = SG.el("g", {mask:"url(#mNotA)"}); g.appendChild(SG.el("circle", Object.assign({cx:cx2, cy, r}, fillAttrs))); P.push(g);
+    g = SG.el("g", {mask:"url(#mNotA)"}); const g2 = SG.el("g", {mask:"url(#mNotB)"}); g2.appendChild(SG.el("rect", Object.assign({x:60, y:22, width:520, height:226, rx:10}, fillAttrs))); g.appendChild(g2); P.push(g);
+    P.forEach(p => svg.appendChild(p));
+    svg.appendChild(SG.el("rect", {x:60, y:22, width:520, height:226, rx:10, fill:"none", stroke:"var(--ink-mute)", "stroke-width":1.5}));
+    svg.appendChild(SG.el("circle", {cx:cx1, cy, r, fill:"none", stroke:"var(--ink)", "stroke-width":2}));
+    svg.appendChild(SG.el("circle", {cx:cx2, cy, r, fill:"none", stroke:"var(--ink)", "stroke-width":2}));
+    T(svg, 78, 42, "Ω", {"font-size":16, "font-style":"italic"});
+    T(svg, cx1 - 70, 60, "A", {"font-size":18, "font-weight":600});
+    T(svg, cx2 + 70, 60, "B", {"font-size":18, "font-weight":600});
+    T(svg, cx1 - 45, cy + 5, "A∩Bᶜ", {"font-size":12, fill:"var(--ink-soft)"});
+    T(svg, (cx1 + cx2) / 2, cy + 5, "A∩B", {"font-size":12, fill:"var(--ink-soft)"});
+    T(svg, cx2 + 45, cy + 5, "Aᶜ∩B", {"font-size":12, fill:"var(--ink-soft)"});
+    T(svg, 520, 235, "Aᶜ∩Bᶜ", {"font-size":12, fill:"var(--ink-soft)"});
+    let cur = 0;
+    ex.forEach(([s], i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = s; b.addEventListener("click", () => { cur = i; draw(); }); box.appendChild(b); });
+    function draw() {
+      const [s, on] = ex[cur];
+      P.forEach((p, i) => p.style.display = on.includes(i) ? "" : "none");
+      [...box.children].forEach((b, i) => b.style.outline = i === cur ? "2px solid var(--accent)" : "none");
+      out.textContent = `${s}  =  ${on.map(i => names[i]).join("  ∪  ")}`;
+    }
+    draw();
+  })();
+
+  // ---------- Figure 2: dice grid ----------
+  (() => {
+    const svg = document.getElementById("diceSvg"), out = document.getElementById("diceOut"), box = document.getElementById("diceBtns");
+    const ev = [
+      ["(a) sum even", (i, j) => (i + j) % 2 === 0],
+      ["(b) same", (i, j) => i === j],
+      ["(c) first > second", (i, j) => i > j],
+      ["(d) a 4 somewhere", (i, j) => i === 4 || j === 4],
+      ["neither is 4", (i, j) => i !== 4 && j !== 4],
+      ["sum = 5", (i, j) => i + j === 5],
+    ];
+    const x0 = 210, y0 = 40, s = 56;
+    T(svg, x0 + 2 * s, 24, "second die", {"font-size":12, fill:"var(--ink-mute)"});
+    T(svg, x0 - 42, y0 + 2 * s, "first die", {"font-size":12, fill:"var(--ink-mute)", transform:`rotate(-90 ${x0 - 42} ${y0 + 2 * s})`});
+    const cells = [];
+    for (let i = 1; i <= 4; i++) {
+      T(svg, x0 - 14, y0 + (i - 0.5) * s + 5, i, {"font-size":13, fill:"var(--ink-mute)"});
+      T(svg, x0 + (i - 0.5) * s, y0 + 4 * s + 18, i, {"font-size":13, fill:"var(--ink-mute)"});
+      for (let j = 1; j <= 4; j++) {
+        const r = SG.el("rect", {x:x0 + (j - 1) * s + 2, y:y0 + (i - 1) * s + 2, width:s - 4, height:s - 4, rx:6, stroke:"var(--line-2)", "stroke-width":1});
+        svg.appendChild(r);
+        T(svg, x0 + (j - 0.5) * s, y0 + (i - 0.5) * s + 5, `(${i},${j})`, {"font-size":12});
+        cells.push([i, j, r]);
+      }
+    }
+    let cur = 0;
+    ev.forEach(([n], k) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = n; b.addEventListener("click", () => { cur = k; draw(); }); box.appendChild(b); });
+    function draw() {
+      const [n, f] = ev[cur];
+      let c = 0;
+      cells.forEach(([i, j, r]) => { const on = f(i, j); if (on) c++; r.setAttribute("fill", on ? "var(--accent)" : "var(--panel)"); r.setAttribute("fill-opacity", on ? 0.4 : 1); });
+      [...box.children].forEach((b, k) => b.style.outline = k === cur ? "2px solid var(--accent)" : "none");
+      const g = (a, b) => b ? g(b, a % b) : a, d = g(c, 16);
+      out.textContent = `${n}: ${c} of 16 cells  →  P = ${c}/16${d > 1 && c ? ` = ${c / d}/${16 / d}` : ""}`;
+    }
+    draw();
+  })();
+
+  // ---------- Figure 3: immortal players ----------
+  (() => {
+    const svg = document.getElementById("immSvg");
+    const col = ["var(--accent)", "var(--accent-2)", "var(--accent-3)"], who = ["Mary", "Fred", "George"];
+    const x0 = 50, y0 = 220, bw = 36, gap = 8, hs = 360;
+    svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0 + 10 * (bw + gap), y2:y0, stroke:"var(--ink-mute)"}));
+    for (let l = 1; l <= 10; l++) {
+      const p = Math.pow(0.5, l), h = p * hs, x = x0 + (l - 1) * (bw + gap) + gap / 2;
+      svg.appendChild(SG.el("rect", {x, y:y0 - h, width:bw, height:Math.max(h, 0.5), fill:col[(l - 1) % 3], rx:3}));
+      T(svg, x + bw / 2, y0 + 16, l, {"font-size":12, fill:"var(--ink-mute)"});
+      if (l <= 4) T(svg, x + bw / 2, y0 - h - 6, l === 1 ? "1/2" : `1/${2 ** l}`, {"font-size":11, fill:"var(--ink-soft)"});
+    }
+    T(svg, x0 + 5 * (bw + gap), y0 + 34, "length ℓ of the string (flip on which the first head appears)", {"font-size":12, fill:"var(--ink-mute)"});
+    const tot = [0, 0, 0];
+    for (let l = 1; l <= 60; l++) tot[(l - 1) % 3] += Math.pow(0.5, l);
+    const frac = ["4/7", "2/7", "1/7"];
+    who.forEach((w, k) => {
+      const y = 60 + k * 40;
+      svg.appendChild(SG.el("rect", {x:500, y:y - 12, width:14, height:14, rx:3, fill:col[k]}));
+      T(svg, 522, y, `${w}: ${frac[k]} ≈ ${tot[k].toFixed(4)}`, {"text-anchor":"start", "font-size":13});
+    });
+    T(svg, 522, 190, "lengths 1,4,7,… / 2,5,8,… / 3,6,9,…", {"text-anchor":"start", "font-size":11, fill:"var(--ink-mute)"});
+  })();
+});
+</script>
+</body>
+</html>

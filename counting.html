@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting techniques · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="counting">
+<main>
+
+  <div class="eyebrow">Part 0 · Chapter C · Lectures 5–7 · Handout 2 Q1–8</div>
+  <h1>Counting: stages, permutations and combinations</h1>
+  <p class="subtitle">With equally likely outcomes, $P(A) = |A|/|\Omega|$, so probability becomes counting. This chapter builds every counting formula from one rule, the multiplication principle, and works Handout 2's first eight problems, including the birthday problem.
+  The one question to ask every time: <strong>does order matter?</strong></p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="principle">1. The multiplication principle</h2>
+
+  <p>Almost every count in this course is "do it in stages and multiply". The rule has fine print, and most counting mistakes come from ignoring it.</p>
+
+  <div class="box defn"><span class="label">Principle of counting (lectures 5–7)</span>
+    <p>Suppose an experiment</p>
+    <ol>
+      <li>runs in $K$ sequential stages,</li>
+      <li>has $n_i$ possible results at stage $i$, <em>whatever happened in earlier stages</em> (the options may change, but their number doesn't), and</li>
+      <li>a different result at <em>any</em> stage gives a different final outcome.</li>
+    </ol>
+    <p>Then the number of outcomes is $n_1\times n_2\times\cdots\times n_K = \prod_{i=1}^K n_i$.</p>
+  </div>
+
+  <div class="box warn"><span class="label">Condition 3 is the one people break</span>
+    <p>"Pick 2 of 5 people for a committee: 5 choices for the first, 4 for the second, so 20." Wrong: picking Ann then Bob and picking Bob then Ann are different stage results but the <em>same</em> committee, so condition 3 fails. Each committee was counted twice; the answer is $20/2 = 10$. When stages impose an order that the final outcome doesn't have, divide by the number of orderings. That's exactly how combinations are derived in section 3.</p>
+  </div>
+
+  <div class="box defn"><span class="label">Factorial</span>
+    <p>$n! = n(n-1)(n-2)\cdots1$ for $n\ge1$, and $0! = 1$. (The convention makes formulas like $\binom n0 = \frac{n!}{0!\,n!} = 1$ work.)</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q1</span>A subcommittee with one from each class</div>
+    <div class="g-body"><p>A committee has 3 freshmen, 4 sophomores, 5 juniors and 2 seniors. How many subcommittees of 4 have exactly one person from each class?</p></div>
+    <details class="step"><summary>Step 1: Stages</summary><div><p>Stage 1: a freshman (3 ways). Stage 2: a sophomore (4). Stage 3: a junior (5). Stage 4: a senior (2).</p></div></details>
+    <details class="step"><summary>Step 2: Check condition 3</summary><div><p>Each stage fills a <em>labelled</em> slot (the freshman slot, the sophomore slot, …), so different choices give different subcommittees and no subcommittee is produced twice.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$3\cdot4\cdot5\cdot2 = 120$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q2</span>How many subsets?</div>
+    <div class="g-body"><p>How many subsets does a set of $n$ elements have, including $\emptyset$?</p></div>
+    <details class="step"><summary>Step 1: The trick</summary><div><p>Build a subset in $n$ stages: for element $i$, decide "in" or "out". 2 choices each time, and different decisions give different subsets.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$2^n$. That's why the collection of all subsets of $\Omega$ is written $2^\Omega$ (lecture 5). Cross-check: summing subsets by size gives $\sum_k\binom nk = 2^n$, the binomial theorem at $x = y = 1$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="permutations">2. Permutations: ordering things</h2>
+
+  <div class="box defn"><span class="label">Permutations and k-permutations</span>
+    <ul>
+      <li><strong>Permutation:</strong> the number of ways to order $n$ distinct objects is $n!$ ($n$ stages, with $n_i = n - i + 1$ choices for position $i$).</li>
+      <li><strong>$k$-permutation:</strong> the number of ways to choose $k$ of $n$ distinct objects <em>in order</em> is
+      $$ (n)_k = n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}. $$</li>
+    </ul>
+  </div>
+
+  <div class="box proof"><span class="label">Two derivations of n!/(n−k)! (lecture 6)</span>
+    <p><strong>Approach 1, $k$ stages:</strong> position 1 has $n$ choices, position 2 has $n - 1$, …, position $k$ has $n - k + 1$. Multiply.</p>
+    <p><strong>Approach 2, order everything:</strong> ordering all $n$ objects is a two-stage experiment: fill the first $k$ positions (the unknown $n_1$ ways), then order the remaining $n - k$ objects ($n_2 = (n-k)!$ ways). Since $n_1\cdot n_2 = n!$, $n_1 = n!/(n-k)!$.</p>
+  </div>
+
+  <div class="box key"><span class="label">Blocks: glue together, then arrange inside</span>
+    <p>"These must sit together" problems: treat each group as one super-object. Arrange the super-objects, then multiply by the arrangements <em>inside</em> each group.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q3</span>Mr. Jones's bookshelf</div>
+    <div class="g-body"><p>10 books: 4 math, 3 chemistry, 2 history, 1 language. Books on the same subject must be together. How many arrangements?</p></div>
+    <details class="step"><summary>Step 1: Order the subjects</summary><div><p>Four subject blocks can be ordered in $4! = 24$ ways.</p></div></details>
+    <details class="step"><summary>Step 2: Order within each block</summary><div><p>$4!\cdot3!\cdot2!\cdot1! = 24\cdot6\cdot2\cdot1 = 288$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$4!\cdot4!\cdot3!\cdot2!\cdot1! = 24\cdot288 = 6912$. A common slip is forgetting step 1, the order of the blocks themselves.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q4</span>Three CMU and three MIT students in a row</div>
+    <div class="g-body"><p>(a) In how many ways can they sit? (b) If each school sits together as a group? (c) If only the CMU students must sit together? (d) If no two people from the same school sit next to each other?</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Six distinct people: $6! = 720$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>Two blocks: $2!$ orders of the blocks, times $3!$ inside each: $2\cdot6\cdot6 = 72$.</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>Glue the CMU students into one block. Now arrange 4 objects (the block and three MIT students): $4!$, times $3!$ inside the block: $24\cdot6 = 144$.
+    "Only CMU must sit together" doesn't forbid the MIT students from also happening to sit together, so the 72 from (b) are included.</p></div></details>
+    <details class="step"><summary>(d) &amp; the takeaway</summary><div><p>Schools must alternate: CMCMCM or MCMCMC (2 patterns). Fill the CMU seats in $3!$ ways and the MIT seats in $3!$: $2\cdot6\cdot6 = 72$.
+    The pattern-then-fill approach (decide the shape first, then place people) handles most seating restrictions.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="combinations">3. Combinations: when order doesn't matter</h2>
+
+  <div class="box defn"><span class="label">Binomial coefficient ("n choose k")</span>
+    $$ \binom nk = \frac{n!}{k!\,(n-k)!} = \text{number of ways to choose } k \text{ of } n \text{ distinct objects, ignoring order.} $$
+  </div>
+
+  <div class="box proof"><span class="label">Derivation (lecture 7)</span>
+    <p>Count ordered choices ($k$-permutations) in two stages: first choose <em>which</em> $k$ objects ($\binom nk$ ways, the unknown), then order them ($k!$ ways). So</p>
+    $$ \frac{n!}{(n-k)!} = \binom nk\cdot k! \quad\Longrightarrow\quad \binom nk = \frac{n!}{k!\,(n-k)!}. $$
+    <p>Every unordered selection appears exactly $k!$ times among the ordered ones, so we divide by $k!$. Figure 1 shows the grouping.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: ordered selections, grouped by which objects were chosen</div>
+    <svg id="combSvg" viewBox="0 0 640 270" role="img" aria-label="All ordered selections of k letters from n, arranged in columns by the set of letters chosen"></svg>
+    <div class="controls">
+      <label>n <input type="range" id="cbN" min="3" max="5" step="1" value="5" data-out="cbNv" data-fmt="int"><span class="val" id="cbNv"></span></label>
+      <label>k <input type="range" id="cbK" min="1" max="3" step="1" value="3" data-out="cbKv" data-fmt="int"><span class="val" id="cbKv"></span></label>
+    </div>
+    <div class="caption" id="cbOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Every ordered selection of $k$ letters from the first $n$ letters is listed once. Each column holds the selections that use the same set of letters (the column heading). What to notice: every column has the same height, $k!$, so (number of columns) = (ordered count) / $k!$. The number of columns is $\binom nk$.</div>
+  </div>
+
+  <div class="box key"><span class="label">Useful identities</span>
+    <ul>
+      <li>Symmetry: $\binom nk = \binom n{n-k}$. Choosing who's in is choosing who's out.</li>
+      <li>$\binom n0 = \binom nn = 1$, $\binom n1 = n$; $\binom nk = 0$ if $k &gt; n$ or $k &lt; 0$.</li>
+      <li>Pascal: $\binom nk = \binom{n-1}{k-1} + \binom{n-1}k$ (object $n$ is chosen or not).</li>
+      <li>Binomial theorem: $(x + y)^n = \sum_k\binom nk x^ky^{n-k}$.</li>
+    </ul>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q6</span>Sequences of heads and tails</div>
+    <div class="g-body"><p>A coin is tossed $n$ times and $k$ heads are observed. How many sequences of $k$ heads and $n-k$ tails are there?</p></div>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>A sequence is determined by <em>which</em> $k$ of the $n$ positions hold heads, so $\binom nk$. This is the lecture's "alternative definition" of $\binom nk$: the number of binary strings of length $n$ with $k$ ones. It's where the $\binom nk$ in the binomial p.m.f. comes from (ch <a href="binomial.html">5</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q7</span>A committee, then a feud</div>
+    <div class="g-body"><p>From 5 MIT and 7 CMU students, how many committees of 2 MIT and 3 CMU students are there? What if 2 of the CMU students refuse to serve together?</p></div>
+    <details class="step"><summary>Step 1: No restriction</summary><div><p>Two stages (choose the MIT members, then the CMU members): $\binom52\binom73 = 10\cdot35 = 350$.</p></div></details>
+    <details class="step"><summary>Step 2: The feud, by complement</summary><div><p>Count the bad CMU trios: both feuding students plus one of the other 5, so $\binom22\binom51 = 5$. Allowed CMU trios: $35 - 5 = 30$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$10\cdot30 = 300$. Lecture's alternative: split into cases. Neither feuder: $\binom53 = 10$; exactly one: $2\cdot\binom52 = 20$; total 30, same answer. Subtracting the forbidden cases is usually shorter than adding up the allowed ones.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q8</span>Ten coin tosses</div>
+    <div class="g-body"><p>A fair coin is tossed 10 times. Find $P(\text{exactly 3 heads})$ and $P(\text{3 or fewer heads})$.</p></div>
+    <details class="step"><summary>Step 1: Equally likely outcomes</summary><div><p>$|\Omega| = 2^{10} = 1024$ equally likely sequences. By Q6, $\binom{10}k$ of them have exactly $k$ heads.</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>$P(3) = \binom{10}3/1024 = 120/1024 = 15/128\approx0.117$. $P(\le3) = (1 + 10 + 45 + 120)/1024 = 176/1024 = 11/64\approx0.172$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>This is the Bin(10, ½) p.m.f., derived purely by counting. With a biased coin the outcomes stop being equally likely and you need the $p^k(1-p)^{n-k}$ factor (chapter <a href="binomial.html">5</a>).</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="birthday">4. The birthday problem (HO2 Q5)</h2>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q5</span>Two people with the same birthday</div>
+    <div class="g-body"><p>$n$ unrelated people ($2\le n\le365$) are in a room, and each of 365 days is equally likely to be a birthday. What's the probability that at least two share a birthday?</p></div>
+    <details class="step"><summary>Step 1: The sample space</summary><div><p>Ordered lists of $n$ birthdays: $|\Omega| = 365^n$, all equally likely. (Ordered, because people are distinguishable; that's what makes the lists equally likely.)</p></div></details>
+    <details class="step"><summary>Step 2: Complement</summary><div><p>"At least two share" is messy (which two? how many pairs?). Its complement, "all different", is a $k$-permutation: $365\cdot364\cdots(365 - n + 1)$ lists.</p></div></details>
+    <details class="step"><summary>Answer</summary><div>
+      $$ P(\text{some shared birthday}) = 1 - \frac{365\cdot364\cdots(365-n+1)}{365^n} = 1 - \prod_{i=0}^{n-1}\Big(1 - \frac i{365}\Big). $$
+      <p>It passes ½ at $n = 23$ ($\approx0.507$) and is $\approx0.970$ at $n = 50$. For the 81 students of HO1 Q4 it's $0.99993$.</p></div></details>
+    <details class="step"><summary>The takeaway: why so small an n?</summary><div><p>People compare $n$ with 365, but the right comparison is the number of <strong>pairs</strong>, $\binom n2$. At $n = 23$ there are 253 pairs, each matching with probability $1/365$. Since $1 - x\approx e^{-x}$, $P\approx1 - e^{-n(n-1)/730}$, which is exactly $\frac12$ when $\binom n2\approx253$.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: P(some shared birthday) against group size</div>
+    <svg id="bdSvg" viewBox="0 0 640 300" role="img" aria-label="Rising S-shaped curve of the birthday probability for group sizes 1 to 80, with a marker at the chosen n"></svg>
+    <div class="controls">
+      <label>n people <input type="range" id="bdN" min="2" max="80" step="1" value="23" data-out="bdNv" data-fmt="int"><span class="val" id="bdNv"></span></label>
+    </div>
+    <div class="caption" id="bdOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Solid curve: the exact probability. Dashed: the pairs approximation $1 - e^{-n(n-1)/730}$. Faint line: the naive guess $n/365$. What to notice: the exact and approximate curves are almost indistinguishable, while $n/365$ is wildly too small. The number of pairs, not the number of people, drives the probability.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="choosing">5. Which formula? Four ways to choose k from n</h2>
+
+  <p>Picking $k$ items from $n$ distinct ones comes in four flavours, depending on two yes/no questions: does order matter, and can an item be picked more than once?</p>
+
+  <div class="scroll-x"><table class="tight">
+    <tr><th></th><th>Without replacement (no repeats)</th><th>With replacement (repeats allowed)</th></tr>
+    <tr><td><strong>Order matters</strong></td><td>$\dfrac{n!}{(n-k)!}$ <br><span class="tiny muted">seat $k$ of $n$ people in a row</span></td><td>$n^k$ <br><span class="tiny muted">$k$ dice; PIN codes; birthdays</span></td></tr>
+    <tr><td><strong>Order doesn't matter</strong></td><td>$\dbinom nk$ <br><span class="tiny muted">committees; poker hands</span></td><td>$\dbinom{n+k-1}{k}$ <br><span class="tiny muted">"stars and bars" (ch <a href="counting-probability.html#stars-bars">D</a>)</span></td></tr>
+  </table></div>
+
+  <div class="box warn"><span class="label">Only three of these give equally likely outcomes</span>
+    <p>If you draw at random, the outcomes counted by $n^k$, $n!/(n-k)!$ and $\binom nk$ are equally likely, so you can divide counts. The unordered-with-replacement outcomes are <strong>not</strong> equally likely: rolling two dice, $\{1, 2\}$ (which can happen as (1,2) or (2,1)) is twice as likely as $\{1, 1\}$. Use stars and bars to count, never to compute probabilities by $|A|/|\Omega|$.</p>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <div class="q">10 people enter a raffle with three <em>different</em> prizes (1st, 2nd, 3rd), and no one can win twice. How many outcomes?</div>
+    <button class="opt">$10\cdot9\cdot8 = 720$</button>
+    <button class="opt">$\binom{10}3 = 120$</button>
+    <button class="opt">$10^3 = 1000$</button>
+    <button class="opt">$\binom{12}3 = 220$</button>
+    <div class="why"><strong>Why:</strong> distinct prizes mean order matters (Ann 1st and Bob 2nd differs from the reverse), and no one wins twice means no repeats: a 3-permutation. $\binom{10}3$ would be right for three identical prizes; $10^3$ if one person could win several; $\binom{12}3$ is stars and bars, which doesn't fit.</div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <div class="q">A poker hand is 5 cards from 52. How many hands are a full house (three of one rank, two of another)?</div>
+    <button class="opt">$13\cdot12\cdot\binom43\binom42/2 = 1872$</button>
+    <button class="opt">$\binom{13}2\binom43\binom42 = 1872$</button>
+    <button class="opt">$13\cdot\binom43\cdot12\cdot\binom42 = 3744$</button>
+    <button class="opt">$\binom{52}5/13 \approx 199{,}920$</button>
+    <div class="why"><strong>Why:</strong> choose the rank of the triple (13), which 3 suits (4), the rank of the pair (12 remaining), which 2 suits (6). The ranks play <em>different roles</em> (kings full of twos ≠ twos full of kings), so order between them matters and you must not divide by 2. $\binom{13}2$ treats the two ranks as interchangeable, which undercounts by exactly that factor.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>Multiplication principle: stages, a fixed number of choices at each stage, and distinct stage results give distinct outcomes.</li>
+    <li>Order $n$ things: $n!$. Pick $k$ in order: $n!/(n-k)!$. Pick $k$ ignoring order: $\binom nk$ (divide the ordered count by $k!$).</li>
+    <li>Groups that must sit together: arrange the blocks, then inside each block.</li>
+    <li>Restrictions: count the forbidden cases and subtract, or split into cases.</li>
+    <li>Birthday-type problems: count the complement ("all different"); it's the number of pairs that matters.</li>
+    <li>Always ask: does order matter? Are repeats allowed?</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+
+  // ---------- Figure 1: permutations grouped into combinations ----------
+  (() => {
+    const svg = document.getElementById("combSvg"), out = document.getElementById("cbOut"), nIn = document.getElementById("cbN"), kIn = document.getElementById("cbK");
+    const L = "ABCDE";
+    const combos = (arr, k) => k === 0 ? [[]] : arr.flatMap((x, i) => combos(arr.slice(i + 1), k - 1).map(c => [x, ...c]));
+    const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+    function draw() {
+      let n = +nIn.value, k = +kIn.value;
+      if (k > n) { k = n; kIn.value = n; document.getElementById("cbKv").textContent = n; }
+      svg.innerHTML = "";
+      const cs = combos(L.slice(0, n).split(""), k), colW = Math.min(110, 600 / cs.length), x0 = 320 - colW * cs.length / 2;
+      const pal = ["var(--accent)", "var(--accent-2)", "var(--accent-3)", "var(--gold)", "var(--rose)"];
+      cs.forEach((c, j) => {
+        const x = x0 + j * colW + colW / 2;
+        T(svg, x, 26, "{" + c.join(",") + "}", {"font-size":12, "font-weight":600, fill:"var(--ink-soft)"});
+        perms(c).forEach((p, i) => {
+          svg.appendChild(SG.el("rect", {x:x - colW / 2 + 4, y:38 + i * 34, width:colW - 8, height:28, rx:5, fill:pal[j % 5], "fill-opacity":0.22, stroke:pal[j % 5]}));
+          T(svg, x, 57 + i * 34, p.join(""), {"font-size":13, "font-family":"var(--mono)"});
+        });
+      });
+      const f = m => m <= 1 ? 1 : m * f(m - 1), ord = f(n) / f(n - k);
+      out.textContent = `ordered: ${n}!/(${n}−${k})! = ${ord}   ÷ k! = ${f(k)}   →   C(${n},${k}) = ${cs.length} columns`;
+    }
+    nIn.addEventListener("input", draw); kIn.addEventListener("input", draw); draw();
+  })();
+
+  // ---------- Figure 2: birthday ----------
+  (() => {
+    const svg = document.getElementById("bdSvg"), out = document.getElementById("bdOut"), nIn = document.getElementById("bdN");
+    const x0 = 55, y0 = 260, W = 560, H = 230, N = 80;
+    const X = n => x0 + n / N * W, Y = p => y0 - p * H;
+    const exact = n => { let q = 1; for (let i = 0; i < n; i++) q *= (365 - i) / 365; return 1 - q; };
+    const approx = n => 1 - Math.exp(-n * (n - 1) / 730);
+    svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0 + W, y2:y0, stroke:"var(--ink-mute)"}));
+    svg.appendChild(SG.el("line", {x1:x0, y1:y0, x2:x0, y2:y0 - H, stroke:"var(--ink-mute)"}));
+    [0, 0.5, 1].forEach(p => { T(svg, x0 - 8, Y(p) + 4, p, {"text-anchor":"end", "font-size":11, fill:"var(--ink-mute)"}); svg.appendChild(SG.el("line", {x1:x0, y1:Y(p), x2:x0 + W, y2:Y(p), stroke:"var(--line)", "stroke-dasharray":p === 0.5 ? "3 3" : "0"})); });
+    [0, 20, 40, 60, 80].forEach(n => T(svg, X(n), y0 + 16, n, {"font-size":11, fill:"var(--ink-mute)"}));
+    T(svg, x0 + W / 2, y0 + 34, "number of people n", {"font-size":12, fill:"var(--ink-mute)"});
+    const path = f => Array.from({length:N}, (_, i) => i + 1).map((n, i) => `${i ? "L" : "M"}${X(n)},${Y(Math.min(1, f(n)))}`).join("");
+    svg.appendChild(SG.el("path", {d:path(n => n / 365), fill:"none", stroke:"var(--ink-mute)", "stroke-width":1.5, "stroke-opacity":0.5}));
+    svg.appendChild(SG.el("path", {d:path(approx), fill:"none", stroke:"var(--accent-2)", "stroke-width":2, "stroke-dasharray":"6 4"}));
+    svg.appendChild(SG.el("path", {d:path(exact), fill:"none", stroke:"var(--accent)", "stroke-width":2.5}));
+    T(svg, X(70), Y(70 / 365) - 8, "naive n/365", {"font-size":11, fill:"var(--ink-mute)"});
+    const vl = SG.el("line", {stroke:"var(--ink-soft)", "stroke-dasharray":"2 3"}); svg.appendChild(vl);
+    const dot = SG.el("circle", {r:5, fill:"var(--accent)"}); svg.appendChild(dot);
+    const lab = T(svg, 0, 0, "", {"font-size":12, "text-anchor":"start"});
+    function draw() {
+      const n = +nIn.value, p = exact(n);
+      vl.setAttribute("x1", X(n)); vl.setAttribute("x2", X(n)); vl.setAttribute("y1", y0); vl.setAttribute("y2", Y(p));
+      dot.setAttribute("cx", X(n)); dot.setAttribute("cy", Y(p));
+      lab.setAttribute("x", Math.min(X(n) + 8, x0 + W - 90)); lab.setAttribute("y", Y(p) + (p > 0.85 ? 18 : -8)); lab.textContent = p.toFixed(4);
+      out.textContent = `n = ${n}: exact ${p.toFixed(4)} · pairs C(n,2) = ${n * (n - 1) / 2} · approx ${approx(n).toFixed(4)} · naive ${(n / 365).toFixed(3)}`;
+    }
+    nIn.addEventListener("input", draw); draw();
+  })();
+});
+</script>
+</body>
+</html>

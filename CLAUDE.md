@@ -25,9 +25,15 @@ Exam 2 ran from lecture 12 through lecture 21 slide 8. The final (Thu Dec 10,
 5:30–7:30pm, cumulative) adds chapters 13–22: lectures 21–35, Handouts 6–10,
 Homeworks 4–9. Chapter 22 (limit theorems) follows lecture 34; Handout 10 itself
 was never downloaded, so only the HO10 problems the slides show are worked.
+Part 0 (chapters A–D: `axioms`, `probability-laws`, `counting`,
+`counting-probability`) covers Midterm 1: lectures 4–8, Handouts 1–2, Homeworks 2–3
+(HW2 is worked in chapter D, HW3 in `homework.html`). They are lettered, not numbered,
+so chapters 1–22 keep their numbers. Lecture 10 and Homework 1 were never downloaded.
 `final-review.html` works lecture 35 (the review lecture) P1–P5. `homework.html`
 maps every homework problem to the chapter that works it, so update it when you add
 homeworks (HW10 onward is not in the guide yet).
+Write a literal dollar sign in body text as `<span>$</span>`, never `\$`: KaTeX
+auto-render pairs a text-mode `\$` with the next `$` and swallows the words between.
 Lecture slides, handouts and homeworks are not stored here.
 
 ## Shared artifact

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partitions & counting probabilities · 36-225 Final Exam Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="counting-probability">
+<main>
+
+  <div class="eyebrow">Part 0 · Chapter D · Lectures 7–8 · Handout 2 Q9–13 · Homework 2</div>
+  <h1>Partitions and equally likely probabilities</h1>
+  <p class="subtitle">The last counting tool, splitting objects into groups (the multinomial coefficient), and then the payoff: computing probabilities by counting, where the whole difficulty is choosing a sample space whose outcomes really are equally likely and counting the event in that <em>same</em> sample space.
+  It ends with all eight Homework 2 problems worked step by step.</p>
+
+  <div data-toc></div>
+
+  <!-- ============================================================ -->
+  <h2 id="partitions">1. Partitions: the multinomial coefficient</h2>
+
+  <div class="box defn"><span class="label">Multinomial coefficient (lectures 5–8)</span>
+    <p>The number of ways to split $n$ distinct objects into $r$ <strong>labelled</strong> groups of sizes $n_1, \dots, n_r$ (with $n_1 + \dots + n_r = n$) is</p>
+    $$ \binom n{n_1, n_2, \dots, n_r} = \frac{n!}{n_1!\,n_2!\cdots n_r!}. $$
+    <p>With $r = 2$ it's the binomial coefficient: choosing the $n_1$ for group 1 decides group 2. So $\binom n{n_1, n_2} = \binom n{n_1}$.</p>
+  </div>
+
+  <div class="box proof"><span class="label">Proof sketch (lecture 8): choose the groups one at a time</span>
+    <p>Step 1: pick group 1's members, $\binom n{n_1}$ ways. Step 2: pick group 2 from the rest, $\binom{n-n_1}{n_2}$. … Step $r - 1$: $\binom{n-n_1-\cdots-n_{r-2}}{n_{r-1}}$. Step $r$: the leftovers <em>are</em> group $r$, 1 way (that's the lecture's "step $r$?"). Multiply, and the factorials telescope:</p>
+    $$ \frac{n!}{n_1!\,(n-n_1)!}\cdot\frac{(n-n_1)!}{n_2!\,(n-n_1-n_2)!}\cdots = \frac{n!}{n_1!\,n_2!\cdots n_r!}. $$
+  </div>
+
+  <div class="box intuition"><span class="label">Same formula, second meaning: arranging repeated letters</span>
+    <p>Arranging the letters of a word with repeats is a partition: the $n$ <em>positions</em> are split into a group for each letter. Equivalently, tag the repeated letters so all are distinct ($n!$ arrangements), then erase the tags. Each word was produced $n_1!\,n_2!\cdots$ times, once per way of shuffling identical letters among themselves, so divide.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 1: tagged arrangements collapsing to one word</div>
+    <svg id="wordSvg" viewBox="0 0 640 250" role="img" aria-label="Grid of tagged letter arrangements that all spell the same word once the tags are erased"></svg>
+    <div class="controls" id="wordBtns"></div>
+    <div class="caption" id="wordOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Every box spells the same word once you ignore the subscripts; they differ only in how identical letters were swapped among themselves. What to notice: the number of boxes is the denominator $n_1!\,n_2!\cdots$, and it's the same for every word you could form from these letters. Dividing $n!$ by it counts the distinct words.</div>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q9</span>Rearranging PEPPER</div>
+    <div class="g-body"><p>How many different words (even meaningless) can be made by rearranging PEPPER?</p></div>
+    <details class="step"><summary>Step 1: Letter counts</summary><div><p>6 letters: P×3, E×2, R×1.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$\dfrac{6!}{3!\,2!\,1!} = \dfrac{720}{12} = 60$. As a partition: split the 6 positions into a P-group of size 3, an E-group of size 2 and an R-group of size 1.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="labels">2. Labelled vs unlabelled groups</h2>
+
+  <p>The multinomial counts <strong>labelled</strong> groups: "team 1 is {Ann, Bob}" differs from "team 2 is {Ann, Bob}". When the groups have no names and the same size, swapping whole groups gives the same split, and you must divide by the number of ways to swap them.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q10</span>Two teams of five</div>
+    <div class="g-body"><p>10 children are divided into two teams of 5. (a) Each team plays in a separate league: how many divisions? (b) The two teams play in the same league?</p></div>
+    <details class="step"><summary>(a) Labelled</summary><div><p>The leagues label the teams ("league X team" vs "league Y team"), so it's a multinomial: $\binom{10}{5, 5} = \binom{10}5 = 252$.</p></div></details>
+    <details class="step"><summary>(b) Unlabelled</summary><div><p>Now $\{A\text{'s team}, B\text{'s team}\}$ and the swap are the same division, and every division was counted twice in (a): $252/2! = 126$.</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Another way to see 126: child 1's team is "the team with child 1"; choose their 4 teammates from the other 9, $\binom94 = 126$. Naming one group by a member removes the symmetry.</p></div></details>
+  </div>
+
+  <div class="box warn"><span class="label">When to divide by r!</span>
+    <p>Divide by $r!$ only when <strong>all</strong> of: the groups are unlabelled, and they all have the same size. With unequal sizes the groups are labelled by their sizes, and nothing is double-counted. (Splitting 10 children into teams of 3 and 7 is $\binom{10}3 = 120$, no division.) With some equal sizes, divide by the factorial of each set of equal-size groups.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">Try it</span>Pairing up six people</div>
+    <div class="g-body"><p>In how many ways can 6 people be split into 3 unlabelled pairs?</p></div>
+    <details class="step"><summary>Answer, two ways</summary><div><p>Multinomial then unlabel: $\frac{6!}{2!\,2!\,2!}\big/3! = 90/6 = 15$.
+    Or sequentially: person 1 picks a partner (5 ways), the lowest-numbered remaining person picks a partner (3 ways), the last two pair up (1 way): $5\cdot3\cdot1 = 15$.</p></div></details>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="uniform">3. Probability by counting: the recipe</h2>
+
+  <div class="box key"><span class="label">The recipe</span>
+    <ol>
+      <li><strong>Choose $\Omega$ so outcomes are equally likely.</strong> Usually that means treating people, dice, balls, etc. as distinguishable, and recording the order if the process is sequential.</li>
+      <li><strong>Count $|\Omega|$.</strong></li>
+      <li><strong>Count $|A|$ in the same $\Omega$.</strong> If $\Omega$ is ordered, count ordered outcomes in $A$; if unordered, unordered.</li>
+      <li>$P(A) = |A|/|\Omega|$. Sanity check that it's in $[0, 1]$, and try a tiny case by listing.</li>
+    </ol>
+    <p>Ordered and unordered both work when draws are without replacement (HW2 Q3 proves they agree). Mixing them, an ordered numerator over an unordered denominator, is the classic error.</p>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q11</span>A committee from two parties</div>
+    <div class="g-body"><p>A committee of 5 is chosen at random from 6 members of party A and 9 of party B. Find $P(\text{3 from A and 2 from B})$.</p></div>
+    <details class="step"><summary>Step 1: Ω</summary><div><p>Unordered committees of 5 from 15 people, each equally likely: $|\Omega| = \binom{15}5 = 3003$.</p></div></details>
+    <details class="step"><summary>Step 2: |A|</summary><div><p>Two stages: 3 of the 6 A's, then 2 of the 9 B's: $\binom63\binom92 = 20\cdot36 = 720$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$720/3003 = 240/1001\approx0.240$. This is a hypergeometric probability, $\text{HG}(6, 9, 5)$ at 3 (chapter <a href="hypergeometric.html">7</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q12</span>Teachers to schools</div>
+    <div class="g-body"><p>8 new teachers are assigned at random to 4 schools. What's the probability each school gets 2?</p></div>
+    <details class="step"><summary>Step 1: Ω</summary><div><p>Each teacher independently goes to one of 4 schools, so an outcome is a list of 8 school labels: $|\Omega| = 4^8 = 65{,}536$, equally likely.
+    (Counting "how many teachers per school" instead would give outcomes that are <em>not</em> equally likely; see the warning in ch <a href="counting.html#choosing">C</a>.)</p></div></details>
+    <details class="step"><summary>Step 2: |A|</summary><div><p>Lists with exactly two of each label: a partition of the 8 teachers into labelled groups of size 2, 2, 2, 2: $\frac{8!}{2!^4} = 2520$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>$2520/65536 = 315/8192\approx0.0385$. The schools are labelled (different schools), so no division by $4!$. Even the "most balanced" outcome is rare: there are a lot of unbalanced ways.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HO2 Q13</span>Orders to distributors</div>
+    <div class="g-body"><p>A company places $n$ orders among $M$ distributors ($n &lt; M$), each order equally likely to go to any distributor, with no restrictions. (a) $P$(the $n$ orders go to $n$ distinct distributors)? (b) $P$(distributor 1 gets exactly $k$ orders)?</p></div>
+    <details class="step"><summary>Step 1: Ω</summary><div><p>An outcome lists the distributor for each order: $|\Omega| = M^n$, equally likely.</p></div></details>
+    <details class="step"><summary>(a)</summary><div><p>All different is an $n$-permutation of the $M$ distributors:</p>
+    $$ P = \frac{M(M-1)\cdots(M-n+1)}{M^n} = \frac{M!}{(M-n)!\,M^n}. $$
+    <p>With $M = 365$ this is exactly the birthday problem's "no match".</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>Choose which $k$ orders go to distributor 1 ($\binom nk$), then send each of the other $n - k$ to one of the remaining $M - 1$:</p>
+    $$ P = \frac{\binom nk(M-1)^{n-k}}{M^n} = \binom nk\Big(\frac1M\Big)^k\Big(1 - \frac1M\Big)^{n-k}. $$</div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>(b) is the $\text{Bin}(n, 1/M)$ p.m.f.: each order independently "hits" distributor 1 with probability $1/M$. The same "balls into boxes" model covers birthdays, elevators (HW2 Q8) and teachers (Q12). Figure 2 simulates it.</p></div></details>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 2: n balls thrown into M boxes</div>
+    <svg id="bbSvg" viewBox="0 0 640 250" role="img" aria-label="Boxes with balls dropped into them at random, and a table of simulated versus exact probabilities"></svg>
+    <div class="controls">
+      <label>n balls <input type="range" id="bbN" min="1" max="12" step="1" value="5" data-out="bbNv" data-fmt="int"><span class="val" id="bbNv"></span></label>
+      <label>M boxes <input type="range" id="bbM" min="2" max="12" step="1" value="7" data-out="bbMv" data-fmt="int"><span class="val" id="bbMv"></span></label>
+      <label>k <input type="range" id="bbK" min="0" max="12" step="1" value="1" data-out="bbKv" data-fmt="int"><span class="val" id="bbKv"></span></label>
+      <button class="btn primary" id="bbRun">Throw 5,000 times</button>
+      <button class="btn" id="bbQ8">HW2 Q8: 5 into 7</button>
+      <button class="btn" id="bbQ12">HO2 Q12: 8 into 4</button>
+    </div>
+    <div class="caption" id="bbOut" style="font-family:var(--mono); white-space:pre-line"></div>
+    <div class="caption">The picture shows the last throw. The readout compares simulated frequencies with the exact formulas: all boxes different $\frac{M!}{(M-n)!M^n}$, box 1 gets exactly $k$ $\binom nk\frac{(M-1)^{n-k}}{M^n}$, and (when $M$ divides $n$) every box gets the same number, a multinomial over $M^n$. What to notice: with 5 passengers and 7 floors, "everyone gets off on a different floor" happens only about 15% of the time; collisions are the norm.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="stars-bars">4. Stars and bars: splitting identical things</h2>
+
+  <p>Homework 2 Q1 and Q5 need one more count that isn't on the slides: how many ways can $n$ <em>identical</em> units be split among $r$ labelled bins?</p>
+
+  <div class="box defn"><span class="label">Stars and bars</span>
+    <ul>
+      <li>Solutions of $x_1 + \dots + x_r = n$ with every $x_i\ge1$ (positive): $\displaystyle\binom{n-1}{r-1}$.</li>
+      <li>With every $x_i\ge0$ (non-negative): $\displaystyle\binom{n+r-1}{r-1}$.</li>
+    </ul>
+  </div>
+
+  <div class="box proof"><span class="label">Why</span>
+    <p>Line up $n$ stars. There are $n - 1$ gaps between neighbouring stars. Choosing $r - 1$ of those gaps for bars cuts the line into $r$ non-empty runs, the sizes $x_1, \dots, x_r$; different choices give different solutions. So $\binom{n-1}{r-1}$.
+    For $x_i\ge0$, add 1 to each variable: $y_i = x_i + 1\ge1$ and $\sum y_i = n + r$, giving $\binom{n+r-1}{r-1}$.</p>
+  </div>
+
+  <div class="viz">
+    <div class="viz-title">Figure 3: one composition of 10 into 4 positive parts</div>
+    <svg id="sbSvg" viewBox="0 0 640 140" role="img" aria-label="Ten stars in a row with three bars in gaps splitting them into four groups"></svg>
+    <div class="controls"><button class="btn" id="sbNew">Random split</button></div>
+    <div class="caption" id="sbOut" style="font-family:var(--mono)"></div>
+    <div class="caption">Ten stars, nine gaps; three bars go into three different gaps. What to notice: a bar can't sit at either end or share a gap with another bar, which is exactly what forces every part to be at least 1. There are $\binom93 = 84$ such splits.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="hw2">5. Homework 2 walkthroughs</h2>
+
+  <p>All eight problems, with every answer checked in Python (by enumerating small cases wherever one exists). Try each one before opening the steps.</p>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q1</span>Dice summing to n + 2</div>
+    <div class="g-body"><p>A fair die is tossed $n$ times. What's the probability that the sum is $n + 2$?</p></div>
+    <details class="step"><summary>Step 1: Ω</summary><div><p>$6^n$ equally likely ordered results.</p></div></details>
+    <details class="step"><summary>Step 2: Reframe</summary><div><p>Every die shows at least 1, so the sum is $n$ plus the "excess" $\sum(d_i - 1)$. We need total excess 2. Either one die shows 3 and the rest 1 ($n$ ways), or two dice show 2 and the rest 1 ($\binom n2$ ways).
+    (Stars and bars agrees: non-negative excesses summing to 2 over $n$ dice, $\binom{n+1}{n-1} = \binom{n+1}2$. No die can exceed 6 since the excess is at most 2.)</p></div></details>
+    <details class="step"><summary>Answer</summary><div>
+      $$ P = \frac{n + \binom n2}{6^n} = \frac{\binom{n+1}2}{6^n} = \frac{n(n+1)}{2\cdot6^n}. $$
+      <p>Check: $n = 2$ gives $3/36$ (sum 4: (1,3), (2,2), (3,1)) ✓.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q2</span>Alice's keys</div>
+    <div class="g-body"><p>Alice has $n$ keys, one of which opens her door. She tries them in random order, discarding failures. (a) Show $P(\text{opens on attempt } k) = 1/n$. (b) Show $P(\text{opens within } k \text{ attempts}) = k/n$. (c) If she doesn't discard keys, describe the sample space.</p></div>
+    <details class="step"><summary>(a)</summary><div><p>Discarding means she tries the keys in a uniformly random order: $\Omega$ = the $n!$ orderings. "Opens on attempt $k$" = the right key is in position $k$; the other $n - 1$ keys fill the other positions in $(n-1)!$ ways. $P = (n-1)!/n! = 1/n$. Every position is equally likely to hold the right key, so it can't depend on $k$.</p></div></details>
+    <details class="step"><summary>(b)</summary><div><p>"Within $k$" is the disjoint union of "on attempt 1", …, "on attempt $k$", so by additivity $k\cdot\frac1n = \frac kn$.</p></div></details>
+    <details class="step"><summary>(c)</summary><div><p>Without discarding she can retry wrong keys indefinitely. An outcome is the sequence of keys tried until success: any finite string of wrong keys followed by the right one, e.g. $(3, 3, 5, 1)$ if key 1 opens. There's no bound on the length, so $\Omega$ is infinite (countably, plus the infinite never-succeeding sequences if you include them), and "count and divide" no longer applies.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q3</span>The special ball, two ways</div>
+    <div class="g-body"><p>An urn has $n$ balls, one special; $k$ are drawn at random ($1 &lt; k &lt; n$). Show that $P(\text{special ball drawn}) = k/n$ whether (a) the $k$ are drawn simultaneously or (b) one at a time.</p></div>
+    <details class="step"><summary>(a) Unordered</summary><div><p>$\Omega$ = $k$-subsets, $|\Omega| = \binom nk$. Subsets containing the special ball: choose the other $k - 1$ from $n - 1$, so $\binom{n-1}{k-1}$.
+    $$ \frac{\binom{n-1}{k-1}}{\binom nk} = \frac{(n-1)!}{(k-1)!\,(n-k)!}\cdot\frac{k!\,(n-k)!}{n!} = \frac kn. $$</p></div></details>
+    <details class="step"><summary>(b) Ordered</summary><div><p>$\Omega$ = ordered $k$-sequences, $|\Omega| = \frac{n!}{(n-k)!}$. Sequences containing the special ball: choose its position ($k$ ways), then fill the other $k - 1$ positions in order from $n - 1$ balls, $\frac{(n-1)!}{(n-k)!}$ ways.
+    $$ \frac{k\,(n-1)!/(n-k)!}{n!/(n-k)!} = \frac kn. $$</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>Both sample spaces are fine, as long as numerator and denominator use the same one. HW3 Q5 does (b) a third way, with conditional probabilities (see the <a href="homework.html#hw3">homework page</a>).</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q4</span>A 5 before a 7</div>
+    <div class="g-body"><p>A pair of dice is rolled until the sum is 5 or 7. Find $P(\text{5 comes first})$, using $A_n$ = "5 on roll $n$, and no 5 or 7 before".</p></div>
+    <details class="step"><summary>Step 1: One roll</summary><div><p>Sum 5: 4 of 36 outcomes. Sum 7: 6 of 36. Neither: 26 of 36.</p></div></details>
+    <details class="step"><summary>Step 2: P(A_n)</summary><div><p>Among the $36^n$ equally likely $n$-roll outcomes, $A_n$ has $26^{n-1}\cdot4$ of them, so $P(A_n) = \big(\frac{26}{36}\big)^{n-1}\frac4{36}$.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>The $A_n$ are disjoint, so
+    $$ P(A) = \sum_{n\ge1}\Big(\frac{26}{36}\Big)^{n-1}\frac4{36} = \frac{4/36}{1 - 26/36} = \frac4{10} = \frac25. $$
+    That's $\frac{P(5)}{P(5) + P(7)}$: the "A before B" formula of chapter <a href="independence.html#repeated-trials">2</a>, proved here with a geometric series.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q5</span>Reading 30 pages in 4 days</div>
+    <div class="g-body"><p>You read $n_1, n_2, n_3, n_4$ pages on Monday–Thursday, with $n_1 + n_2 + n_3 + n_4 = 30$ and each $n_i\ge1$. In how many ways can you complete the assignment?</p></div>
+    <details class="step"><summary>Step 1: Recognise it</summary><div><p>Pages are read in order, so a plan is just the four numbers: positive solutions of $x_1 + \dots + x_4 = 30$. That's stars and bars, not a multinomial (the pages aren't being sorted into days in any order but the natural one).</p></div></details>
+    <details class="step"><summary>Answer</summary><div><p>Choose 3 of the 29 gaps between consecutive pages to mark "end of a day": $\binom{29}3 = 3654$.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q6</span>Alice and Bob side by side</div>
+    <div class="g-body"><p>$n$ people are arranged at random. What's the probability Alice and Bob are next to each other (a) in a line, (b) in a circle?</p></div>
+    <details class="step"><summary>(a) Line</summary><div><p>Glue Alice and Bob into a block: arrange $n - 1$ objects ($(n-1)!$ ways) times 2 orders inside the block. $P = \frac{2(n-1)!}{n!} = \frac2n$.</p></div></details>
+    <details class="step"><summary>(b) Circle</summary><div><p>Condition on Alice's seat; by symmetry it doesn't matter where. Bob is equally likely to be in any of the other $n - 1$ seats, and 2 of them are next to Alice. $P = \frac2{n-1}$ (for $n\ge3$).</p></div></details>
+    <details class="step"><summary>The takeaway</summary><div><p>The circle is slightly more likely because there are no end seats, and an end seat only has one neighbour. "Fix one person and look at the rest" is the standard way to handle circular arrangements.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q7</span>Samples with two defectives</div>
+    <div class="g-body"><p>50 parts, 3 defective. How many samples of size 6 contain exactly 2 defective parts?</p></div>
+    <details class="step"><summary>Answer</summary><div><p>Choose 2 of the 3 defectives and 4 of the 47 good parts: $\binom32\binom{47}4 = 3\cdot178{,}365 = 535{,}095$. Dividing by $\binom{50}6$ would give the hypergeometric probability.</p></div></details>
+  </div>
+
+  <div class="guided">
+    <div class="g-head"><span class="tag">HW2 Q8</span>The elevator</div>
+    <div class="g-body"><p>An elevator with 5 passengers stops at 7 floors; each passenger independently gets off at a uniformly random floor. What's the probability no two get off at the same floor?</p></div>
+    <details class="step"><summary>Step 1: Ω</summary><div><p>Lists of 5 floors: $7^5 = 16{,}807$ equally likely outcomes.</p></div></details>
+    <details class="step"><summary>Answer &amp; the takeaway</summary><div><p>All different is a 5-permutation of 7: $7\cdot6\cdot5\cdot4\cdot3 = 2520$. $P = 2520/16807 = 360/2401\approx0.150$. It's HO2 Q13(a) with $M = 7$, $n = 5$; try it in Figure 2.</p></div></details>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <div class="q">A 4-person committee is chosen at random from 6 women and 4 men. A student computes $P(\text{2 women, 2 men})$ as $\dfrac{(6\cdot5)(4\cdot3)}{\binom{10}4} = \dfrac{360}{210}$. What went wrong?</div>
+    <button class="opt">Nothing, probabilities can exceed 1 for committees</button>
+    <button class="opt">The denominator should be $10^4$</button>
+    <button class="opt">The numerator should be $6\cdot5\cdot4\cdot3\cdot\binom42$</button>
+    <button class="opt">The numerator counts ordered choices but the denominator unordered ones; use $\binom62\binom42 = 90$</button>
+    <div class="why"><strong>Why:</strong> $6\cdot5$ orders the two women and $4\cdot3$ the two men, while $\binom{10}4$ ignores order. A probability above 1 is the giveaway. Consistently unordered: $\binom62\binom42/\binom{10}4 = 90/210 = 3/7$. Consistently ordered gives the same: $\binom42\cdot(6\cdot5)(4\cdot3)/(10\cdot9\cdot8\cdot7) = 2160/5040 = 3/7$, where $\binom42$ chooses which of the 4 seats go to women.</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2 id="recap">6. Recap</h2>
+  <ol>
+    <li>Split $n$ distinct objects into labelled groups of sizes $n_1, \dots, n_r$: $\frac{n!}{n_1!\cdots n_r!}$. Same formula for arranging repeated letters.</li>
+    <li>Unlabelled groups of equal size: divide by the number of ways to permute those groups.</li>
+    <li>Probability by counting: pick an $\Omega$ with equally likely outcomes, then count $A$ in that same $\Omega$.</li>
+    <li>Balls into boxes ($n$ into $M$): $|\Omega| = M^n$; all distinct is $M!/(M-n)!$; one box getting $k$ is binomial.</li>
+    <li>Identical units into labelled bins: stars and bars, $\binom{n-1}{r-1}$ (positive) or $\binom{n+r-1}{r-1}$ (non-negative). Count with it, but don't treat those outcomes as equally likely.</li>
+  </ol>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.addEventListener("shellready", () => {
+  const T = (svg, x, y, s, a = {}) => { const t = SG.el("text", Object.assign({x, y, "text-anchor":"middle", fill:"var(--ink)", "font-size":13}, a)); t.textContent = s; svg.appendChild(t); return t; };
+  const fact = m => m <= 1 ? 1 : m * fact(m - 1);
+  const choose = (n, k) => k < 0 || k > n ? 0 : fact(n) / (fact(k) * fact(n - k));
+
+  // ---------- Figure 1: tagged words ----------
+  (() => {
+    const svg = document.getElementById("wordSvg"), out = document.getElementById("wordOut"), box = document.getElementById("wordBtns");
+    const words = ["PEPPER", "BANANA", "SEES", "STATISTICS", "MISSISSIPPI"];
+    const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+    const sub = "₁₂₃₄₅";
+    let cur = 0;
+    words.forEach((w, i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = w; b.addEventListener("click", () => { cur = i; draw(); }); box.appendChild(b); });
+    function draw() {
+      const w = words[cur], cnt = {};
+      [...w].forEach(c => cnt[c] = (cnt[c] || 0) + 1);
+      const rep = Object.keys(cnt).filter(c => cnt[c] > 1);
+      // product of within-letter permutations
+      let tags = [[]];
+      rep.forEach(c => { const ps = perms([...Array(cnt[c]).keys()]); tags = tags.flatMap(t => ps.map(p => [...t, [c, p]])); });
+      const total = tags.length, show = tags.slice(0, 24);
+      svg.innerHTML = "";
+      const cols = 4, cw = 150, ch = 34, x0 = 320 - cols * cw / 2;
+      show.forEach((t, i) => {
+        const map = {}; t.forEach(([c, p]) => map[c] = p.slice());
+        const seen = {};
+        const s = [...w].map(c => { if (!map[c]) return c; const j = seen[c] = (seen[c] || 0); seen[c]++; return c + sub[map[c][j]]; }).join("");
+        const x = x0 + (i % cols) * cw, y = 12 + Math.floor(i / cols) * ch;
+        svg.appendChild(SG.el("rect", {x:x + 4, y, width:cw - 8, height:ch - 6, rx:5, fill:"var(--accent)", "fill-opacity":0.12, stroke:"var(--line-2)"}));
+        T(svg, x + cw / 2, y + 19, s, {"font-size":w.length > 8 ? 11 : 13, "font-family":"var(--mono)"});
+      });
+      const den = Object.values(cnt).map(fact).reduce((a, b) => a * b, 1);
+      const denStr = Object.entries(cnt).map(([c, k]) => `${k}!`).join("·");
+      out.textContent = `${w}: ${w.length}!/(${denStr}) = ${fact(w.length)}/${den} = ${fact(w.length) / den} words · ${total} tagged versions of each${total > 24 ? " (first 24 shown)" : ""}`;
+    }
+    draw();
+  })();
+
+  // ---------- Figure 2: balls into boxes ----------
+  (() => {
+    const svg = document.getElementById("bbSvg"), out = document.getElementById("bbOut");
+    const nIn = document.getElementById("bbN"), mIn = document.getElementById("bbM"), kIn = document.getElementById("bbK");
+    let last = null, stats = null;
+    const exact = (n, M, k) => {
+      let d = 1; for (let i = 0; i < n; i++) d *= (M - i) / M;
+      const b = choose(n, k) * Math.pow(M - 1, n - k) / Math.pow(M, n);
+      const eq = n % M === 0 ? fact(n) / Math.pow(fact(n / M), M) / Math.pow(M, n) : null;
+      return [Math.max(0, d), b, eq];
+    };
+    function throwOnce(n, M) { const c = new Array(M).fill(0); for (let i = 0; i < n; i++) c[Math.floor(Math.random() * M)]++; return c; }
+    function draw() {
+      const n = +nIn.value, M = +mIn.value; let k = +kIn.value;
+      if (k > n) { k = n; kIn.value = n; document.getElementById("bbKv").textContent = n; }
+      svg.innerHTML = "";
+      const bw = Math.min(46, 600 / M), x0 = 320 - M * bw / 2, yb = 200;
+      const c = last && last.length === M && last.reduce((a, b) => a + b, 0) === n ? last : null;
+      for (let j = 0; j < M; j++) {
+        const x = x0 + j * bw;
+        svg.appendChild(SG.el("path", {d:`M${x + 3},${yb - 150} L${x + 3},${yb} L${x + bw - 3},${yb} L${x + bw - 3},${yb - 150}`, fill:"none", stroke:j === 0 ? "var(--accent)" : "var(--ink-mute)", "stroke-width":j === 0 ? 2.5 : 1.5}));
+        T(svg, x + bw / 2, yb + 16, j + 1, {"font-size":11, fill:"var(--ink-mute)"});
+        if (c) for (let b = 0; b < c[j]; b++) svg.appendChild(SG.el("circle", {cx:x + bw / 2, cy:yb - 10 - b * Math.min(18, 140 / Math.max(1, n)), r:Math.min(8, bw / 2 - 5), fill:c[j] > 1 ? "var(--rose)" : "var(--accent-2)"}));
+      }
+      T(svg, 320, 238, c ? "last throw (red = a box with 2 or more)" : "press Throw to simulate", {"font-size":12, fill:"var(--ink-mute)"});
+      const [d, b, eq] = exact(n, M, k);
+      let s = `exact   all different: ${d.toFixed(4)}   box 1 gets exactly ${k}: ${b.toFixed(4)}` + (eq != null ? `   all boxes ${n / M}: ${eq.toFixed(4)}` : "");
+      if (stats && stats.n === n && stats.M === M) {
+        const N = stats.N;
+        s += `\nsim     all different: ${(stats.d / N).toFixed(4)}   box 1 gets exactly ${k}: ${(stats.box1[k] / N).toFixed(4)}` + (eq != null ? `   all boxes ${n / M}: ${(stats.eq / N).toFixed(4)}` : "") + `   (${N} throws)`;
+      }
+      out.textContent = s;
+    }
+    function run() {
+      const n = +nIn.value, M = +mIn.value, N = 5000;
+      stats = {n, M, N, d:0, eq:0, box1:new Array(n + 1).fill(0)};
+      for (let t = 0; t < N; t++) {
+        const c = throwOnce(n, M);
+        if (c.every(v => v <= 1)) stats.d++;
+        if (n % M === 0 && c.every(v => v === n / M)) stats.eq++;
+        stats.box1[c[0]]++;
+        last = c;
+      }
+      draw();
+    }
+    const preset = (n, M, k) => { nIn.value = n; mIn.value = M; kIn.value = k; ["bbN", "bbM", "bbK"].forEach(id => document.getElementById(id).dispatchEvent(new Event("input"))); run(); };
+    [nIn, mIn, kIn].forEach(e => e.addEventListener("input", draw));
+    document.getElementById("bbRun").addEventListener("click", run);
+    document.getElementById("bbQ8").addEventListener("click", () => preset(5, 7, 1));
+    document.getElementById("bbQ12").addEventListener("click", () => preset(8, 4, 2));
+    draw();
+  })();
+
+  // ---------- Figure 3: stars and bars ----------
+  (() => {
+    const svg = document.getElementById("sbSvg"), out = document.getElementById("sbOut");
+    const n = 10, r = 4, gap = 52, x0 = 320 - (n - 1) * gap / 2;
+    function draw() {
+      const g = [...Array(n - 1).keys()].sort(() => Math.random() - 0.5).slice(0, r - 1).sort((a, b) => a - b);
+      svg.innerHTML = "";
+      for (let i = 0; i < n; i++) T(svg, x0 + i * gap, 62, "★", {"font-size":26, fill:"var(--gold)"});
+      for (let i = 0; i < n - 1; i++) {
+        const x = x0 + (i + 0.5) * gap;
+        if (g.includes(i)) svg.appendChild(SG.el("line", {x1:x, y1:28, x2:x, y2:80, stroke:"var(--accent)", "stroke-width":4}));
+        else svg.appendChild(SG.el("circle", {cx:x, cy:54, r:2, fill:"var(--ink-mute)"}));
+      }
+      const cuts = [-1, ...g, n - 1], parts = [];
+      for (let i = 0; i < r; i++) {
+        parts.push(cuts[i + 1] - cuts[i]);
+        const mid = x0 + ((cuts[i] + 1 + cuts[i + 1]) / 2) * gap;
+        T(svg, mid, 112, `x${i + 1} = ${parts[i]}`, {"font-size":13, fill:"var(--ink-soft)"});
+      }
+      out.textContent = `${parts.join(" + ")} = ${n}   ·   bars in gaps ${g.map(v => v + 1).join(", ")} of ${n - 1}   ·   C(${n - 1},${r - 1}) = ${choose(n - 1, r - 1)} splits in all`;
+    }
+    document.getElementById("sbNew").addEventListener("click", draw);
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

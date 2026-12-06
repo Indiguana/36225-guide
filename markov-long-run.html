@@ -432,7 +432,7 @@
   </div>
 
   <h3>Gambler's ruin (HO9 Q8)</h3>
-  <p>The gambler wins \$1 with probability $p$ and loses \$1 with probability $q = 1 - p$, stopping at \$0 or \$$m$. States $0, \dots, m$; $0$ and $m$ are absorbing, and $1, \dots, m-1$ are transient. Let $a_i = P(\text{reach }m\mid\text{start with }i)$.</p>
+  <p>The gambler wins <span>$</span>1 with probability $p$ and loses <span>$</span>1 with probability $q = 1 - p$, stopping at <span>$</span>0 or <span>$</span>$m$. States $0, \dots, m$; $0$ and $m$ are absorbing, and $1, \dots, m-1$ are transient. Let $a_i = P(\text{reach }m\mid\text{start with }i)$.</p>
 
   <div class="box proof"><span class="label">Solving the first-step equations</span>
     <p>For $0 &lt; i &lt; m$: $a_i = p\,a_{i+1} + q\,a_{i-1}$, with $a_0 = 0$, $a_m = 1$. Write $a_i = p\,a_i + q\,a_i$ and rearrange:
@@ -446,7 +446,7 @@
   </div>
 
   <div class="viz">
-    <div class="viz-title">Figure 5: gambler's ruin, probability of reaching \$$m$ before \$0</div>
+    <div class="viz-title">Figure 5: gambler's ruin, probability of reaching <span>$</span>$m$ before <span>$</span>0</div>
     <svg id="grSvg" viewBox="0 0 640 300" role="img" aria-label="Curve of the probability of reaching m against starting fortune i, with a simulated estimate at the chosen start."></svg>
     <div class="controls">
       <label>Win probability $p$ <input type="range" id="grP" min="0.30" max="0.70" step="0.01" value="0.47"><span class="out" id="grPOut"></span></label>

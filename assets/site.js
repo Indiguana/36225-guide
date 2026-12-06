@@ -13,6 +13,11 @@ const CHAPTERS = [
   { group: "Start here" },
   { slug: "index",                    n: "",   title: "Home & final exam roadmap" },
 
+  { group: "Part 0: Midterm 1 foundations" },
+  { slug: "axioms",                   n: "A",  title: "Sample spaces, events & axioms" },
+  { slug: "probability-laws",         n: "B",  title: "Laws of probability & geometric probability" },
+  { slug: "counting",                 n: "C",  title: "Counting: permutations & combinations" },
+  { slug: "counting-probability",     n: "D",  title: "Partitions & equally likely outcomes (HW2)" },
   { group: "Part I: Events" },
   { slug: "conditional-bayes",        n: "1",  title: "Conditional probability & Bayes (review)" },
   { slug: "independence",             n: "2",  title: "Independence: pairwise & mutual" },
@@ -52,7 +57,7 @@ const CHAPTERS = [
   { group: "Exam prep" },
   { slug: "final-review",             n: "",   title: "Final review lecture (P1–P5)" },
   { slug: "final-practice",           n: "",   title: "Final practice exam" },
-  { slug: "homework",                 n: "",   title: "Homework map (HW4–9)" },
+  { slug: "homework",                 n: "",   title: "Homework map (HW2–9)" },
   { slug: "practice",                 n: "",   title: "Exam 2 practice (review)" },
   { slug: "cheatsheet",               n: "",   title: "Formula sheet" },
 ];
